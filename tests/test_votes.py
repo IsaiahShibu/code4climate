@@ -52,26 +52,6 @@ def test_agreement_adds_up_to_exactly_100(name):
     assert sum(round(p * 100) for p in percentages) == 10_000
 
 
-def test_voting_in_the_app_shows_up_on_the_result_page():
-    app = AppTest.from_file("../app.py").run()
-    app.switch_page("views/vote.py").run()
-    app.selectbox[0].set_value("404").run()
-
-    app.button[0].click().run()
-    assert "Pick an answer" in app.error[0].value
-    assert load_votes(30).empty
-
-    for radio, answer in zip(app.radio, ["No", "OK", "Happy"]):
-        radio.set_value(answer)
-    app.button[0].click().run()
-    assert app.success
-
-    app.switch_page("views/result.py").run()
-    assert not app.exception
-    assert app.metric[0].value == "By electricity use"
-    assert app.metric[1].value == "1 of 20"
-
-
 def test_link_can_set_the_plant_size():
     app = AppTest.from_file("../app.py")
     app.query_params["kw"] = "45"

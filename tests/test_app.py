@@ -5,7 +5,7 @@ from streamlit.testing.v1 import AppTest
 
 from solar.flats import biggest_shared_plant_kw, load_flats
 
-PAGES = ["roof", "money", "split", "vote", "result"]
+PAGES = ["roof", "money", "split", "vote", "result", "committee"]
 
 
 def test_there_are_20_different_flats():
@@ -33,3 +33,13 @@ def test_plant_size_is_remembered_on_other_pages():
     assert "40 kW" in app.markdown[0].value or any("40 kW" in m.value for m in app.markdown)
     app.switch_page("views/roof.py").run()
     assert app.slider[0].value == 40
+
+
+def test_every_click_on_a_split_counts():
+    """It used to ignore every second click."""
+    app = AppTest.from_file("../app.py").run()
+    app.switch_page("views/split.py").run()
+    for name in ["By flat size", "By electricity use", "Equal", "By electricity use"]:
+        app.radio[0].set_value(name).run()
+        assert app.radio[0].value == name
+        assert app.session_state["split_name"] == name

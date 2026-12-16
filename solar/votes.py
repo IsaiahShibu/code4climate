@@ -1,31 +1,14 @@
-"""Saves votes in one small database file that every phone shares.
+"""Saves votes, counts them and picks the winner.
 
 Votes are kept separately for each plant size, because changing the size
 changes what every flat pays and gets.
 """
 
-import os
-import sqlite3
-from pathlib import Path
-
 import pandas as pd
 
+from solar.database import open_database
+
 CHOICES = ["Happy", "OK", "No"]
-
-DEFAULT_FILE = Path(__file__).parent.parent / "votes.db"
-
-
-def _open():
-    """Open the votes file, making the table the first time."""
-    # "timeout" makes a phone wait its turn if another one is saving.
-    database = sqlite3.connect(os.environ.get("VOTES_FILE", DEFAULT_FILE), timeout=10)
-    database.execute(
-        """CREATE TABLE IF NOT EXISTS votes (
-               plant_kw INTEGER, flat TEXT, split TEXT, choice TEXT,
-               PRIMARY KEY (plant_kw, flat, split)
-           )"""
-    )
-    return database
 
 
 def save_vote(plant_kw, flat, choices):
@@ -33,7 +16,7 @@ def save_vote(plant_kw, flat, choices):
 
     Voting again replaces the flat's earlier answers, so no flat counts twice.
     """
-    database = _open()
+    database = open_database()
     with database:
         database.executemany(
             "INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)",
@@ -44,7 +27,7 @@ def save_vote(plant_kw, flat, choices):
 
 def load_votes(plant_kw):
     """Every saved answer for this plant size: flat, split, choice."""
-    database = _open()
+    database = open_database()
     votes = pd.read_sql_query(
         "SELECT flat, split, choice FROM votes WHERE plant_kw = ?",
         database,
@@ -55,7 +38,7 @@ def load_votes(plant_kw):
 
 
 def clear_votes(plant_kw):
-    database = _open()
+    database = open_database()
     with database:
         database.execute("DELETE FROM votes WHERE plant_kw = ?", (plant_kw,))
     database.close()

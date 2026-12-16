@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from solar.flats import load_flats
+from solar.login import check_flat, show_login_problem, stop_if_not_set_up
 from solar.money import rupees, years_text
 from solar.split import SPLITS, split_results
 from solar.votes import CHOICES, load_votes, save_vote
@@ -11,8 +12,23 @@ st.title("Cast your flat's vote")
 kw = st.session_state["plant_kw"]
 flats = load_flats()
 
-flat = st.selectbox("Your flat", flats["flat"], index=None, placeholder="Choose your flat")
+stop_if_not_set_up()
+
+flat = st.session_state.get("signed_in_flat")
 if flat is None:
+    with st.form("flat-login"):
+        asked = st.selectbox("Your flat", flats["flat"], index=None, placeholder="Choose your flat")
+        typed = st.text_input("Your 6-digit code", max_chars=6, help="The committee gives each flat its code.")
+        sent = st.form_submit_button("Sign in", type="primary", width="stretch")
+    if sent:
+        if asked is None:
+            st.error("Choose your flat first.")
+        else:
+            answer = check_flat(asked, typed)
+            if answer == "ok":
+                st.session_state["signed_in_flat"] = asked
+                st.rerun()
+            show_login_problem(answer, "code")
     st.stop()
 
 votes = load_votes(kw)
