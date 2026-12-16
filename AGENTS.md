@@ -25,6 +25,10 @@ On 16 Dec, Isaiah cut the site down to two pages: Why solar, and Before and afte
 
 **Ask Sabha**, the pop-up helper (`views/assistant.py`, `solar/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `ANTHROPIC_API_KEY`: never print or commit it.
 
+On 17 Dec the site got a dust cleaning alert, a real Kengeri block in 3D, societies across India, and Sabha in 19 languages with money plans. Isaiah asked for money talk inside Sabha and in the examples.
+
+Streamlit's filter drops any `<style>` or `<script>` in `page_frame.html` that contains `<` plus a letter. The tests check this.
+
 ## Commands
 
 ```bash

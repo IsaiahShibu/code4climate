@@ -477,7 +477,7 @@ document.getElementById("near").onclick = () => zoom(0.85);
 document.getElementById("far").onclick = () => zoom(1.18);
 
 renderer.domElement.setAttribute("role", "img");
-renderer.domElement.setAttribute("aria-label", "3D model of the sample block. Drag to turn it.");
+renderer.domElement.setAttribute("aria-label", "3D model of the sample block. Drag it, or use the arrow keys, to turn it.");
 
 let controlsOfSun;
 const sun = addSun(scene, { tilt: 23.45, hour: 9, moved: where => controlsOfSun?.show(where) });

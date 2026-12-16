@@ -24,3 +24,5 @@ gatherUsageStats = false
 [client]
 # Hide the developer buttons (Deploy and the three dots) from visitors.
 toolbarMode = "minimal"
+# Visitors see a short message if something breaks, never our code or file paths.
+showErrorDetails = "none"

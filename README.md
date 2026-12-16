@@ -4,9 +4,16 @@ Shows the people in an apartment block what rooftop and parking solar would do f
 
 Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Rooftop Solar Feasibility and Community Decision Support.
 
-## Status
+## What it does
 
-One page with a section menu: welcome, the space we need, benefits, a 3D demo block and a real Bengaluru example. The satellite photo and the font need the internet.
+1. **Your space and benefits:** what a roof and a car park could hold, and why it helps.
+2. **See it in 3D:** a sample block, and a real courtyard block in Kengeri built from OpenStreetMap shapes. Add panels and move the sun through the day.
+3. **Measure your roof:** find your building on a satellite map, outline it, and get the kW, panels and units a month.
+4. **Cleaning alert:** live dust and rain for that place, the power dust is costing, the best day to clean, and a calendar alarm.
+5. **Real examples:** eight societies in seven cities, each with its source, including one whose bill went up.
+6. **Ask Sabha:** a talking helper in 19 languages for money plans, problems and convincing neighbours.
+
+Buttons make a soft click and a small vibration. The speaker button turns both off.
 
 ## Set up and run
 
@@ -36,6 +43,15 @@ Run the tests with `python -m pytest`.
 | `solar/money.py` | Cost, savings and payback |
 | `solar/roof.py` | Shade on the roof and how many kW fit |
 | `solar/scene3d.py`, `solar/scene3d.html` | 3D view of the demo block (uses three.js, copied into `solar/vendor/`) |
+| `solar/realblock.py`, `solar/realblock.html` | The real Kengeri block in 3D, and the panels that fit on it |
+| `solar/scenekit.js` | Sun, sky and panels, shared by both 3D views |
+| `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
+| `solar/reminder.py` | The calendar alarm file |
+| `solar/societies.py`, `data/societies.json` | Real societies with their sources |
+| `solar/finance.py` | What a plant costs a society and when it pays back |
+| `solar/languages.py` | Sabha's languages |
+| `solar/feedback.js` | Click sounds and vibration |
+| `backup/old-look/` | The old logo, and how to bring it back |
 | `solar/realmap.py` | L&T South City building outlines, shown on the satellite map |
 | `views/compare.py` | The whole building with and without solar |
 | `views/monthly.py` | One flat's bill, month by month |
@@ -94,3 +110,9 @@ Without a key, typed questions get the closest ready-made answer.
 - L&T South City figures and the 546 Wp panel: Mercom India, 23 March 2026.
 - Home tariff: KERC Combined Tariff Order 2025, dated 27 March 2025 (kerc.karnataka.gov.in).
 - Place suggestions: Photon (photon.komoot.io) and Esri's World Geocoding service (used without a key, fine for a demo; a live site would need one). Building outlines: OpenStreetMap API, Overpass as backup. Data © OpenStreetMap contributors.
+- Weather and dust: [Open-Meteo](https://open-meteo.com), with dust from the Copernicus Atmosphere Monitoring Service (CAMS).
+- Dust model: M. Coello and L. Boyle, "Simple Model for Predicting Time Series Soiling of Photovoltaic Panels" (2019), as described in the pvlib documentation.
+- Societies: Mercom India, Punekar News, Energetica India, Telangana Today and CAG Chennai. Each one is linked on the page.
+- CO2 for each unit: Central Electricity Authority figure (0.710 t/MWh) as quoted by Energetica India, July 2026.
+- Kengeri building and street shapes in `data/kengeri.json`: OpenStreetMap contributors (ODbL).
+- Font: Anek by Ek Type, from Google Fonts (Open Font License).

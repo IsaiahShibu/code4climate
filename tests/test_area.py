@@ -1,6 +1,6 @@
 import pytest
 
-from solar.area import covered_area, area_m2, power_from_area
+from solar.area import covered_area, safe_shapes, area_m2, power_from_area
 
 
 def test_square_at_the_equator_by_hand():
@@ -38,3 +38,12 @@ def test_courtyard_is_subtracted():
     hole = [(0.00025, 0.00025), (0.00075, 0.00025), (0.00075, 0.00075), (0.00025, 0.00075)]
     shape = outer + [outer[0]] + hole + [hole[0]]
     assert abs(area_m2(shape) / area_m2(outer) - 0.75) < 1e-9
+
+
+def test_bad_outlines_from_the_browser_are_dropped():
+    good = [[12.9, 77.5], [12.9, 77.501], [12.901, 77.501]]
+    bad = ["hello", [["a", 1]], [[float("nan"), 77]], [[12.9, 77.5], [40, 2]], [[999, 999]], None, [], 7]
+    assert safe_shapes([good, *bad]) == [[tuple(c) for c in good]]
+    assert safe_shapes("nonsense") == [] and safe_shapes(None) == []
+    assert len(safe_shapes([good] * 1000)) == 30
+    assert len(safe_shapes([[[12.9, 77.5]] * 5000])[0]) == 300

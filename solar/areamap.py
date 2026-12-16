@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from solar.area import safe_shapes
 from solar.mapslink import open_short_link
 
 _MAP = st.components.v2.component(
@@ -35,6 +36,7 @@ _MAP = st.components.v2.component(
 .map { position: relative; border-radius: 14px; overflow: hidden; }
 canvas { display: block; width: 100%; height: 540px; cursor: crosshair; touch-action: none; }
 .viewing canvas { cursor: grab; }
+@media (max-width: 900px) { canvas { height: 400px; } button { min-height: 44px; } }
 .viewing .draw, .wrap:not(.viewing) .view { display: none; }
 .search { position: relative; margin-bottom: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
 .search button { flex: none; background: #0F766E; color: #fff; box-shadow: none; padding: 12px 18px; }
@@ -69,7 +71,7 @@ def area_map(centre, places):
     opened = {"link": link, "found": open_short_link(link)} if link else None
     result = _MAP(key="area-map", data={"centre": list(centre), "places": offered, "opened": opened},
                   default={"shapes": [], "link": ""}, on_shapes_change=lambda: None, on_link_change=lambda: None)
-    return result.shapes or []
+    return safe_shapes(result.shapes)
 
 
 def outline_map(outlines, zoom=17):

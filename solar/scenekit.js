@@ -201,6 +201,18 @@ export function run(renderer, scene, camera, controls, step) {
     clock.getDelta();
     renderer.setAnimationLoop(seen.isIntersecting ? loop : null);
   }).observe(renderer.domElement);
+  // Arrow keys turn the model, for people who don't use a mouse.
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.addEventListener("keydown", event => {
+    const turn = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[event.key];
+    if (!turn) return;
+    event.preventDefault();
+    controls.autoRotate = false;
+    const away = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    away.theta += turn[0];
+    away.phi = Math.min(Math.max(away.phi + turn[1], 0.15), controls.maxPolarAngle);
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(away));
+  });
   addEventListener("pagehide", () => {
     renderer.setAnimationLoop(null);
     scene.traverse(thing => {

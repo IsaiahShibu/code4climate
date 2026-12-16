@@ -172,7 +172,8 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 }
 
 /* Societies across India: a plain list with lines between, not a wall of cards. */
-.societies { list-style: none; margin: 0; padding: 0; border-top: 2px solid #16302B; }
+.societies { list-style: none; margin: 0 !important; padding: 0 !important; border-top: 2px solid #16302B; }
+.societies li, .societies dl, .societies dd { margin-inline: 0 !important; padding-inline: 0 !important; }
 .societies li { display: grid; grid-template-columns: 1.1fr 2fr; gap: 6px 28px; padding: 18px 0; margin: 0; border-bottom: 1px solid #D8D0BA; }
 .societies h3 { margin: 0; padding: 0; font-size: 1.25rem; font-weight: 700; }
 .societies p { margin: 2px 0 0; }
@@ -182,7 +183,7 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 .societies small { display: block; font-size: 0.8rem; font-weight: 400; color: #55665F; }
 .societies .setup { grid-column: 1 / -1; max-width: 75ch; }
 .societies a { color: #0F766E; }
-.societies .warning { background: #FBEBDD; margin: 0 -14px; padding: 18px 14px; border-bottom: 0; border-radius: 0 0 12px 12px; }
+.societies .warning { background: #FBEBDD; padding: 18px 14px !important; border-bottom: 0; border-radius: 0 0 12px 12px; }
 @media (max-width: 700px) { .societies li { grid-template-columns: 1fr; } .societies dl { grid-template-columns: 1fr 1fr; } }
 
 /* The rooftop and parking cards: icon on the left, words and number beside it. */
@@ -201,6 +202,24 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 @media (prefers-reduced-motion: reduce) {
     [class*="st-key-card-"] { transition: none; }
     .loader .sun, .down span { animation: none; }
+}
+
+/* Phones and small tablets: one slim bar at the top, smaller Sabha, figures two to a row. */
+@media (max-width: 900px) {
+    .menu { top: 8px; left: 12px; right: 64px; width: auto; }
+    .menu summary { padding: 8px 14px; min-height: 44px; box-sizing: border-box; }
+    .menu a { padding: 12px 10px; }
+    .sound-toggle { top: 8px; right: 12px; }
+    .section-name { scroll-margin-top: 72px; }
+    .st-key-hero { margin-top: -9rem; padding-top: 9rem; }
+    .st-key-assistant-button { right: 12px; bottom: 12px; }
+    .st-key-assistant-button::before { display: none; }
+    .st-key-assistant-button button { width: 68px; height: 68px; }
+    .st-key-assistant-panel { top: 68px; bottom: 10px; right: 12px; max-height: none; }
+    [data-testid="stHorizontalBlock"]:has(> * [data-testid="stMetric"]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    [data-testid="stHorizontalBlock"]:has(> * [data-testid="stMetric"]) > * { width: auto !important; min-width: 0 !important; }
+    [data-testid="stMetricValue"] { font-size: 1.55rem; }
+    [data-testid="stMetricLabel"] * { white-space: normal !important; overflow: visible; }
 }
 </style>
 
@@ -266,7 +285,7 @@ function goToSection(name) {
     const from = page.scrollTop, start = performance.now();
     const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 800;
     const target = () => name === "welcome" ? 0
-        : page.scrollTop + document.getElementById(name).getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+        : page.scrollTop + document.getElementById(name).getBoundingClientRect().top - page.getBoundingClientRect().top - (innerWidth > 900 ? 24 : 72);
     function step() {
         const done = Math.min((performance.now() - start) / time, 1);
         const eased = 1 - (1 - done) ** 3;   // fast first, gentle at the end
@@ -288,6 +307,9 @@ if (!window.sectionWatcher) {
         event.preventDefault();
         document.querySelector(".menu").open = false;
         goToSection(link.hash.slice(1));
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") document.querySelector(".st-key-assistant-top button")?.click();
     });
     // If the visitor starts scrolling, stop steering the page.
     for (const move of ["wheel", "touchstart", "keydown", "pointerdown"])

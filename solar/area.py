@@ -41,7 +41,22 @@ def inside(x, y, corners):
     return yes
 
 
-def covered_area(shapes, steps=200):
+def safe_shapes(shapes, most_shapes=30, most_corners=300):
+    """Keep only sensible outlines. They come from the visitor's browser, so a
+    broken or hostile one must not be able to crash or slow down the site."""
+    clean = []
+    for shape in (shapes if isinstance(shapes, list) else [])[:most_shapes]:
+        try:
+            corners = [(float(lat), float(lon)) for lat, lon in shape[:most_corners]]
+        except (TypeError, ValueError):
+            continue
+        near = all(abs(lat) <= 80 and abs(lon) <= 180 and abs(lat - corners[0][0]) < 0.1 and abs(lon - corners[0][1]) < 0.1 for lat, lon in corners)
+        if corners and near:  # also drops "not a number" and outlines many kilometres wide
+            clean.append(corners)
+    return clean
+
+
+def covered_area(shapes, steps=120):
     """Area covered by all the shapes, counting overlapping ground only once.
 
     For each shape we lay a fine grid over it and check how much of it an

@@ -25,8 +25,11 @@ def place_in_link(link):
 
 @lru_cache(maxsize=100)  # the page redraws often; open each link only once
 def open_short_link(text):
-    """What a short link points to: "lat, lon", a place name, or "" if it fails."""
-    found = re.search(r"https?://\S+", text)
+    """What a short link points to: "lat, lon", a place name, or "" if it fails.
+
+    Only Google's two short-link sites are ever contacted.
+    """
+    found = re.search(r"https?://\S{1,300}", str(text)[:600])
     parts = urlsplit(found[0]) if found else None
     if not parts or parts.hostname not in SHORT_HOSTS:
         return ""

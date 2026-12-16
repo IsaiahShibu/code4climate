@@ -9,7 +9,7 @@ from solar.numbers import DEMO_PARKING_BAYS, GRUHA_JYOTHI_UNITS, TARIFF_LINK
 from solar.roof import demo_roof_kw
 
 # The section menu belongs to the main page, so hide it here.
-st.html("<style>.menu { display: none; } [data-testid='stMainBlockContainer'] { padding-right: 5rem; }</style>")
+st.html("<style>.menu { display: none; } @media (min-width: 901px) { [data-testid='stMainBlockContainer'] { padding-right: 5rem; } }</style>")
 
 if st.button("Back to home", icon=":material/arrow_back:"):
     st.switch_page("views/home.py")

@@ -14,3 +14,14 @@ def test_links_with_only_a_position_or_a_name():
 
 def test_other_websites_are_never_opened():
     assert open_short_link("https://example.com/abc") == ""
+
+
+def test_tricky_addresses_are_refused(monkeypatch):
+    import http.client
+
+    def never(*_, **__):
+        raise AssertionError("no connection should be made")
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", never)
+    for link in ["http://localhost/goo.gl", "https://goo.gl.evil.com/x", "https://evil.com@127.0.0.1/", "file:///etc/passwd", "https://maps.app.goo.gl.evil.com/a"]:
+        assert open_short_link(link) == ""
