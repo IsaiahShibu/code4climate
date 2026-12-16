@@ -159,7 +159,7 @@ PANEL_TILT_DEGREES = 10  # our own choice for a flat roof
 RAIN_CLEANS_MM = 6
 
 # Central subsidy (PM Surya Ghar) for a housing society's shared plant, for lifts,
-# pumps and common lights. From backend.delhi.gov.in and news reports. Confirm on
+# pumps and common lights. From solar.delhi.gov.in and news reports. Confirm on
 # pmsuryaghar.gov.in before signing anything.
 SOCIETY_SUBSIDY_PER_KW = 18_000
 SOCIETY_SUBSIDY_MAX_KW = 500
