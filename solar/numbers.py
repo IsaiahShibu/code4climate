@@ -1,0 +1,37 @@
+"""Every fixed number the app uses, in one place.
+
+If a judge asks "where did that number come from?", the answer is here.
+All money is in rupees. One "unit" of electricity is 1 kWh.
+"""
+
+# What a flat saves when it uses one solar unit instead of buying it.
+# NOT CONFIRMED YET: check against a real BESCOM bill.
+RETAIL_RATE = 5.80
+
+# What BESCOM pays for a solar unit left over at the end of the month.
+GENERIC_TARIFF = 3.08
+SURPLUS_SHARE = 0.75
+SURPLUS_RATE = GENERIC_TARIFF * SURPLUS_SHARE  # about 2.31
+
+# Cost of the plant before any subsidy.
+COST_PER_KW = 62_500
+
+# Central subsidy. Only for lifts, pumps and common lights, not for flats.
+SUBSIDY_PER_KW = 18_000
+
+# Units one kW of panels makes in a year. We will replace this with
+# PVGIS data for Bengaluru.
+UNITS_PER_KW_YEAR = 1_400
+
+# Smallest plant that flats are allowed to share.
+MIN_SHARED_PLANT_KW = 5
+
+# The same numbers as a table, so the app can show its sources.
+SOURCES = [
+    ("Saving per unit used", f"₹{RETAIL_RATE:.2f}", "To confirm on a BESCOM bill", "Not confirmed"),
+    ("Payment per surplus unit", f"₹{SURPLUS_RATE:.2f}", "75% of ₹3.08, KERC 2026 rules and tariff order", "Our reading of the rules"),
+    ("Plant cost per kW", f"₹{COST_PER_KW:,}", "Middle of SolarSquare's ₹60,000 to ₹65,000 range", "Seller's estimate"),
+    ("Subsidy per kW", f"₹{SUBSIDY_PER_KW:,}", "PM Surya Ghar, common areas only", "Official"),
+    ("Units per kW per year", f"{UNITS_PER_KW_YEAR:,}", "SolarSquare, to be replaced with PVGIS", "Seller's estimate"),
+    ("Smallest shared plant", f"{MIN_SHARED_PLANT_KW} kW", "KERC 2026 rules, clause 4.5.2", "Official"),
+]
