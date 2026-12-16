@@ -51,7 +51,7 @@ Run the tests with `python -m pytest`.
 | `solar/finance.py` | What a plant costs a society and when it pays back |
 | `solar/languages.py` | Sabha's languages |
 | `solar/feedback.js` | Click sounds and vibration |
-| `backup/old-look/` | The old logo, and how to bring it back |
+| `_backup_assets/` | The old logo, and how to bring it back |
 | `solar/realmap.py` | L&T South City building outlines, shown on the satellite map |
 | `views/compare.py` | The whole building with and without solar |
 | `views/monthly.py` | One flat's bill, month by month |

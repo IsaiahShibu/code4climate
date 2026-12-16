@@ -2,6 +2,6 @@
 
 To bring back only the old logo and the old Sabha character, run this from the project folder and restart:
 
-    cp backup/old-look/logo.svg backup/old-look/sabha.svg solar/
+    cp _backup_assets/original_16_december/logo.svg _backup_assets/original_16_december/sabha.svg solar/
 
 The other files are here for reference. Copying `page_frame.html` back would also undo newer features.

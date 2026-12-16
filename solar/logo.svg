@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <rect width="120" height="120" rx="30" fill="#0B2B28"/>
-  <!-- The sabha: people seated in arcs, which are also the rays of the sun -->
-  <g fill="#FBBF24"><circle cx="28.0" cy="58.0" r="4.6"/><circle cx="34.5" cy="45.1" r="4.6"/><circle cx="45.9" cy="36.2" r="4.6"/><circle cx="60.0" cy="33.0" r="4.6"/><circle cx="74.1" cy="36.2" r="4.6"/><circle cx="85.5" cy="45.1" r="4.6"/><circle cx="92.0" cy="58.0" r="4.6"/><circle cx="16.3" cy="55.1" r="4.9"/><circle cx="22.3" cy="41.5" r="4.9"/><circle cx="32.3" cy="30.5" r="4.9"/><circle cx="45.3" cy="23.5" r="4.9"/><circle cx="60.0" cy="21.0" r="4.9"/><circle cx="74.7" cy="23.5" r="4.9"/><circle cx="87.7" cy="30.5" r="4.9"/><circle cx="97.7" cy="41.5" r="4.9"/><circle cx="103.7" cy="55.1" r="4.9"/></g>
-  <path d="M40 66 a20 20 0 0 1 40 0 Z" fill="#FBBF24"/>
-  <!-- The roof they share, made of solar panels -->
-  <path d="M26 72 H94 L106 100 H14 Z" fill="#F6F1E4"/>
-  <g fill="#1F5F8B"><path d="M29.500 75.500 H47.500 L44 96.500 H20.500 Z"/><path d="M51 75.500 H69 L72.500 96.500 H47.500 Z"/><path d="M72.500 75.500 H90.500 L99.500 96.500 H76 Z"/></g>
+  <!-- The sun and its rays -->
+  <path d="M30.0 62.0L14.0 62.0M32.3 52.5L22.1 48.3M38.8 42.8L27.5 31.5M48.5 36.3L44.3 26.1M60.0 34.0L60.0 18.0M71.5 36.3L75.7 26.1M81.2 42.8L92.5 31.5M87.7 52.5L97.9 48.3M90.0 62.0L106.0 62.0" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 66 a22 22 0 0 1 44 0 Z" fill="#FBBF24"/>
+  <!-- The solar panel -->
+  <path d="M27 73 H93 L105 102 H15 Z" fill="#F6F1E4"/>
+  <g fill="#1F5F8B"><path d="M30.200 76.500 H47 L45.300 86 H26.300 Z"/><path d="M50.500 76.500 H69.500 L71.200 86 H48.800 Z"/><path d="M73 76.500 H89.800 L93.700 86 H74.700 Z"/><path d="M24.900 89.500 H44.700 L43 98.500 H21.200 Z"/><path d="M48.200 89.500 H71.800 L73.500 98.500 H46.500 Z"/><path d="M75.300 89.500 H95.100 L98.800 98.500 H77 Z"/></g>
 </svg>

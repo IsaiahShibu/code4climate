@@ -92,10 +92,13 @@ def lift_scene():
         "@keyframes right{0%,22%,32%,48%,55%,72%,82%,100%{transform:translateX(0)}8%,18%,60%,68%{transform:translateX(13px)}}",
         '<rect x="26" y="8" width="148" height="112" fill="url(#brick)"/>' + windows +
         '<rect x="76" y="10" width="48" height="108" fill="#3B4248"/><path d="M100 10 V40" stroke="#C9D0D6" stroke-width="1.5"/>'
-        '<g class="car"><path d="M100 0 V78" stroke="#C9D0D6" stroke-width="1.5"/><rect x="79" y="78" width="42" height="36" rx="2" fill="#FFF0BE"/>'
+        '<clipPath id="shaft"><rect x="76" y="10" width="48" height="108"/></clipPath><g clip-path="url(#shaft)"><g class="car"><path d="M100 0 V78" stroke="#C9D0D6" stroke-width="1.5"/><rect x="79" y="78" width="42" height="36" rx="2" fill="#FFF0BE"/>'
         + person +
         '<rect class="l" x="79" y="78" width="21" height="36" fill="url(#steel)" stroke="#6B747A"/><rect class="r" x="100" y="78" width="21" height="36" fill="url(#steel)" stroke="#6B747A"/>'
-        '<rect x="79" y="76" width="42" height="4" fill="#59636A"/></g>' + floors,
+        '<rect x="79" y="76" width="42" height="4" fill="#59636A"/></g></g>'
+        # The wall carries on across the first floor, so the lift is only seen on the ground and second floors.
+        '<rect x="74" y="44" width="52" height="32" fill="#DFC8A8"/>'
+        '<rect x="86" y="51" width="28" height="18" rx="1" fill="#CFE9F8" stroke="#8A6A52"/><path d="M100 51 V69" stroke="#8A6A52"/>' + floors,
         blends=shade("brick", "#EBD9BE", "#D2B896") + shade("steel", "#E7ECEF", "#9AA5AD"),
     )
 

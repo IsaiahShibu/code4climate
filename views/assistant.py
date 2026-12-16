@@ -101,7 +101,7 @@ def assistant():
 
     with st.container(key="assistant-panel"):
         with st.container(key="assistant-top", horizontal=True, vertical_alignment="center"):
-            st.html(f'<div class="sabha"><img src="{sabha_link()}" alt=""><div><b>Ask Sabha</b><span>Your sunny solar helper</span></div></div>')
+            st.html(f'<div class="sabha"><img src="{sabha_link()}" alt=""><div><b>Ask Sabha</b><span>Your Sunny Solar Helper</span></div></div>')
             st.button("Close", icon=":material/close:", on_click=open_or_close, key="assistant-toggle")
         started = bool(st.session_state.chat)
         voice, greeting = LANGUAGES[st.session_state.setdefault("language", "English")]
