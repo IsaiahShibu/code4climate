@@ -17,15 +17,15 @@ Isaiah, a first-year CSE student at his first hackathon. He knows school-level P
 
 ## Scope
 
-Later on 16 Dec the site became a single page (`views/home.py`) with a right-side section menu. The 3D block is three.js in `solar/scene3d.html`.
+Later on 16 Dec the site became a single page (`views/home.py`) with a right-side section menu. The 3D view is three.js in `solar/neighbourhood.html`.
 
 The site's aim is to ask residents for their rooftop and parking space. No investment or cost talk on the pages; Isaiah may add that as its own section later (the maths is still in `solar/money.py`).
 
 On 16 Dec, Isaiah cut the site down to two pages: Why solar, and Before and after. The roof, money, split, vote, result and committee pages were deleted on purpose (they are in git history). Don't bring them back unless asked.
 
-**Ask Sabha**, the pop-up helper (`views/assistant.py`, `solar/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `ANTHROPIC_API_KEY`: never print or commit it.
+**Ask Sabha**, the pop-up helper (`views/assistant.py`, `solar/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`: never print or commit it.
 
-On 17 Dec the site got a dust cleaning alert, a real Kengeri block in 3D, societies across India, and Sabha in 19 languages with money plans. Isaiah asked for money talk inside Sabha and in the examples.
+On 17 Dec the site got a cleaning alert page, a 3D view of any address from OpenStreetMap (the sample block was removed on purpose), societies across India, and Sabha in 19 languages with money plans and on-screen keyboards. Isaiah asked for money talk inside Sabha and in the examples.
 
 Streamlit's filter drops any `<style>` or `<script>` in `page_frame.html` that contains `<` plus a letter. The tests check this.
 

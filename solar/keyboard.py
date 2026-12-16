@@ -108,6 +108,8 @@ button:focus-visible { outline: 3px solid #FBBF24; outline-offset: 1px; }
 .keys button { min-height: 40px; padding: 0 2px; font-size: 18px; font-weight: 500;
   font-family: "Anek Kannada", "Anek Devanagari", "Anek Tamil", "Anek Telugu", "Anek Malayalam", "Anek Bangla", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Anek Latin", system-ui; }
 .keys button.wide { grid-column: span 2; }
+.keys.latin { grid-template-columns: repeat(10, 1fr); } .keys.latin button:nth-child(11), .keys.latin button:nth-child(20) { grid-column-start: 1; }  /* rows as on a normal keyboard */
+@media (max-height: 800px) { .keys { max-height: 172px; } }
 .last { display: flex; gap: 4px; margin-top: 6px; } .last button { min-height: 42px; font-size: 16px; padding: 0 16px; }
 .last [data-do="space"] { flex: 1; } .last [data-do="send"] { background: #FBBF24; color: #0B2B28; }
 """,

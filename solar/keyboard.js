@@ -43,6 +43,7 @@ export default function ({ data, parentElement }) {
       tab.onclick = () => { view.page = name; draw(); };
       return tab;
     }));
+    $(".keys").classList.toggle("latin", /^abc$/i.test(view.page));
     $(".keys").dir = /Arabic|Urdu/.test(data.language) ? "rtl" : "ltr";
     $(".keys").replaceChildren(...pages.get(view.page).map(key => {
       const button = document.createElement("button");

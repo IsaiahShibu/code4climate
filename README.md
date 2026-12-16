@@ -7,11 +7,11 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 ## What it does
 
 1. **Your space and benefits:** what a roof and a car park could hold, and why it helps.
-2. **See it in 3D:** a sample block, and a real courtyard block in Kengeri built from OpenStreetMap shapes. Add panels and move the sun through the day.
-3. **Measure your roof:** find your building on a satellite map, outline it, and get the kW, panels and units a month.
-4. **Cleaning alert:** live dust and rain for that place, the power dust is costing, the best day to clean, and a calendar alarm.
-5. **Real examples:** eight societies in six cities, each with its source, including one whose bill went up.
-6. **Ask Sabha:** a talking helper in 19 languages for money plans, problems and convincing neighbours.
+2. **See it in 3D:** paste a Google Maps link or type any address. It builds the real streets and buildings from OpenStreetMap, finds the roofs, sets panels on them, and shows the kW, savings and CO2. The sun, sunset and night follow the real sun path.
+3. **Measure your roof:** outline a building on a satellite map and get the kW, panels and units a month.
+4. **Cleaning alert:** live dust, air quality and rain for any address, your surroundings in your own words, a cleaning log, the power dust is costing, the best day to clean, and Google, Apple or Outlook calendar.
+5. **Real examples:** L&T South City in detail, then twelve more societies in six cities, each with its source, including one whose bill went up.
+6. **Ask Sabha:** a talking helper in 19 languages, with an on-screen keyboard for each, for money plans, problems and convincing neighbours.
 
 Buttons make a soft click and a small vibration. The speaker button turns both off.
 
@@ -42,11 +42,15 @@ Run the tests with `python -m pytest`.
 | `solar/flats.py` | Loads the demo building |
 | `solar/money.py` | Cost, savings and payback |
 | `solar/roof.py` | Shade on the roof and how many kW fit |
-| `solar/scene3d.py`, `solar/scene3d.html` | 3D view of the demo block (uses three.js, copied into `solar/vendor/`) |
-| `solar/realblock.py`, `solar/realblock.html` | The real Kengeri block in 3D, and the panels that fit on it |
-| `solar/scenekit.js` | Sun, sky and panels, shared by both 3D views |
+| `solar/place.py`, `solar/mapslink.py` | Turns an address or a Google Maps link into a spot on the map |
+| `solar/neighbourhood.py`, `solar/neighbourhood.html` | Reads the real buildings, finds roofs, fits panels, and draws it in 3D |
+| `solar/page3d.py` | Puts the 3D page together safely |
+| `solar/scenekit.js` | Sun, moon, sky and panels for the 3D view |
 | `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
-| `solar/reminder.py` | The calendar alarm file |
+| `solar/surroundings.py` | Reads a description of the surroundings and judges the dust |
+| `solar/reminder.py` | The calendar links and alarm file |
+| `views/examples.py` | South City and the other real examples |
+| `solar/keyboard.py`, `solar/keyboard.js` | The on-screen keyboards |
 | `solar/societies.py`, `data/societies.json` | Real societies with their sources |
 | `solar/finance.py` | What a plant costs a society and when it pays back |
 | `solar/languages.py` | Sabha's languages |
@@ -56,7 +60,6 @@ Run the tests with `python -m pytest`.
 | `views/compare.py` | The whole building with and without solar |
 | `views/monthly.py` | One flat's bill, month by month |
 | `solar/area.py`, `solar/areamap.py`, `solar/areamap.js` | Draw on a satellite map and get the solar power (needs internet) |
-| `solar/mapslink.py` | Opens links shared from the Google Maps app |
 | `solar/compare.py` | The bill without solar and with it |
 | `views/assistant.py` | Ask Sabha, the pop-up helper on every page |
 | `solar/voice.py`, `solar/voice.js` | Its microphone and spoken answers |
@@ -93,17 +96,18 @@ From Wikimedia Commons, cropped and resized, in `photos/`. The cropped versions 
 
 Claude was used as a development aid.
 
-**Ask Sabha**, the pop-up helper, also uses Claude (model `claude-opus-5-5`, through Anthropic's API) to answer typed questions. It is given our own facts from `solar/numbers.py`. Its answers are marked as AI and can be wrong. The ready-made answers are written by us and work without it.
+**Ask Sabha**, the pop-up helper, can also use an AI to answer typed questions: Claude (Anthropic) or Gemini (Google). It is given our own facts from `solar/numbers.py`. Its answers are marked as AI and can be wrong. The ready-made answers and the sums are our own and work without it.
 
 ### Turning on the live AI
 
-Create an API key at platform.claude.com, then put this line in `.streamlit/secrets.toml` (never commit that file) and restart:
+Put **one** of these lines at the top of `.streamlit/secrets.toml` (never commit that file) and restart:
 
 ```toml
-ANTHROPIC_API_KEY = "your key here"
+GEMINI_API_KEY = "your key here"      # free to start, from aistudio.google.com
+ANTHROPIC_API_KEY = "your key here"   # paid, from platform.claude.com
 ```
 
-Without a key, typed questions get the closest ready-made answer.
+On Gemini's free tier, Google may use the questions to improve its products. Without a key, Sabha still does sums and answers about 30 topics in English.
 
 - Roof heat figures: Dominguez, Kleissl and Luvall (2011), summarised by UC San Diego: https://jacobsschool.ucsd.edu/news/release?id=1094
 - Monthly sunlight: PVGIS (European Commission), PVcalc v5.3, saved in `data/pvgis-bengaluru.json`: https://re.jrc.ec.europa.eu
@@ -112,7 +116,8 @@ Without a key, typed questions get the closest ready-made answer.
 - Place suggestions: Photon (photon.komoot.io) and Esri's World Geocoding service (used without a key, fine for a demo; a live site would need one). Building outlines: OpenStreetMap API, Overpass as backup. Data © OpenStreetMap contributors.
 - Weather and dust: [Open-Meteo](https://open-meteo.com), with dust from the Copernicus Atmosphere Monitoring Service (CAMS).
 - Dust model: M. Coello and L. Boyle, "Simple Model for Predicting Time Series Soiling of Photovoltaic Panels" (2019), as described in the pvlib documentation.
-- Societies: Mercom India, Punekar News, Energetica India, Telangana Today and CAG Chennai. Each one is linked on the page.
+- Societies: Mercom India, Punekar News, Energetica India, Telangana Today, Citizen Matters, SolarSquare and CAG Chennai. Each one is linked on the page.
 - CO2 for each unit: Central Electricity Authority figure (0.710 t/MWh) as quoted by Energetica India, July 2026.
-- Kengeri building and street shapes in `data/kengeri.json`: OpenStreetMap contributors (ODbL).
+- Buildings and streets in the 3D view, live and in `data/start_place.json`: OpenStreetMap contributors (ODbL).
+- Address search: Nominatim (OpenStreetMap) and Esri.
 - Font: Anek by Ek Type, from Google Fonts (Open Font License).
