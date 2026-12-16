@@ -92,6 +92,14 @@
 .st-key-credit p { font-size: 0.7rem; }
 @media (max-width: 900px) { .st-key-credit { margin-left: 0; } }
 
+/* The cleaning alert's button, beside the sound button. Phones have it in the menu and on the page. */
+.st-key-cleaning-shortcut { position: fixed !important; right: 72px; top: 14px; z-index: 1000000; width: 166px !important; }
+.st-key-cleaning-shortcut button { width: 166px; min-height: 44px; border: 0; border-radius: 14px; background: #FBBF24; color: #0B2B28; }
+.st-key-cleaning-shortcut button:hover { background: #FFD45C; color: #0B2B28; }
+.st-key-cleaning-open button { min-height: 60px; padding: 0 30px; font-size: 1.15rem; }
+@media (max-width: 900px) { .st-key-cleaning-shortcut { display: none; } .st-key-cleaning-open button { width: 100%; } }
+:has(> .st-key-cleaning-shortcut) { position: absolute !important; }
+
 /* Ask Sabha: a sun in the bottom corner that opens the chat pop-up.
    Nothing may trap it under another layer: no fading, moving or clipping of what it sits in. */
 :is([data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"], [data-testid="stLayoutWrapper"], [data-testid="stElementContainer"]):has(> * [class*="st-key-assistant-"], > [class*="st-key-assistant-"]),
@@ -151,7 +159,7 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 .st-key-assistant-panel [data-testid="stChatInput"] textarea::placeholder { color: #55665F; opacity: 1; }
 
 /* Its holder takes up no room at the top of the page. */
-:has(> .st-key-assistant-button), :has(> .st-key-assistant-panel) { position: absolute !important; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-assistant-button, > .st-key-assistant-panel, > * > * > .st-key-assistant-button, > * > * > .st-key-assistant-panel) { position: absolute !important; }
 /* With the on-screen keyboard open, the rest makes room for it. */
 .st-key-assistant-panel[data-typing="true"] :is(.st-key-topic, .st-key-ready_question, [data-testid="stCaptionContainer"]:not([class*="st-key-bubble-"] *)) { display: none; }
 .st-key-assistant-panel[data-typing="true"] .sabha img { width: 38px; height: 38px; }

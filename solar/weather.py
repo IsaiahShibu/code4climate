@@ -53,6 +53,7 @@ def live_weather(latitude, longitude):
             "temperature": weather["current"]["temperature_2m"],
             "humidity": weather["current"]["relative_humidity_2m"],
             "pm10": air["current"]["pm10"],
+            "pm25": air["current"]["pm2_5"],
             "aqi": air["current"]["us_aqi"],
             "today": date.fromisoformat(weather["current"]["time"][:10]),
         }
@@ -68,4 +69,4 @@ def sample_weather(today):
         {"date": today + timedelta(days=n), "rain": 18 if n == -48 else 0, "chance": 5, "pm25": 62, "pm10": 170 - (25 if n == 2 else 0)}
         for n in range(-DAYS_BACK, DAYS_AHEAD)
     ]
-    return {"now": {"temperature": 31, "humidity": 38, "pm10": 170, "aqi": 158, "today": today}, "days": days}
+    return {"now": {"temperature": 31, "humidity": 38, "pm10": 170, "pm25": 62, "aqi": 158, "today": today}, "days": days}

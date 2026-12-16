@@ -30,8 +30,13 @@ st.html(page_frame, unsafe_allow_javascript=True)
 pages = [
     st.Page("views/home.py", title="SolarSabha", default=True),
     st.Page("views/compare.py", title="With and without solar", url_path="compare"),
+    st.Page("views/cleaning.py", title="Cleaning alert", url_path="cleaning"),
     st.Page("views/monthly.py", title="Your month with solar", url_path="monthly"),
 ]
 page = st.navigation(pages, position="hidden")
 assistant()  # the Ask Sabha pop-up. It comes before the page, so it never waits for slow parts.
+if page.title != "Cleaning alert":
+    with st.container(key="cleaning-shortcut"):  # always in reach, beside the sound button
+        if st.button("Cleaning alert", icon=":material/cleaning_services:", key="cleaning-shortcut-button"):
+            st.switch_page("views/cleaning.py")
 page.run()

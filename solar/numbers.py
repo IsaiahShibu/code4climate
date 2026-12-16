@@ -158,10 +158,6 @@ PANEL_TILT_DEGREES = 10  # our own choice for a flat roof
 # dust model (Kimber) in pvlib. Real panels differ.
 RAIN_CLEANS_MM = 6
 
-# The weather service describes a whole area, not one street, so we let people say
-# how dusty it is around them. These multipliers are our own assumption.
-SURROUNDINGS = {"Quiet street": 1, "Busy road nearby": 2, "Building work nearby": 4}
-
 # Central subsidy (PM Surya Ghar) for a housing society's shared plant, for lifts,
 # pumps and common lights. From solar.delhi.gov.in and news reports. Confirm on
 # pmsuryaghar.gov.in before signing anything.

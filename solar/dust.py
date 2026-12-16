@@ -32,15 +32,29 @@ def power_lost(dust):
     return 0.3437 * erf(0.17 * min(dust, DUSTIEST_G_M2) ** 0.8473)
 
 
-def loss_by_day(days, surroundings=1, cleaned_on=None):
-    """The share of power lost on each day, in order."""
-    dust, losses = 0.0, []
+def dust_by_day(days, surroundings=1, cleaned=()):
+    """Grams of dust on each square metre at the end of each day.
+
+    Days before this list starts are unknown, so we begin with clean panels.
+    """
+    dust, grams = 0.0, []
     for day in days:
         dust += dust_in_a_day(day["pm25"], day["pm10"]) * surroundings
-        if day["rain"] >= RAIN_CLEANS_MM or day["date"] == cleaned_on:
+        if day["rain"] >= RAIN_CLEANS_MM or day["date"] in cleaned:
             dust = 0.0
-        losses.append(power_lost(dust))
-    return losses
+        grams.append(dust)
+    return grams
+
+
+def dry_days(days, cleaned, today):
+    """(days since the panels were last washed, (the date, by what)). The second part
+    is None if we can't see a wash that far back."""
+    washes = [(day["date"], "rain") for day in days if day["rain"] >= RAIN_CLEANS_MM and day["date"] <= today]
+    washes += [(day, "your cleaning") for day in cleaned if day <= today]
+    if not washes:
+        return (today - days[0]["date"]).days, None
+    last = max(washes)
+    return (today - last[0]).days, last
 
 
 def advice(days, losses, today, limit):

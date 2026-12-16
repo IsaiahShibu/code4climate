@@ -18,7 +18,6 @@ from solar.numbers import (
 )
 from solar.neighbourhood import build_place, fetch_map, neighbourhood_html, start_place
 from solar.roof import demo_roof_kw
-from views.cleaning import cleaning_alert
 from views.examples import real_examples
 
 # Each card: the moving picture (see icons.py), heading, text.
@@ -45,20 +44,13 @@ def measure():
     share = st.slider("How much of the outline can take panels?", 30, 100, round(100 * USABLE_SHARE), format="%d%%") / 100
     area = covered_area(shapes)
     kw, months = power_from_area(area, share)
-    if area:
-        show_power(area, kw, months)
-    else:
+    if not area:
         st.info("Mark at least three corners to see the power.", icon=":material/draw:")
-
-    st.space("large")
-    section_name("cleaning", "Cleaning alert")
-    st.header("Is dust eating your sunshine?", anchor=False)
-    if area:
-        corners = [corner for shape in shapes for corner in shape]
-        middle = [sum(values) / len(corners) for values in zip(*corners)]
-        cleaning_alert(kw, *middle, "on the roof you marked")
-    else:
-        cleaning_alert(demo_roof_kw(), *MAP_PLACES["Kengeri"], "on our sample block in Kengeri. Mark your own roof above to use it instead")
+        return
+    show_power(area, kw, months)
+    corners = [corner for shape in shapes for corner in shape]
+    latitude, longitude = [sum(values) / len(corners) for values in zip(*corners)]
+    st.session_state.marked_roof = {"lat": latitude, "lon": longitude, "kw": max(kw, 1)}  # for the cleaning alert
 
 
 def show_power(area, kw, months):
@@ -198,6 +190,14 @@ section_name("measure", "Measure your roof")
 st.header("Measure your own roof", anchor=False)
 st.write("Find your building on the satellite view, outline the space, and see the power it could make.")
 measure()
+
+# --- Cleaning alert ---
+st.space("large")
+section_name("cleaning", "Cleaning alert")
+st.header("Is dust eating your sunshine?", anchor=False)
+st.write("Live dust, air quality and rain for any address, the power you are losing, and the best day to clean.")
+if st.button("Open the cleaning alert", type="primary", icon=":material/cleaning_services:", key="cleaning-open"):
+    st.switch_page("views/cleaning.py")
 
 # --- Real examples ---
 st.space("large")
