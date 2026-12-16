@@ -48,6 +48,7 @@ Run the tests with `python -m pytest`.
 | `solar/scenekit.js` | Sun, moon, sky and panels for the 3D view |
 | `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
 | `solar/knowledge.py` | What Sabha knows about solar basics and this project |
+| `solar/share.py` | Sabha's QR code command, which opens the site on a phone |
 | `solar/surroundings.py` | Reads a description of the surroundings and judges the dust |
 | `solar/reminder.py` | The calendar links and alarm file |
 | `views/examples.py` | South City and the other real examples |
@@ -90,6 +91,8 @@ From Wikimedia Commons, cropped and resized, in `photos/`. The cropped versions 
 | [Car park, USA](https://commons.wikimedia.org/wiki/File:American_Public_University_solar_carport_2022-08-07_13-40-16.jpg) | G. Edward Johnson | CC BY 4.0 |
 
 ## Third-party code
+
+[segno](https://github.com/heuer/segno) (BSD licence) draws the QR codes.
 
 [three.js](https://threejs.org) r160 (MIT licence, © Three.js Authors): `three.module.js`, `OrbitControls.js` and `RoomEnvironment.js` in `solar/vendor/`, downloaded from cdn.jsdelivr.net.
 

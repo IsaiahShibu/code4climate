@@ -12,6 +12,7 @@ from solar.icons import sabha_link
 from solar.keyboard import on_screen_keyboard
 from solar.languages import LANGUAGES
 from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECONDS_BETWEEN
+from solar.share import qr_message, qr_picture, wants_qr
 from solar.voice import voice_button
 
 SABHA = str(Path(__file__).parent.parent / "solar" / "sabha.svg")
@@ -70,6 +71,12 @@ def answer(question, spoken):
     """Answer with the live AI, or else with the closest ready-made answer."""
     st.session_state.chat.append({"role": "user", "content": question})
     bubble("user").markdown(question)
+    if wants_qr(question):  # a command, so the AI isn't needed
+        reply = qr_message(st.context.url)
+        st.session_state.chat.append(reply)
+        if spoken:
+            st.session_state.speak = {"id": len(st.session_state.chat), "text": "Here is the QR code. Point your phone's camera at it." if "qr" in reply else reply["content"]}
+        return
     with bubble("assistant"):
         text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
     if not text:
@@ -87,10 +94,8 @@ def pick_ready():
     """A ready-made question was clicked: add it and its answer to the chat."""
     question = st.session_state.ready_question
     if question:
-        st.session_state.chat += [
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"},
-        ]
+        reply = qr_message(st.context.url) if wants_qr(question) else {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"}
+        st.session_state.chat += [{"role": "user", "content": question}, reply]
     st.session_state.ready_question = None  # so it can be clicked again
 
 
@@ -119,17 +124,22 @@ def assistant():
         messages = st.container(height=200, border=False, autoscroll=started, key="assistant-messages")
         with messages:
             bubble("assistant").markdown(greeting)
-            for message in st.session_state.chat:
+            for number, message in enumerate(st.session_state.chat):
                 with bubble(message["role"]):
                     st.markdown(message["content"])
+                    if message.get("qr"):  # the picture goes last, because the chat stays scrolled to the end
+                        picture = qr_picture(message["qr"])
+                        st.download_button("Save the QR code", picture, "solar-sabha-qr.png", "image/png", icon=":material/download:", on_click="ignore", key=f"save-qr-{number}")
+                        st.image(picture, width=190, alt=f"QR code that opens {message['qr']}")
                     if message.get("note"):
                         st.caption(message["note"])
 
-        topic = st.segmented_control("Topic", TOPICS, default=TOPICS[0], required=True, key="topic", label_visibility="collapsed")
-        # All of a topic's questions at first, then one sliding row to leave room for the chat.
-        place = st.container() if started else messages
-        place.pills("Ready-made questions", [title for group, title, _, _ in helper.READY if group == topic],
-                    key="ready_question", on_change=pick_ready, wrap=not started, label_visibility="collapsed")
+        if not (started and st.session_state.chat[-1].get("qr")):  # a QR code needs the room, or a phone can't scan it
+            topic = st.segmented_control("Topic", TOPICS, default=TOPICS[0], required=True, key="topic", label_visibility="collapsed")
+            # All of a topic's questions at first, then one sliding row to leave room for the chat.
+            place = st.container() if started else messages
+            place.pills("Ready-made questions", [title for group, title, _, _ in helper.READY if group == topic],
+                        key="ready_question", on_change=pick_ready, wrap=not started, label_visibility="collapsed")
         mic, choice = st.columns([1, 1], vertical_alignment="center")
         with mic:
             heard = voice_button(st.session_state.get("speak"), voice)

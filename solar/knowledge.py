@@ -93,6 +93,8 @@ PROJECT = [
     ("About", "How accurate is it?", ["accurate", "accuracy", "reliable", "trust", "correct", "where do you get", "data source", "sources", "real data"],
      "They're good estimates, not a quotation. What we use:\n\n- **Rates:** the official KERC tariff order\n- **Sunlight:** PVGIS, from the European Commission\n- **Buildings:** OpenStreetMap. Many heights are guessed, and we say how many.\n"
      "- **Weather and dust:** live from Open-Meteo, with a published dust model\n- **Societies:** news reports, each one linked\n\nOur own assumptions are labelled on the page. Always get a site visit and three quotes before deciding."),
+    ("About", "Show a QR code for my phone", ["qr", "qr code", "scan"],  # the chat draws the code itself: see share.py
+     "Ask me for a **QR code** and I'll draw one that opens this site on a phone."),
     ("", "What are its limits?", ["limitation", "limitations", "limits", "weakness", "can't do", "cannot do", "not do", "shortcoming"],
      "We'd rather tell you:\n\n- We match solar to use **by month**. Real rules look at the time of day, so buildings that use most power in the evening would save less.\n- The 3D view needs the building to be drawn on **OpenStreetMap**, and guesses many heights.\n"
      "- It doesn't check **shade from nearby buildings** on your marked roof, or how strong the roof is.\n- Dust readings are for an area, not your street.\n- It can't replace an engineer's visit."),
