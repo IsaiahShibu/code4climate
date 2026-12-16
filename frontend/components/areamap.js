@@ -454,7 +454,11 @@ export default function ({ data, parentElement, setStateValue }) {
   press("out", () => { view.zoom = Math.max(view.zoom - 1, 14); draw(); });
   press("next", finish);
   press("auto", () => setAuto(!view.auto));
-  press("outlines", () => { view.hideOutlines = !view.hideOutlines; draw(); });
+  press("outlines", () => {
+    view.hideOutlines = !view.hideOutlines;
+    $('[data-do="outlines"]').setAttribute("aria-pressed", !view.hideOutlines);   // yellow while they show
+    draw();
+  });
   press("undo", () => {
     if (!last().length && view.shapes.length > 1) view.shapes.pop();
     last().pop();

@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from backend.numbers import ONLINE_ADDRESS
 
 from backend import money
 from backend.flats import biggest_shared_plant_kw, load_flats
@@ -82,12 +81,6 @@ def test_streamlit_accepts_our_theme():
 
     theme = parse_fonts_with_source(CustomThemeConfig(), config.get_option("theme.font"), None, None, "theme")
     assert "Anek Latin" in theme.body_font
-
-
-def test_qr_button_at_the_top():
-    app = AppTest.from_file("../app.py", default_timeout=30).run()
-    assert not app.exception
-    assert any(ONLINE_ADDRESS in code.value for code in app.code)
 
 
 def test_backend_never_draws_the_page():

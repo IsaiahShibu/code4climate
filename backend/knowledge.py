@@ -126,7 +126,7 @@ PROJECT = [
      "3. It works out the **power lost**, and picks the best day. If good rain is coming, it says to wait.\n4. You add that day to your calendar.\n\nOpen it from the **Cleaning alert** button."),
     ("", "Show me real examples", ["real example", "examples", "case study", "case studies", "south city", "who has done", "any society", "other societies", "proof", "success stor"],
      "**L&T South City, Bengaluru** is our main one: 500 kW for 1,998 flats, about ₹50 lakh saved a year (reported by Mercom India as an estimate).\n\n"
-     "Others include SNN Raj Greenbay in Electronic City (342 kW), Godrej Infinity in Pune (400 kW), Shreepad Park Arena in Surat (613 kW), and a small Chennai block whose bill went **up**. See **Real examples** for all of them, with links."),
+     "Others include SNN Raj Greenbay in Electronic City (342 kW), Godrej Infinity in Pune (400 kW), Kalpataru Riverside in Navi Mumbai (300 kW), and a small Chennai block whose bill went **up**. See **Real examples** for all of them, with links."),
     ("", "How will it make money?", ["earn money from this", "business model", "make money from this", "revenue", "monetise", "monetize", "will you charge"],
      "Today it's a free student project, and we haven't settled on a business model. The helpful part, knowing whether your roof works, should stay free for residents."),
 ]

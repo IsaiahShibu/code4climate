@@ -25,7 +25,7 @@ _MAP = st.components.v2.component(
     <button class="draw" data-do="auto" aria-pressed="false">Auto outline a building</button>
     <button class="draw" data-do="next">Finish shape</button>
     <button class="draw" data-do="undo">Undo</button><button class="draw" data-do="clear">Clear</button>
-    <button class="view" data-do="outlines">Show / hide building outlines</button>
+    <button class="view" data-do="outlines" aria-pressed="true">Show / hide building outlines</button>
   </div>
   <div class="credit">Imagery © Esri, Maxar, Earthstar Geographics · Search © OpenStreetMap, Esri · Outlines © OpenStreetMap</div>
   </div>

@@ -31,8 +31,8 @@ def test_payback_by_hand():
 
 def test_reported_payback_beats_our_division():
     years = dict(payback_from_reports())
-    assert years["Parthivi Pacific Apartments"] == 1.5  # their own figure, not 24 / 6.3
-    assert years["Binori Moneta"] == pytest.approx(4.23, abs=0.01)  # Rs 11 lakh / 2.6 lakh a year
+    assert years["Century Saras"] == 4.5  # their own figure
+    assert years["Kalpataru Harmony"] == pytest.approx(2.5)  # Rs 120 lakh / 48 lakh a year
 
 
 def test_totals_leave_out_the_warning_story():
@@ -41,6 +41,8 @@ def test_totals_leave_out_the_warning_story():
     assert figures["kw"] == pytest.approx(sum(s["kw"] for s in load_societies() if not s.get("warning")))
 
 
-def test_missing_figures_are_left_out_not_invented():
-    assert "Subsidy" not in societies_html("Thiruvananthapuram")
-    assert "Cost" in societies_html("Surat")
+def test_missing_figures_are_left_out_not_invented(monkeypatch):
+    # A society whose report gave no cost or subsidy must not show either line.
+    bare = dict(load_societies()[0], cost=None, subsidy=None)
+    monkeypatch.setattr("frontend.components.society_list.load_societies", lambda: [bare])
+    assert "Subsidy" not in societies_html("All") and "Cost" not in societies_html("All")

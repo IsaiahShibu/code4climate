@@ -93,15 +93,16 @@ def compare_societies():
     rows = [{"Society": s["name"], "₹ lakh a year": s["saving_lakh"], "kW": s["kw"]} for s in with_savings()]
     rows.append({"Society": "L&T South City", "₹ lakh a year": MIDDLE / LAKH, "kW": REAL_EXAMPLE_KW})
     table = pd.DataFrame(rows).sort_values("₹ lakh a year", ascending=False)
+    tall = max(400, 28 * len(table) + 30)   # room for every name
     with left:
         st.markdown("**Saved a year (₹ lakh)**")
         base = alt.Chart(table).encode(y=alt.Y("Society:N", sort="-x", title=None, axis=alt.Axis(labelLimit=170)), x=alt.X("₹ lakh a year:Q", title=None), tooltip=["Society", "₹ lakh a year", "kW"])
-        st.altair_chart(base.mark_bar(color=GREEN, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("₹ lakh a year:Q", format=".3~r")), height=400, width="stretch")
+        st.altair_chart(base.mark_bar(color=GREEN, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("₹ lakh a year:Q", format=".3~r")), height=tall, width="stretch")
     paid = pd.DataFrame([*payback_from_reports(), ("L&T South City", SOUTH_CITY_PAYBACK_YEARS)], columns=["Society", "Years"]).sort_values("Years")
     with right:
         st.markdown("**Years to pay back**")
         base = alt.Chart(paid).encode(y=alt.Y("Society:N", sort="x", title=None, axis=alt.Axis(labelLimit=170)), x=alt.X("Years:Q", title=None), tooltip=["Society", alt.Tooltip("Years:Q", format=".1f")])
-        st.altair_chart(base.mark_bar(color=GOLD, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("Years:Q", format=".1f")), height=400, width="stretch")
+        st.altair_chart(base.mark_bar(color=GOLD, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("Years:Q", format=".1f")), height=tall, width="stretch")
 
 
 def plant_sizes():

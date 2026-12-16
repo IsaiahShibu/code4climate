@@ -9,8 +9,6 @@ from pathlib import Path
 import streamlit as st
 
 from frontend.components.icons import sabha_link
-from backend.numbers import ONLINE_ADDRESS
-from backend.share import qr_picture
 from frontend.views.assistant import assistant
 
 WEB = Path(__file__).parent / "frontend" / "web"
@@ -41,9 +39,4 @@ if page.title != "Cleaning alert":
     with st.container(key="cleaning-shortcut"):  # always in reach, beside the sound button
         if st.button("Cleaning alert", icon=":material/cleaning_services:", key="cleaning-shortcut-button"):
             st.switch_page("frontend/views/cleaning.py")
-with st.container(key="phone-shortcut"):  # a small QR button at the top
-    with st.popover("Phone", icon=":material/qr_code_2:"):
-        st.image(qr_picture(), width=220, alt=f"QR code that opens {ONLINE_ADDRESS}")
-        st.caption("Point your phone's camera at this to open Solar Sabha, on mobile data or any Wi-Fi.")
-        st.code(ONLINE_ADDRESS, language=None)
 page.run()
