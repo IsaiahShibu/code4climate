@@ -6,6 +6,8 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 *.db
-
+# Streamlit helper files for coding agents (links to this computer only)
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit
+.claude/settings.local.json
 venv/
-__pycache__/

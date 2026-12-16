@@ -4,8 +4,7 @@ Run it with:  python -m streamlit run app.py
 """
 
 import streamlit as st
-from solar.flats import biggest_shared_plant_kw, load_flats
-import streamlit as st
+
 from solar.flats import biggest_shared_plant_kw, load_flats
 from solar.numbers import MIN_SHARED_PLANT_KW
 from solar.roof import demo_roof_kw
@@ -110,6 +109,7 @@ pages = [
     st.Page("views/split.py", title="3. Stop Spillover Loss", icon=":material/pie_chart:"),
     st.Page("views/vote.py", title="4. Live Sabha Vote", icon=":material/how_to_vote:"),
     st.Page("views/result.py", title="5. RWA Resolution", icon=":material/task_alt:"),
+    st.Page("views/committee.py", title="Committee", icon=":material/lock:"),
 ]
 
 current_page = st.navigation(pages)
@@ -118,8 +118,22 @@ with st.sidebar:
     st.markdown("### 🌿 SolarSabha")
     st.caption("Kengeri Pilot • 20 Flats • BESCOM VNM")
     st.divider()
-    st.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
+    size_box = st.empty()
+    size_box.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
     st.caption("Simulated 20-flat Bengaluru apartment consumption dataset.")
+
+    flat = st.session_state.get("signed_in_flat")
+    is_committee = st.session_state.get("is_committee")
+    if flat or is_committee:
+        names = [f"flat {flat}"] if flat else []
+        names += ["the committee"] if is_committee else []
+        st.write(f"Signed in as {' and '.join(names)}.")
+        if st.button("Sign out"):
+            st.session_state.pop("signed_in_flat", None)
+            st.session_state.pop("is_committee", None)
+            st.rerun()
 
 render_sabha_chrome()
 current_page.run()
+# The Roof page can lower the plant size while it runs, so show it again.
+size_box.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
