@@ -1,7 +1,8 @@
 """Turns whatever someone types or pastes into a spot on the map.
 
 It understands any Google Maps link (long, or shared from the app), coordinates,
-and a building name or address. No Google key is needed.
+and a building name or address. No Google key is needed. Typed names are looked
+for in India only, or a PIN code can land in another country.
 """
 
 import json
@@ -21,12 +22,12 @@ def get_json(link, values, timeout=10):
 
 
 def search_openstreetmap(text):
-    found = get_json(PLACE_SEARCH, {"q": text, "format": "json", "limit": 1})
+    found = get_json(PLACE_SEARCH, {"q": text, "format": "json", "limit": 1, "countrycodes": "in"})
     return (float(found[0]["lat"]), float(found[0]["lon"]), found[0]["display_name"], True) if found else None
 
 
 def search_esri(text):
-    values = {"singleLine": text, "f": "json", "maxLocations": 1, "outFields": "Addr_type", "location": "77.59,12.97"}
+    values = {"singleLine": text, "f": "json", "maxLocations": 1, "outFields": "Addr_type", "location": "77.59,12.97", "countryCode": "IND"}
     found = get_json(ADDRESS_SEARCH, values)["candidates"]
     if not found or found[0]["score"] < 75:
         return None

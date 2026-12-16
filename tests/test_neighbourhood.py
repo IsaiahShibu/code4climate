@@ -84,3 +84,11 @@ def test_address_search_and_no_answer(monkeypatch):
     monkeypatch.setattr(place, "get_json", lambda *a, **k: (_ for _ in ()).throw(OSError()))
     assert place.find_place("1 Test Road, Bengaluru") is None
     assert place.find_place("x") is None
+
+
+def test_typed_places_are_searched_in_india_only(monkeypatch):
+    asked = []
+    monkeypatch.setattr(place, "get_json", lambda link, values, timeout=10: asked.append(values) or ([] if "nominatim" in link else {"candidates": []}))
+    place.find_place("600028")
+    assert asked[0]["countrycodes"] == "in" and asked[1]["countryCode"] == "IND"
+
