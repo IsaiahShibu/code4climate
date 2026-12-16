@@ -72,10 +72,10 @@ def answer(question, spoken):
     st.session_state.chat.append({"role": "user", "content": question})
     bubble("user").markdown(question)
     if wants_qr(question):  # a command, so the AI isn't needed
-        reply = qr_message(st.context.url)
+        reply = qr_message()
         st.session_state.chat.append(reply)
         if spoken:
-            st.session_state.speak = {"id": len(st.session_state.chat), "text": "Here is the QR code. Point your phone's camera at it." if "qr" in reply else reply["content"]}
+            st.session_state.speak = {"id": len(st.session_state.chat), "text": "Here is the QR code. Point your phone's camera at it."}
         return
     with bubble("assistant"):
         text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
@@ -94,7 +94,7 @@ def pick_ready():
     """A ready-made question was clicked: add it and its answer to the chat."""
     question = st.session_state.ready_question
     if question:
-        reply = qr_message(st.context.url) if wants_qr(question) else {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"}
+        reply = qr_message() if wants_qr(question) else {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"}
         st.session_state.chat += [{"role": "user", "content": question}, reply]
     st.session_state.ready_question = None  # so it can be clicked again
 

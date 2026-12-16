@@ -22,7 +22,7 @@ from solar.numbers import (
     SOUTH_CITY_UNITS_A_MONTH,
 )
 from solar.realmap import load_buildings
-from solar.societies import payback_from_reports, societies_html, with_savings, years_of_money
+from solar.societies import load_societies, payback_from_reports, societies_html, totals, with_savings, years_of_money
 
 GREEN, GOLD, RUST, INK = "#0F766E", "#E0A100", "#B5532F", "#16302B"
 LAKH, CRORE = 1_00_000, 1_00_00_000
@@ -95,17 +95,27 @@ def compare_societies():
     with left:
         st.markdown("**Saved a year (₹ lakh)**")
         base = alt.Chart(table).encode(y=alt.Y("Society:N", sort="-x", title=None, axis=alt.Axis(labelLimit=170)), x=alt.X("₹ lakh a year:Q", title=None), tooltip=["Society", "₹ lakh a year", "kW"])
-        st.altair_chart(base.mark_bar(color=GREEN, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("₹ lakh a year:Q", format=".0f")), height=270, width="stretch")
+        st.altair_chart(base.mark_bar(color=GREEN, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("₹ lakh a year:Q", format=".3~r")), height=400, width="stretch")
     paid = pd.DataFrame([*payback_from_reports(), ("L&T South City", SOUTH_CITY_PAYBACK_YEARS)], columns=["Society", "Years"]).sort_values("Years")
     with right:
         st.markdown("**Years to pay back**")
         base = alt.Chart(paid).encode(y=alt.Y("Society:N", sort="x", title=None, axis=alt.Axis(labelLimit=170)), x=alt.X("Years:Q", title=None), tooltip=["Society", alt.Tooltip("Years:Q", format=".1f")])
-        st.altair_chart(base.mark_bar(color=GOLD, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("Years:Q", format=".1f")), height=270, width="stretch")
+        st.altair_chart(base.mark_bar(color=GOLD, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("Years:Q", format=".1f")), height=400, width="stretch")
+
+
+def plant_sizes():
+    """Every plant side by side, biggest first."""
+    rows = [{"Society": s["name"], "kW": s["kw"], "City": s["city"]} for s in load_societies() if not s.get("warning")]
+    rows.append({"Society": "L&T South City", "kW": REAL_EXAMPLE_KW, "City": "Bengaluru"})
+    st.markdown("**Plant size (kW)**")
+    base = alt.Chart(pd.DataFrame(rows)).encode(y=alt.Y("Society:N", sort="-x", title=None, axis=alt.Axis(labelLimit=200)), x=alt.X("kW:Q", title=None), tooltip=["Society", "City", "kW"])
+    st.altair_chart(base.mark_bar(color=GREEN, cornerRadius=4) + base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("kW:Q", format=",.0f")), height=28 * len(rows) + 30, width="stretch")
 
 
 @st.fragment  # picking a city redraws only this list
 def society_list():
-    city = st.pills("City", ["All", "Bengaluru", "Pune", "Mumbai", "Delhi NCR", "Hyderabad", "Chennai"], default="All", required=True)
+    cities = list(dict.fromkeys(s["city"] for s in load_societies()))
+    city = st.pills("City", ["All", *cities], default="All", required=True, wrap=True)
     st.html(societies_html(city))
 
 
@@ -113,10 +123,17 @@ def real_examples():
     south_city()
     st.space("medium")
     st.subheader("More societies across India", anchor=False)
-    st.write("Eleven that went solar, and one where it went wrong.")
+    figures = totals()
+    st.write(f"{figures['societies']} that went solar, and one where it went wrong.")
+    first, second, third, fourth = st.columns(4)
+    first.metric("Societies", figures["societies"])
+    second.metric("Cities", figures["cities"])
+    third.metric("Solar installed", f"{figures['kw'] / 1000:.1f} MW", help="1 MW is 1,000 kW.")
+    fourth.metric("Saved a year, at least", f"₹{figures['saving_lakh'] / 100:.1f} crore", help=f"Added up from the {figures['reporting']} that reported a saving in rupees.")
     compare_societies()
+    plant_sizes()
     society_list()
     st.caption(
-        "Figures are from the linked reports. Most savings are estimates by the society or its installer. Payback is the reported cost divided by the reported saving, except South City's, which is reported. "
+        "Figures are from the linked reports, and most are estimates by the society or its installer, not meter readings. A blank figure means the report didn't give it. Payback is the report's own, or else its cost divided by its saving. "
         f"Where we worked out CO₂ ourselves, we used {CO2_KG_PER_UNIT} kg for each unit of electricity."
     )

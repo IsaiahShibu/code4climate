@@ -72,7 +72,7 @@
 /* Everything below comes up gently as you scroll to it (in browsers that support it). */
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :not(:has(.menu, .loader, .st-key-hero, .st-key-credit, .stButton, .section-name, [class*="st-key-assistant"])):not(.st-key-credit, [class*="st-key-assistant"]) {
+        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :not(:has(.menu, .loader, .st-key-hero, .st-key-credit, .stButton, .section-name, .st-key-phone-shortcut, [class*="st-key-assistant"])):not(.st-key-credit, .st-key-phone-shortcut, [class*="st-key-assistant"]) {
             animation: come-up linear both;
             animation-timeline: view();
             animation-range: entry 0px entry 220px;
@@ -99,6 +99,13 @@
 .st-key-cleaning-open button { min-height: 60px; padding: 0 30px; font-size: 1.15rem; }
 @media (max-width: 900px) { .st-key-cleaning-shortcut { display: none; } .st-key-cleaning-open button { width: 100%; } }
 :has(> .st-key-cleaning-shortcut) { position: absolute !important; }
+
+/* The QR button for opening the site on a phone. Phones don't need it. */
+.st-key-phone-shortcut { position: fixed !important; right: 246px; top: 14px; z-index: 1000000; width: 116px !important; }
+.st-key-phone-shortcut button { width: 116px; min-height: 44px; border: 0; border-radius: 14px; background: #0B2B28; color: #FBBF24; }
+.st-key-phone-shortcut button:hover { background: #175048; color: #FBBF24; }
+@media (max-width: 900px) { .st-key-phone-shortcut { display: none; } }
+:has(> .st-key-phone-shortcut) { position: absolute !important; }
 
 /* Ask Sabha: a sun in the bottom corner that opens the chat pop-up.
    Nothing may trap it under another layer: no fading, moving or clipping of what it sits in. */
@@ -147,6 +154,8 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 }
 .st-key-assistant-panel [data-testid="stCaptionContainer"], .st-key-assistant-panel [data-testid="stCaptionContainer"] p { color: #B9D3CD; opacity: 1; }
 .st-key-assistant-panel [data-testid="stCaptionContainer"] p { font-size: 0.72rem; }
+.st-key-assistant-panel [data-testid="stMarkdownContainer"] a { color: #FBBF24; }
+[class*="st-key-bubble-user"] [data-testid="stMarkdownContainer"] a { color: #0B2B28; }
 .sabha { display: flex; align-items: center; gap: 10px; }
 .sabha img { width: 58px; height: 58px; }
 .sabha b { display: block; font-size: 1.25rem; font-weight: 800; color: #FBBF24; line-height: 1.15; }

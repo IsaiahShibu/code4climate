@@ -1,6 +1,6 @@
 import pytest
 
-from solar.societies import co2_text, load_societies, payback_from_reports, societies_html, years_of_money
+from solar.societies import co2_text, load_societies, payback_from_reports, societies_html, totals, years_of_money
 
 
 def test_every_society_has_a_source():
@@ -26,3 +26,20 @@ def test_payback_by_hand():
     # SNN Raj Greenbay: Rs 240 lakh / 42.5 lakh a year = 5.65 years.
     assert dict(payback_from_reports())["SNN Raj Greenbay"] == pytest.approx(5.65, abs=0.01)
     assert years_of_money(195, 50, 4) == [-195, -145, -95, -45, 5]  # South City, in lakh: ahead in year 4
+
+
+def test_reported_payback_beats_our_division():
+    years = dict(payback_from_reports())
+    assert years["Parthivi Pacific Apartments"] == 1.5  # their own figure, not 24 / 6.3
+    assert years["Binori Moneta"] == pytest.approx(4.23, abs=0.01)  # Rs 11 lakh / 2.6 lakh a year
+
+
+def test_totals_leave_out_the_warning_story():
+    figures = totals()
+    assert figures["societies"] == len(load_societies()) - 1
+    assert figures["kw"] == pytest.approx(sum(s["kw"] for s in load_societies() if not s.get("warning")))
+
+
+def test_missing_figures_are_left_out_not_invented():
+    assert "Subsidy" not in societies_html("Thiruvananthapuram")
+    assert "Cost" in societies_html("Surat")

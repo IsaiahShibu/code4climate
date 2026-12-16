@@ -13,7 +13,9 @@
   "source": "Mercom India, August 2024",
   "link": "https://mercomindia.com/bengaluru-apartment-complex-adopts-solar",
   "saving_lakh": 42.5,
-  "cost_lakh": 240
+  "cost_lakh": 240,
+  "cost": "₹2.4 crore",
+  "cost_note": "estimated"
  },
  {
   "name": "MJR Pearl",
@@ -27,7 +29,10 @@
   "setup": "Run by the residents' association, with ₹26.9 lakh of PM Surya Ghar subsidy.",
   "since": "2026 report",
   "source": "Mercom India, June 2026",
-  "link": "https://www.mercomindia.com/bengaluru-apartment-cuts-power-bill-150-kw-rooftop-solar"
+  "link": "https://www.mercomindia.com/bengaluru-apartment-cuts-power-bill-150-kw-rooftop-solar",
+  "subsidy": "₹26.9 lakh",
+  "payback_years": 4,
+  "payback_note": "expected by the installer"
  },
  {
   "name": "Trifecta Starlight",
@@ -51,13 +56,17 @@
   "flats": "128 flats",
   "kw": 49.7,
   "saving": "80 to 83% of the bill",
-  "saving_note": "reported; payback 4.5 years",
+  "saving_note": "reported",
   "units_a_year": null,
   "co2_reported": "54 t",
   "setup": "Association-run, for about ₹30 lakh. The bill used to be about ₹75,000 a month.",
   "since": "2020",
   "source": "Citizen Matters, November 2020",
-  "link": "https://citizenmatters.in/bengaluru-apartments-rooftop-solar-systems-net-metering-rule-change-costs-savings-hurdles/"
+  "link": "https://citizenmatters.in/bengaluru-apartments-rooftop-solar-systems-net-metering-rule-change-costs-savings-hurdles/",
+  "cost": "About ₹30 lakh",
+  "cost_note": "estimated",
+  "payback_years": 4.5,
+  "payback_note": "reported"
  },
  {
   "name": "Raheja Vistas",
@@ -72,7 +81,8 @@
   "since": "June 2025",
   "source": "Mercom India, December 2025",
   "link": "https://www.mercomindia.com/mumbai-apartment-powers-90-100-of-common-areas-with-rooftop-solar",
-  "saving_lakh": 150
+  "saving_lakh": 150,
+  "subsidy": "₹90 lakh"
  },
  {
   "name": "Godrej Infinity",
@@ -89,7 +99,8 @@
   "setup": "Co-operative housing society, with ₹70 lakh of PM Surya Ghar subsidy.",
   "since": "June 2024",
   "source": "Energetica India, May 2024",
-  "link": "https://www.energetica-india.net/news/infinity-partners-with-solarsquare-inaugurates-400-kw-rooftop-solar-system-in-pune"
+  "link": "https://www.energetica-india.net/news/infinity-partners-with-solarsquare-inaugurates-400-kw-rooftop-solar-system-in-pune",
+  "subsidy": "₹70 lakh"
  },
  {
   "name": "24K Opula",
@@ -120,7 +131,9 @@
   "source": "Punekar News, April 2025",
   "link": "https://www.punekarnews.in/?p=204705",
   "saving_lakh": 48,
-  "cost_lakh": 120
+  "cost_lakh": 120,
+  "cost": "₹1.2 crore",
+  "cost_note": "reported"
  },
  {
   "name": "Hyde Park",
@@ -149,7 +162,8 @@
   "since": "2026 report",
   "source": "Energetica India, July 2026",
   "link": "https://www.energetica-india.net/articles/arihant-arden-a-500-kwp-rooftop-solar-model-for-indias-high-rise-rwas",
-  "saving_lakh": 60
+  "saving_lakh": 60,
+  "subsidy": "About ₹90 lakh"
  },
  {
   "name": "Fortune Tower",
@@ -164,6 +178,81 @@
   "since": "May 2023",
   "source": "Telangana Today, May 2023",
   "link": "https://telanganatoday.com/gated-communities-should-have-rooftop-solar-panels-tsredco-chairman"
+ },
+ {
+  "name": "Shreepad Park Arena",
+  "place": "Surat, Gujarat",
+  "city": "Surat",
+  "flats": "8 towers",
+  "kw": 612.69,
+  "saving": "₹50.5 lakh",
+  "saving_lakh": 50.5,
+  "saving_note": "estimated at ₹5.5 a unit",
+  "units_a_year": 919035,
+  "cost": "₹2.86 crore",
+  "cost_note": "reported",
+  "cost_lakh": 285.5,
+  "subsidy": "₹1.23 crore",
+  "setup": "158 separate rooftop connections across eight towers, each net metered.",
+  "since": "April 2026",
+  "source": "Mercom India, October 2026",
+  "link": "https://www.mercomindia.com/surat-housing-complex-eyes-%E2%82%B95-million-annual-savings-with-rooftop-solar"
+ },
+ {
+  "name": "Parthivi Pacific Apartments",
+  "place": "Raipur, Chhattisgarh",
+  "city": "Raipur",
+  "flats": "20 flats",
+  "kw": 60,
+  "saving": "₹6.3 lakh",
+  "saving_lakh": 6.3,
+  "saving_note": "expected",
+  "units_a_year": 93000,
+  "cost": "₹24 lakh",
+  "cost_note": "reported",
+  "subsidy": "₹15 lakh",
+  "payback_years": 1.5,
+  "payback_note": "installer's estimate, with subsidy",
+  "setup": "One shared plant, with each flat credited 5% of the units on its own bill (virtual net metering). The report also says bills were delayed for 5 to 6 months at first.",
+  "since": "September 2025",
+  "source": "Mercom India, January 2026",
+  "link": "https://www.mercomindia.com/virtual-net-metering-delivers-power-bill-savings-for-raipur-flats"
+ },
+ {
+  "name": "Vintage View",
+  "place": "Thiruvananthapuram, Kerala",
+  "city": "Thiruvananthapuram",
+  "flats": null,
+  "kw": 20,
+  "saving": "₹2.3 to 2.9 lakh",
+  "saving_lakh": 2.6,
+  "saving_note": "installer's estimate",
+  "units_a_year": 28800,
+  "payback_years": 3.75,
+  "payback_note": "3.5 to 4 years, expected",
+  "setup": "Apartment complex that was using 2,200 to 3,000 units a month before solar.",
+  "since": "2026 report",
+  "source": "Mercom India, September 2026",
+  "link": "https://www.mercomindia.com/kerala-apartment-complex-targets-lower-power-bills-with-rooftop-solar"
+ },
+ {
+  "name": "Binori Moneta",
+  "place": "Ahmedabad, Gujarat",
+  "city": "Ahmedabad",
+  "flats": "25 to 28 flats",
+  "kw": 20,
+  "saving": "₹2.6 lakh",
+  "saving_lakh": 2.6,
+  "saving_note": "reported",
+  "units_a_year": 32400,
+  "cost": "₹11 lakh",
+  "cost_note": "reported",
+  "cost_lakh": 11,
+  "subsidy": "₹3.6 lakh",
+  "setup": "A small residential development, with PM Surya Ghar subsidy.",
+  "since": "June 2025",
+  "source": "Mercom India, December 2025",
+  "link": "https://www.mercomindia.com/rooftop-solar-delivers-real-returns-for-ahmedabad-housing-complex"
  },
  {
   "name": "A 10-flat block",

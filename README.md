@@ -10,10 +10,12 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 2. **See it in 3D:** paste a Google Maps link or type any address. It builds the real streets and buildings from OpenStreetMap, finds the roofs, sets panels on them, and shows the kW, savings and CO2. The sun, sunset and night follow the real sun path.
 3. **Measure your roof:** outline a building on a satellite map and get the kW, panels and units a month.
 4. **Cleaning alert:** live dust, air quality and rain for any address, your surroundings in your own words, a cleaning log, the power dust is costing, the best day to clean, and Google, Apple or Outlook calendar.
-5. **Real examples:** L&T South City in detail, then twelve more societies in six cities, each with its source, including one whose bill went up.
+5. **Real examples:** L&T South City in detail, then sixteen more societies in ten cities, each with its source, including one whose bill went up.
 6. **Ask Sabha:** a talking helper in 19 languages, with an on-screen keyboard for each, for money plans, problems and convincing neighbours.
 
 Buttons make a soft click and a small vibration. The speaker button turns both off.
+
+**Try it online:** https://solarsabha-team11.streamlit.app
 
 ## Set up and run
 
@@ -48,7 +50,7 @@ Run the tests with `python -m pytest`.
 | `solar/scenekit.js` | Sun, moon, sky and panels for the 3D view |
 | `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
 | `solar/knowledge.py` | What Sabha knows about solar basics and this project |
-| `solar/share.py` | Sabha's QR code command, which opens the site on a phone |
+| `solar/share.py` | Sabha's QR code command, which opens the online site on a phone |
 | `solar/surroundings.py` | Reads a description of the surroundings and judges the dust |
 | `solar/reminder.py` | The calendar links and alarm file |
 | `views/examples.py` | South City and the other real examples |

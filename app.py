@@ -9,6 +9,8 @@ from pathlib import Path
 import streamlit as st
 
 from solar.icons import sabha_link
+from solar.numbers import ONLINE_ADDRESS
+from solar.share import qr_picture
 from views.assistant import assistant
 
 SOLAR = Path(__file__).parent / "solar"
@@ -39,4 +41,9 @@ if page.title != "Cleaning alert":
     with st.container(key="cleaning-shortcut"):  # always in reach, beside the sound button
         if st.button("Cleaning alert", icon=":material/cleaning_services:", key="cleaning-shortcut-button"):
             st.switch_page("views/cleaning.py")
+with st.container(key="phone-shortcut"):  # a small QR button at the top
+    with st.popover("Phone", icon=":material/qr_code_2:"):
+        st.image(qr_picture(), width=220, alt=f"QR code that opens {ONLINE_ADDRESS}")
+        st.caption("Point your phone's camera at this to open Solar Sabha, on mobile data or any Wi-Fi.")
+        st.code(ONLINE_ADDRESS, language=None)
 page.run()

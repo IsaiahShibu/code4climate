@@ -166,3 +166,7 @@ SOCIETY_SUBSIDY_MAX_KW = 500
 
 # Shortest wait between two questions to the AI, in seconds. Our own choice.
 AI_SECONDS_BETWEEN = 3
+
+# Where the site is online. The QR codes point here, so a phone on any network can
+# open it. Change it if the site is deployed somewhere else.
+ONLINE_ADDRESS = "https://solarsabha-team11.streamlit.app"
