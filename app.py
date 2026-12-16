@@ -1,26 +1,114 @@
 """SolarSabha: helps an apartment block agree on sharing rooftop solar.
 
-Run it with:  streamlit run app.py
+Run it with:  python -m streamlit run app.py
 """
 
 import streamlit as st
 
-st.set_page_config(page_title="SolarSabha", page_icon="☀️", layout="wide")
+st.set_page_config(
+    page_title="SolarSabha • Community Solar",
+    page_icon="🌞",
+    layout="wide",
+)
 
 # Values that more than one page needs. They survive switching pages.
 st.session_state.setdefault("plant_kw", 30)
 
+
+def render_sabha_chrome() -> None:
+    """Inject floating card styles and the top climate-tech hero banner."""
+    st.markdown(
+        """
+        <style>
+        /* Floating rounded cards for metrics, charts, and bordered containers */
+        div[data-testid="stMetric"],
+        div[data-testid="stVerticalBlockBorderWrapper"],
+        div[data-testid="stExpander"] {
+            background-color: #FFFFFF;
+            border: 1px solid #D5E5DD;
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
+        }
+
+        /* Friendly, tactile buttons for desktop and phone voting */
+        div.stButton > button {
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 0.55rem 1.2rem;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.16);
+            transition: transform 0.1s ease;
+        }
+        div.stButton > button:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Eye-catching Hero Banner */
+        .sabha-hero {
+            background: linear-gradient(135deg, #0F766E 0%, #115E59 62%, #134E4A 100%);
+            padding: 24px 30px;
+            border-radius: 18px;
+            color: #FFFFFF;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #F59E0B;
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.16);
+        }
+        .sabha-pill {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.18);
+            color: #FCD34D;
+            border: 1px solid #F59E0B;
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .sabha-hero h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.95rem;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .sabha-hero p {
+            margin: 0;
+            font-size: 1.0rem;
+            color: #E2F1EC;
+        }
+
+        /* Hide Streamlit deploy toolbar and footer noise during live pitch */
+        #MainMenu, footer, .stDeployButton {
+            visibility: hidden;
+        }
+        </style>
+
+        <div class="sabha-hero">
+            <div class="sabha-pill">☀️ CODE4CLIMATE • BENGALURU VIRTUAL NET METERING</div>
+            <h1>SolarSabha — Shared Rooftop Solar Made Fair</h1>
+            <p>Turning idle apartment roofs into clean neighborhood power by replacing unfair equal splits with smart usage sharing and instant resident voting.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 pages = [
-    st.Page("views/roof.py", title="Roof", icon=":material/roofing:", default=True),
-    st.Page("views/money.py", title="Money", icon=":material/payments:"),
-    st.Page("views/split.py", title="Split", icon=":material/pie_chart:"),
-    st.Page("views/vote.py", title="Vote", icon=":material/how_to_vote:"),
-    st.Page("views/result.py", title="Result", icon=":material/task_alt:"),
+    st.Page("views/roof.py", title="1. Our Roof & Carbon", icon=":material/roofing:", default=True),
+    st.Page("views/money.py", title="2. Bills & Payback", icon=":material/payments:"),
+    st.Page("views/split.py", title="3. Stop Spillover Loss", icon=":material/pie_chart:"),
+    st.Page("views/vote.py", title="4. Live Sabha Vote", icon=":material/how_to_vote:"),
+    st.Page("views/result.py", title="5. RWA Resolution", icon=":material/task_alt:"),
 ]
 
 current_page = st.navigation(pages)
 
-st.sidebar.markdown("**SolarSabha**")
-st.sidebar.caption("Demo building in Kengeri with 20 flats. Flat data is simulated.")
+with st.sidebar:
+    st.markdown("### 🌿 SolarSabha")
+    st.caption("Kengeri Pilot • 20 Flats • BESCOM VNM")
+    st.divider()
+    st.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
+    st.caption("Simulated 20-flat Bengaluru apartment consumption dataset.")
 
+render_sabha_chrome()
 current_page.run()
