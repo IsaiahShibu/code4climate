@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; background: linear-gradient(#9fcdf2, #eef6fb); }
+  canvas { display: block; touch-action: pan-y; }
+  .bar { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; }
+  button { border: 0; border-radius: 999px; padding: 10px 18px; font: 600 14px system-ui, sans-serif; cursor: pointer;
+           background: #fff; color: #16302B; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+  button.main { background: #0F766E; color: #fff; }
+  #problem { position: absolute; top: 40%; width: 100%; text-align: center; color: #16302B; }
+</style>
+<script type="importmap">__IMPORTS__</script>
+</head>
+<body>
+<div id="problem">Loading the 3D view…</div>
+<div class="bar">
+  <button class="main" id="solar" aria-pressed="false">Add solar panels</button>
+  <button id="near" aria-label="Zoom in">+</button>
+  <button id="far" aria-label="Zoom out">−</button>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "OrbitControls";
+import { RoomEnvironment } from "RoomEnvironment";
+
+const data = __DATA__;
+const { length: L, width: W, floors, floorHeight: FH } = data;
+const top = floors * FH;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+document.getElementById("problem").remove();
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0xdcecf8, 170, 380);
+
+// Metres: x is east, y is up, z is south. The roof maths uses north, so z = -north.
+const X = east => east - L / 2;
+const Z = north => W / 2 - north;
+
+const mat = (color, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.45 });
+const wall = mat(0xeee3cf), trim = mat(0xb8643e), slab = mat(0xf7f3ea), concrete = mat(0xbdb9b0),
+      steel = mat(0x8d969c, 0.4, 0.8), glass = mat(0x274a63, 0.08, 0.9), dark = mat(0x23272a, 0.6),
+      paint = mat(0xf2f2ee, 0.7), asphalt = mat(0x4d5156, 0.95), grass = mat(0x86a960, 1);
+glass.envMapIntensity = 1.3;
+
+function add(mesh, parent = scene) {
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+// A box given by its centre (x, z), the height of its bottom, and its size.
+function box(material, x, bottom, z, w, h, d, parent) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  mesh.position.set(x, bottom + h / 2, z);
+  return add(mesh, parent);
+}
+
+// Ground, parking and road
+box(grass, 0, -0.4, 0, 300, 0.4, 300);
+box(asphalt, 0, 0, Z(W + 9), L + 6, 0.06, 15);
+box(mat(0x3c4045, 0.95), 0, 0, Z(W + 24), 300, 0.05, 7);
+for (let x = -147; x < 150; x += 6) box(paint, x, 0.05, Z(W + 24), 3, 0.01, 0.15);
+box(concrete, 0, 0, 0, L + 3, 0.15, W + 3);
+
+// Our block: walls, floor bands, windows and balconies
+box(wall, 0, 0, 0, L, top, W);
+for (let f = 1; f <= floors; f++) box(slab, 0, f * FH - 0.12, 0, L + 0.35, 0.24, W + 0.35);
+function windowAt(x, y, z, turned) {
+  const group = new THREE.Group();
+  box(paint, 0, 0, 0, 1.9, 1.5, 0.08, group);
+  box(glass, 0, 0.1, 0.04, 1.7, 1.3, 0.06, group);
+  box(paint, 0, 0.1, 0.08, 0.06, 1.3, 0.04, group);
+  box(slab, 0, -0.1, 0.12, 2.1, 0.12, 0.3, group);
+  group.position.set(x, y, z);
+  group.rotation.y = turned;
+  scene.add(group);
+}
+function balcony(x, y, z) {
+  box(slab, x, y, z - 0.6, 3.4, 0.16, 1.2);
+  box(glass, x, y + 0.16, z - 1.18, 3.4, 0.75, 0.04);
+  box(steel, x, y + 0.95, z - 1.18, 3.4, 0.08, 0.08);
+  box(dark, x, y + 0.16, z + 0.02, 2, 2.2, 0.06);
+  box(glass, x, y + 0.2, z - 0.02, 1.8, 2.1, 0.06);
+}
+for (let f = 0; f < floors; f++) {
+  const y = f * FH;
+  // North front (towards the parking)
+  [-8.5, 8.5].forEach(x => balcony(x, y + 0.12, -W / 2));
+  [-3.6, 3.6].forEach(x => windowAt(x, y + 1, -W / 2 - 0.02, Math.PI));
+  for (let x = -L / 2 + 3; x < L / 2 - 1; x += 4.8) windowAt(x, y + 1, W / 2 + 0.02, 0);
+  for (let z = -W / 2 + 3; z < W / 2 - 1; z += 4) {
+    windowAt(L / 2 + 0.02, y + 1, z, Math.PI / 2);
+    windowAt(-L / 2 - 0.02, y + 1, z, -Math.PI / 2);
+  }
+}
+// Stairwell stripe and entrance
+box(trim, 0, 0, -W / 2 - 0.08, 3, top + 0.2, 0.2);
+for (let f = 1; f < floors; f++) box(glass, 0, f * FH + 0.6, -W / 2 - 0.2, 1.1, 1.8, 0.06);
+box(dark, 0, 0, -W / 2 - 0.2, 2, 2.4, 0.08);
+box(slab, 0, 2.6, -W / 2 - 0.9, 3.6, 0.18, 1.8);
+
+// Roof floor and parapet wall
+box(concrete, 0, top, 0, L, 0.1, W);
+for (const side of [-1, 1]) {
+  box(wall, 0, top, side * (W / 2 - 0.1), L, 1, 0.2);
+  box(wall, side * (L / 2 - 0.1), top, 0, 0.2, 1, W - 0.4);
+  box(trim, 0, top + 1, side * (W / 2 - 0.1), L + 0.1, 0.12, 0.34);
+  box(trim, side * (L / 2 - 0.1), top + 1, 0, 0.34, 0.12, W);
+}
+
+// Water tanks on a stand, where the roof maths puts the tank
+const [tankWest, tankEast, tankSouth, tankNorth, tankHeight] = data.tank;
+const tx = X((tankWest + tankEast) / 2), tz = Z((tankSouth + tankNorth) / 2);
+box(concrete, tx, top, tz, tankEast - tankWest - 0.2, 0.4, tankNorth - tankSouth - 0.2);
+for (const dx of [-0.68, 0.68]) {
+  const tank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, tankHeight - 0.4, 32), dark));
+  tank.position.set(tx + dx, top + 0.4 + (tankHeight - 0.4) / 2, tz);
+  const lid = add(new THREE.Mesh(new THREE.SphereGeometry(0.65, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), dark));
+  lid.scale.y = 0.35;
+  lid.position.set(tx + dx, top + tankHeight, tz);
+}
+
+// The building next door, plainer and further back
+const [nWest, nEast, nSouth, nNorth, nExtra] = data.neighbour;
+const next = mat(0xaeb9c2);
+const nx = X((nWest + nEast) / 2), nz = Z((nSouth + nNorth) / 2), nHeight = top + nExtra;
+box(next, nx, 0, nz, nEast - nWest, nHeight, nNorth - nSouth);
+box(concrete, nx, nHeight, nz, nEast - nWest + 0.4, 0.5, nNorth - nSouth + 0.4);
+for (let y = 1.2; y < nHeight - 2; y += FH) {
+  for (let x = nx - L / 2 + 2; x < nx + L / 2 - 1; x += 3.5) box(glass, x, y, Z(nNorth) - 0.02, 1.6, 1.4, 0.08);
+  for (let z = nz - 3; z < nz + 4; z += 3) box(glass, X(nEast) + 0.02, y, z, 0.08, 1.4, 1.6);
+}
+
+// Cars: a rounded side outline pushed out to the car's width
+function outline(points, width, material) {
+  const shape = new THREE.Shape(points.map(([a, b]) => new THREE.Vector2(a, b)));
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3 });
+  geometry.translate(0, 0, -width / 2);
+  return new THREE.Mesh(geometry, material);
+}
+const colours = [0xb3362e, 0xe9e9e6, 0x2b4f77, 0x6d7378, 0x1f2326, 0xc9ccce];
+function car(x, z, colour) {
+  const group = new THREE.Group();
+  const body = mat(colour, 0.25, 0.55);
+  add(outline([[-2, 0.35], [2, 0.35], [2, 0.8], [1.25, 0.95], [-1.9, 0.98]], 1.6, body), group);
+  add(outline([[-1.45, 0.95], [0.95, 0.95], [0.3, 1.5], [-1.05, 1.5]], 1.42, glass), group);
+  box(body, -0.38, 1.5, 0, 1.3, 0.08, 1.45, group);
+  for (const a of [-1.3, 1.35]) for (const side of [-0.82, 0.82]) {
+    const wheel = add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 24), dark), group);
+    wheel.rotation.x = Math.PI / 2;
+    wheel.position.set(a, 0.36, side);
+    const hub = add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 16), steel), group);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.copy(wheel.position);
+  }
+  group.rotation.y = -Math.PI / 2;
+  group.position.set(x, 0.06, z);
+  scene.add(group);
+  return group;
+}
+const perRow = data.bays / 2;
+for (let n = 0; n < data.bays; n++) {
+  const row = Math.floor(n / perRow), place = n % perRow;
+  const x = -perRow * 1.25 + place * 2.5 + 1.25, z = Z(W + 5 + row * 7);
+  box(paint, x - 1.25, 0.06, z, 0.08, 0.01, 4.8);
+  box(paint, x + 1.25, 0.06, z, 0.08, 0.01, 4.8);
+  car(x, z, colours[(n * 5) % colours.length]);
+}
+
+// Trees
+const leaves = [mat(0x4e7f3b, 1), mat(0x5f9446, 1), mat(0x3f6e33, 1)];
+function tree(x, z) {
+  const trunk = add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.6, 10), mat(0x6e4b32)));
+  trunk.position.set(x, 1.3, z);
+  [[0, 3.4, 0, 1.5], [0.9, 2.9, 0.3, 1], [-0.8, 3, -0.4, 1.1], [0.1, 4.4, 0.2, 1]].forEach(([dx, y, dz, r], i) => {
+    const ball = add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), leaves[i % 3]));
+    ball.position.set(x + dx, y, z + dz);
+  });
+}
+[[18, 8], [18, 1], [18, -6], [-18, 8], [-18, 0], [-18, -9], [18, -15], [-19, -18]].forEach(([x, z]) => tree(x, z));
+for (let x = -96; x <= 96; x += 9) tree(x, Z(W + 31));
+
+// The gated community around our block
+// Other towers: windows are painted on, which keeps the view quick.
+function windowPicture(columns, rows, colour) {
+  const c = document.createElement("canvas");
+  c.width = columns * 32; c.height = rows * 48;
+  const p = c.getContext("2d");
+  p.fillStyle = colour; p.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) {
+    p.fillStyle = "#3a5568"; p.fillRect(i * 32 + 7, j * 48 + 10, 18, 26);
+    p.fillStyle = "#f7f3ea"; p.fillRect(i * 32 + 4, j * 48 + 37, 24, 5);
+  }
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({ map: texture, roughness: 0.8 });
+}
+function tower(x, z, w, d, storeys, colour) {
+  const h = storeys * FH, front = windowPicture(Math.round(w / 3), storeys, colour), side = windowPicture(Math.round(d / 3), storeys, colour);
+  const mesh = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, concrete, concrete, front, front]));
+  mesh.position.set(x, h / 2, z);
+  box(trim, x, h, z, w + 0.4, 0.35, d + 0.4);
+  box(wall, x - w / 4, h + 0.35, z, 3, 2, 3);
+}
+tower(-38, 2, 18, 14, 6, "#e9dcc4");
+tower(38, 2, 18, 14, 6, "#e9dcc4");
+tower(-38, 33, 18, 14, 8, "#dfe4e2");
+tower(38, 33, 18, 14, 8, "#dfe4e2");
+tower(0, 45, 24, 13, 7, "#efd9c6");
+
+// Compound wall, entrance gate and security cabin
+const brick = mat(0xd8cdb8), gateX = 23;
+const front = Z(W + 17), back = 62, side = 56;
+function compound(x, z, w, d) { box(brick, x, 0, z, w, 1.8, d); box(trim, x, 1.8, z, w + 0.1, 0.16, d + 0.1); }
+compound((-side + gateX - 4) / 2, front, gateX - 4 + side, 0.4);
+compound((side + gateX + 4) / 2, front, side - gateX - 4, 0.4);
+compound(0, back, side * 2, 0.4);
+compound(-side, (front + back) / 2, 0.4, back - front);
+compound(side, (front + back) / 2, 0.4, back - front);
+for (const dx of [-4, 4]) box(trim, gateX + dx, 0, front, 1, 4.2, 1);
+box(wall, gateX, 4.2, front, 9.4, 1.1, 0.7);
+const sign = document.createElement("canvas");
+sign.width = 512; sign.height = 64;
+const ink = sign.getContext("2d");
+ink.fillStyle = "#0B2B28"; ink.fillRect(0, 0, 512, 64);
+ink.fillStyle = "#FBBF24"; ink.font = "bold 38px system-ui"; ink.textAlign = "center";
+ink.fillText("SOLARSABHA RESIDENCY", 256, 46);
+const board = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sign) }));
+board.position.set(gateX, 4.75, front - 0.37);
+board.rotation.y = Math.PI;
+scene.add(board);
+box(wall, gateX + 6.5, 0, front + 2, 2.6, 2.6, 2.6);
+box(trim, gateX + 6.5, 2.6, front + 2, 3.2, 0.25, 3.2);
+box(glass, gateX + 6.5, 1.1, front + 0.68, 1.8, 1, 0.06);
+box(paint, gateX - 1.5, 1, front, 4.6, 0.14, 0.14);   // boom barrier
+
+// Driveways, pool, clubhouse, garden and play area
+box(asphalt, gateX, 0, (front + 30) / 2, 4.6, 0.07, 30 - front);
+box(asphalt, 0, 0, 31, 50, 0.07, 4.6);
+box(mat(0xd9d2c3), -19, 0, 18, 11, 0.12, 17);
+box(mat(0x2fa8d5, 0.05, 0.3), -19, 0.02, 18, 8, 0.14, 13);
+box(wall, -19, 0, 40, 11, 4, 7);
+box(trim, -19, 4, 40, 12, 0.4, 8);
+box(glass, -19, 0.4, 36.45, 7, 2.6, 0.1);
+box(mat(0xc9a56b, 1), 18, 0, 18, 6, 0.1, 12);   // play area
+[[0xd94f3d, 16.5, 15], [0x2f6db5, 19, 18], [0xf2c14e, 17, 21]].forEach(([colour, x, z]) => {
+  box(mat(colour), x, 0.1, z, 1.4, 1.2, 1.4);
+  box(mat(colour), x + 0.9, 0.1, z, 0.4, 0.6, 1);
+});
+
+// Hedges, street lamps and many more trees
+const bush = new THREE.IcosahedronGeometry(0.6, 1);
+for (let x = -side + 2; x < side; x += 1.7) {
+  if (Math.abs(x - gateX) < 9) continue;
+  const b = add(new THREE.Mesh(bush, leaves[0]));
+  b.position.set(x, 0.4, front + 1);
+}
+for (let x = -90; x <= 90; x += 18) {
+  box(steel, x, 0, Z(W + 19.6), 0.18, 5, 0.18);
+  box(mat(0xfff4c2, 0.3), x, 5, Z(W + 20.1), 0.5, 0.2, 1.1);
+}
+for (let z = -6; z <= 56; z += 8) { tree(-52, z); tree(52, z); tree(28, z + 2); }
+for (let x = -44; x <= 44; x += 8) tree(x, 57);
+[[-26, 16], [-26, 25], [-10, 30], [10, 36], [-28, -16], [-36, -18], [-44, -15], [34, -16], [42, -18], [-48, 16], [48, 18], [17, 27]].forEach(([x, z]) => tree(x, z));
+
+// Small houses over the road, and more of the city far behind
+const roofs = [0xb8643e, 0x8b9da8, 0x9c6b4f];
+for (let i = 0; i < 16; i++) {
+  const x = -112 + i * 15, z = Z(W + 42) - (i % 3) * 5;
+  box(wall, x, 0, z, 9, 3.5 + (i % 3), 8);
+  box(mat(roofs[i % 3]), x, 3.5 + (i % 3), z, 9.6, 0.5, 8.6);
+}
+for (let i = 0; i < 14; i++) tower(-117 + i * 18, 92 + (i % 3) * 12, 11, 10, 6 + (i * 5) % 7, ["#c8d2da", "#d9d2c6", "#cbd5cf"][i % 3]);
+
+// More towers on both sides of the community
+for (let i = 0; i < 6; i++) {
+  const z = -12 + i * 17, tint = ["#e9dcc4", "#dfe4e2", "#efd9c6"][i % 3];
+  tower(-74 - (i % 2) * 6, z, 14, 12, 7 + (i % 3), tint);
+  tower(74 + (i % 2) * 6, z, 14, 12, 7 + ((i + 1) % 3), tint);
+}
+for (let i = 0; i < 7; i++) tower(-84 + i * 28, 70, 16, 11, 6 + (i % 4), ["#d9d2c6", "#c8d2da", "#efd9c6"][i % 3]);
+
+// Flower beds, a fountain, benches and distant hills
+const petals = [mat(0xe2557a), mat(0xf2b81c), mat(0xffffff), mat(0x9b59b6)];
+const bud = new THREE.IcosahedronGeometry(0.17, 0);
+[[-17, -6], [-17, 4], [16, -4], [-8, 27], [8, 27], [30, -22]].forEach(([x, z], bed) => {
+  box(mat(0x6b4a2f, 1), x, 0, z, 3.4, 0.2, 1.6);
+  for (let i = 0; i < 24; i++) {
+    const flower = new THREE.Mesh(bud, petals[(i + bed) % 4]);
+    flower.position.set(x - 1.5 + (i % 8) * 0.43, 0.35, z - 0.55 + Math.floor(i / 8) * 0.55);
+    scene.add(flower);
+  }
+});
+function cylinder(material, x, bottom, z, radius, height) {
+  const mesh = add(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 28), material));
+  mesh.position.set(x, bottom + height / 2, z);
+  return mesh;
+}
+const water = mat(0x4fc3e0, 0.05, 0.3);
+cylinder(concrete, 0, 0, 27, 3, 0.6);
+cylinder(water, 0, 0.1, 27, 2.6, 0.56);
+cylinder(concrete, 0, 0.6, 27, 0.4, 1.4);
+const spray = [];
+for (let i = 0; i < 36; i++) {
+  const drop = new THREE.Mesh(bud, water);
+  drop.scale.setScalar(0.6);
+  scene.add(drop);
+  spray.push({ drop, angle: i * 2.4, start: i / 36 });
+}
+for (const [x, z] of [[-5, 27], [5, 27], [-25, 10], [-25, 26], [14, 26]]) {
+  box(mat(0x8a5a36), x, 0.45, z, 0.7, 0.14, 2);
+  box(mat(0x8a5a36), x - 0.35, 0.6, z, 0.1, 0.6, 2);
+}
+for (let i = 0; i < 11; i++) {
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(34 + (i % 3) * 9, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x6f9a63, 1));
+  hill.scale.y = 0.45;
+  hill.position.set(-200 + i * 40, 0, 150 + (i % 2) * 14);
+  scene.add(hill);
+}
+
+// People walking: each goes to and fro between two points
+const shirts = [0xd94f3d, 0x2f6db5, 0xf2c14e, 0x7b4fa3, 0x1f9d8a, 0xffffff].map(c => mat(c));
+const skin = mat(0xb97e56), trousers = mat(0x2d3748);
+const legShape = new THREE.BoxGeometry(0.2, 0.8, 0.22).translate(0, -0.4, 0);
+const bodyShape = new THREE.CapsuleGeometry(0.3, 0.55, 4, 10);
+const headShape = new THREE.SphereGeometry(0.23, 14, 10);
+const people = [];
+function person(from, to, size = 1) {
+  const group = new THREE.Group(), n = people.length;
+  const body = add(new THREE.Mesh(bodyShape, shirts[n % shirts.length]), group);
+  body.position.y = 1.35;
+  const head = add(new THREE.Mesh(headShape, skin), group);
+  head.position.y = 2.05;
+  const legs = [-0.15, 0.15].map(x => {
+    const leg = add(new THREE.Mesh(legShape, trousers), group);
+    leg.position.set(x, 0.85, 0);
+    return leg;
+  });
+  group.scale.setScalar(size);
+  scene.add(group);
+  const a = new THREE.Vector3(from[0], 0.05, from[1]), b = new THREE.Vector3(to[0], 0.05, to[1]);
+  people.push({ group, legs, a, b, length: a.distanceTo(b), offset: (n * 0.37) % 2 });
+}
+for (let i = 0; i < 8; i++) person([22 + (i % 3) * 1.3, -24 + i * 2], [22 + (i % 3) * 1.3, 28]);
+for (let i = 0; i < 7; i++) person([-22, 30 + (i % 3)], [22, 30 + (i % 3)]);
+for (let i = 0; i < 5; i++) person([-13 + i, -10.5], [13 - i, -10.5]);
+for (let i = 0; i < 5; i++) person([-26 + i * 2, 12], [-24 + i * 2, 28], i % 2 ? 0.7 : 1);
+for (let i = 0; i < 6; i++) person([15 + i, 13 + (i % 2) * 8], [21 - i, 23 - i], 0.65);   // children playing
+for (let i = 0; i < 12; i++) person([-90 + i * 14, Z(W + 19) - (i % 2)], [-70 + i * 14, Z(W + 19) - (i % 2)]);
+
+// Birds in two flocks, and slow clouds
+const wingShape = new THREE.BufferGeometry();
+wingShape.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, -0.3, 0, 0, 0.3, 1.3, 0, 0.25], 3));
+const feather = new THREE.MeshBasicMaterial({ color: 0x33383d, side: THREE.DoubleSide });
+const birds = [];
+for (let i = 0; i < 24; i++) {
+  const bird = new THREE.Group();
+  const wings = [1, -1].map(side => {
+    const wing = new THREE.Mesh(wingShape, feather);
+    wing.scale.x = side;
+    bird.add(wing);
+    return wing;
+  });
+  scene.add(bird);
+  birds.push({ bird, wings, radius: 24 + (i % 12) * 2.2, height: 27 + (i % 5) * 1.6 + (i > 11 ? 8 : 0),
+               angle: (i % 12) * 0.13 + (i > 11 ? Math.PI : 0) });
+}
+const white = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+const puff = new THREE.SphereGeometry(4, 14, 10);
+const clouds = [];
+for (let i = 0; i < 9; i++) {
+  const cloud = new THREE.Group();
+  [[0, 0, 1.3], [5, -0.6, 1], [-5, -0.8, 0.9], [2, 1.4, 0.9]].forEach(([x, y, size]) => {
+    const ball = new THREE.Mesh(puff, white);
+    ball.position.set(x, y, 0);
+    ball.scale.set(size, size * 0.6, size);
+    cloud.add(ball);
+  });
+  cloud.position.set(-160 + i * 40, 58 + (i % 3) * 7, 60 + (i % 4) * 25);
+  scene.add(cloud);
+  clouds.push(cloud);
+}
+
+// Moves the people, birds, clouds and fountain to where they are at this moment.
+function live(time) {
+  for (const { group, legs, a, b, length, offset } of people) {
+    const trip = (time * 1.6 / length + offset) % 2;   // 0 to 1 there, 1 to 2 back
+    const back = trip > 1;
+    group.position.lerpVectors(a, b, back ? 2 - trip : trip);
+    group.rotation.y = Math.atan2(b.x - a.x, b.z - a.z) + (back ? Math.PI : 0);
+    const step = Math.sin(time * 7 + offset * 9) * 0.55;
+    legs[0].rotation.x = step;
+    legs[1].rotation.x = -step;
+  }
+  for (const { bird, wings, radius, height, angle } of birds) {
+    const turn = angle + time * 0.18;
+    bird.position.set(Math.cos(turn) * radius, height + Math.sin(time + angle * 7), Math.sin(turn) * radius);
+    bird.rotation.y = -turn;
+    const flap = Math.sin(time * 8 + angle * 11) * 0.6;
+    wings[0].rotation.z = flap;
+    wings[1].rotation.z = -flap;
+  }
+  for (const cloud of clouds) cloud.position.x = ((cloud.userData.start ??= cloud.position.x) + time * 1.2 + 180) % 360 - 180;
+  for (const { drop, angle, start } of spray) {
+    const t = (time * 0.7 + start) % 1;
+    drop.position.set(Math.cos(angle) * t * 2, 2 + t * 4.5 - t * t * 6, 27 + Math.sin(angle) * t * 2);
+  }
+}
+
+// Traffic: two lanes moving opposite ways
+const traffic = [];
+const road = Z(W + 24);
+for (let i = 0; i < 12; i++) {
+  const way = i % 2 ? 1 : -1;
+  const vehicle = car(-110 + i * 19, road + way * 1.7, colours[(i * 7) % colours.length]);
+  vehicle.rotation.y = way > 0 ? 0 : Math.PI;
+  traffic.push({ vehicle, speed: way * 7 });   // one speed per lane, so nobody drives through anybody
+}
+// A city bus and two auto-rickshaws
+function driver(group, x, lane, speed) {
+  group.position.set(x, 0.06, road + lane);
+  group.rotation.y = speed > 0 ? 0 : Math.PI;
+  scene.add(group);
+  traffic.push({ vehicle: group, speed });
+}
+const bus = new THREE.Group();
+box(mat(0x2e8b57, 0.4), 0, 0.5, 0, 8, 2.4, 2.3, bus);
+box(glass, 0, 1.6, 0, 7.6, 0.9, 2.34, bus);
+for (const x of [-2.8, 2.8]) for (const z of [-1.1, 1.1]) box(dark, x, 0, z, 0.9, 0.8, 0.3, bus);
+driver(bus, 45, 1.7, 7);
+for (const [x, lane, speed] of [[-55, -1.7, -7], [70, -1.7, -7]]) {
+  const auto = new THREE.Group();
+  box(mat(0x2e7d32), 0, 0.35, 0, 2.4, 0.7, 1.4, auto);
+  box(dark, -0.1, 1.05, 0, 1.6, 0.6, 1.3, auto);
+  box(mat(0xf2b81c), -0.1, 1.65, 0, 1.9, 0.18, 1.45, auto);
+  for (const [a, b] of [[0.9, 0], [-0.8, 0.7], [-0.8, -0.7]]) box(dark, a, 0, b, 0.55, 0.55, 0.22, auto);
+  driver(auto, x, lane, speed);
+}
+
+// Solar panels
+const picture = document.createElement("canvas");
+picture.width = 128; picture.height = 256;
+const pen = picture.getContext("2d");
+pen.fillStyle = "#c9d0d6"; pen.fillRect(0, 0, 128, 256);
+for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) {
+  pen.fillStyle = "#14325a";
+  pen.fillRect(5 + i * 30, 5 + j * 31, 28, 29);
+}
+const cells = new THREE.CanvasTexture(picture);
+cells.colorSpace = THREE.SRGBColorSpace;
+const face = new THREE.MeshStandardMaterial({ map: cells, roughness: 0.18, metalness: 0.5 });
+const solar = new THREE.Group();
+function panel(x, y, z, w, d) {
+  const mesh = add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, d), [steel, steel, face, steel, steel, steel]), solar);
+  mesh.position.set(x, y, z);
+  mesh.rotation.x = 0.14;   // tilted to face south
+  for (const dx of [-w / 2 + 0.1, w / 2 - 0.1]) box(steel, x + dx, y - 0.45, z - d / 2 + 0.2, 0.07, 0.45, 0.07, solar);
+}
+data.panels.forEach(([east, north, deep]) => panel(X(east), top + 0.55, Z(north), 0.94, deep * 0.94));
+// Parking roof over both rows of cars
+for (let row = 0; row < 2; row++) {
+  const z = Z(W + 5 + row * 7);
+  for (let x = -perRow * 1.25; x <= perRow * 1.25 + 0.1; x += 5) box(steel, x, 0, z + 2.2, 0.16, 2.9, 0.16, solar);
+  box(steel, 0, 2.82, z + 2.2, perRow * 2.5, 0.14, 0.14, solar);
+  for (let x = -perRow * 1.25 + 0.63; x < perRow * 1.25; x += 1.25) {
+    const mesh = add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 5.2), [steel, steel, face, steel, steel, steel]), solar);
+    mesh.position.set(x, 3.05, z);
+    mesh.rotation.x = 0.07;
+  }
+}
+solar.visible = false;
+scene.add(solar);
+
+// Sunlight, from the real sun position
+const [east, north, up] = data.sun;
+const sun = new THREE.DirectionalLight(0xfff0d6, 2.6);
+sun.position.set(east, up, -north).multiplyScalar(80);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, far: 250 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, new THREE.HemisphereLight(0xcfe6ff, 0x8a7f6a, 0.9));
+
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.5, 700);
+camera.position.set(56, 54, -84);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(2, 3, -4);
+controls.enableZoom = false;   // so scrolling the page does not shrink the model
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2.15;
+controls.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+controls.autoRotateSpeed = 0.5;
+controls.addEventListener("start", () => controls.autoRotate = false);
+
+const toggle = document.getElementById("solar");
+toggle.onclick = () => {
+  solar.visible = !solar.visible;
+  toggle.textContent = solar.visible ? "Remove solar panels" : "Add solar panels";
+  toggle.setAttribute("aria-pressed", solar.visible);
+};
+const zoom = factor => camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
+document.getElementById("near").onclick = () => zoom(0.85);
+document.getElementById("far").onclick = () => zoom(1.18);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clock = new THREE.Clock();
+let time = 0;
+live(0);
+renderer.setAnimationLoop(() => {
+  const seconds = Math.min(clock.getDelta(), 0.1);
+  if (!still) live(time += seconds);
+  if (!still) for (const { vehicle, speed } of traffic) {
+    vehicle.position.x += speed * seconds;
+    if (Math.abs(vehicle.position.x) > 115) vehicle.position.x -= Math.sign(speed) * 230;   // back to the start, keeping the gaps
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

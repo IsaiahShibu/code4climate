@@ -1,6 +1,6 @@
 # SolarSabha: notes for coding agents
 
-A website that helps an apartment block agree on how to share rooftop solar. Built for Code4Climate (CHRIST University, Bengaluru), Problem 10: Rooftop Solar Feasibility and Community Decision Support.
+A website that convinces an apartment block to put solar on its roof and parking. Built for Code4Climate (CHRIST University, Bengaluru), Problem 10: Rooftop Solar Feasibility and Community Decision Support.
 
 ## Deadline and rules
 
@@ -15,18 +15,21 @@ A website that helps an apartment block agree on how to share rooftop solar. Bui
 
 Isaiah, a first-year CSE student at his first hackathon. He knows school-level Python. Be short and casual. After building something, explain the one function that matters most and give him a question a judge might ask about it. Use plain code he can explain: small functions, clear names, no clever tricks.
 
-## The main idea
+## Scope
 
-In Karnataka, two or more flats can share one solar plant (virtual net metering). They choose the sharing ratio and can normally change it once a year. A solar unit a flat uses saves about ₹5.80. A left-over unit sells for about ₹2.31. So the split changes how much the whole building saves, not only who gets it. At 30 kW, an equal split loses ₹28,269 a year compared with splitting by electricity use.
+Later on 16 Dec the site became a single page (`views/home.py`) with a right-side section menu. The 3D block is three.js in `solar/scene3d.html`.
 
-The split and the vote are the star. The roof and 3D view support them.
+The site's aim is to ask residents for their rooftop and parking space. No investment or cost talk on the pages; Isaiah may add that as its own section later (the maths is still in `solar/money.py`).
+
+On 16 Dec, Isaiah cut the site down to two pages: Why solar, and Before and after. The roof, money, split, vote, result and committee pages were deleted on purpose (they are in git history). Don't bring them back unless asked.
+
+**Ask Sabha**, the pop-up helper (`views/assistant.py`, `solar/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `ANTHROPIC_API_KEY`: never print or commit it.
 
 ## Commands
 
 ```bash
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 setup_login.py          # once, makes .streamlit/secrets.toml
 streamlit run app.py
 python -m pytest                # run before every commit
 ```
@@ -35,38 +38,22 @@ python -m pytest                # run before every commit
 
 - Every fixed number goes in `solar/numbers.py` with its source and an honest status. Don't invent figures.
 - `solar/` holds the maths and has no page layout. `views/` holds one file per page.
-- Any slider or button whose choice must survive a page change uses `remember()` from `solar/remember.py`. Passing `index=` or `value=` from session state made controls ignore every second click.
-- Splits live in the `SPLITS` dictionary in `solar/split.py`. Every page reads it, so a new split shows up everywhere.
-- Votes are stored per plant size. A link ending in `?kw=30` sets the size on a phone.
-- Never commit, print or screenshot `.streamlit/secrets.toml` or the flat codes.
 - Check new maths against an answer worked out by hand, and add it as a test.
 
-## Done
+## To do
 
-Money, Split, Vote, Result and Committee pages, login with flat codes, live results, roof rent (the fourth split, "By use + roof rent"), 42 tests.
-
-## To do, in order
-
-1. **Roof page.** Roof length and width, water tank, a neighbouring building, shading by season, and how many kW fit. Then a simple 3D view made of boxes in Plotly, with a time slider that moves the shadows. The slider on this page is a stand-in until then.
-2. **PVGIS data for Bengaluru** in place of the flat 1,400 units per kW. Save the data in `data/` so the demo works without Wi-Fi.
-3. **Put it online** with Streamlit Community Cloud and show a QR code. Paste the contents of `secrets.toml` into its secrets settings. Votes may be lost if the online app restarts.
-4. **Votes for flats nobody is playing in the demo.** If they are simulated, say so on screen.
-5. README, sources, slides, three timed rehearsals and a backup demo video.
-
-No new features after 6 AM on 17 Dec.
+Put it online with a QR code, README, sources, slides, rehearsals and a backup video. No new features after 6 AM on 17 Dec.
 
 ## Not confirmed yet
 
-- ₹5.80 per unit. Needs a real BESCOM bill.
-- That the ₹3.08 tariff applies to this kind of shared plant.
+- Pension surcharge (₹0.35 a unit) and 9% electricity tax. Need a real BESCOM bill.
+- ₹5.80 a unit and ₹150 per kW are checked against the KERC Tariff Order of 27 March 2025.
 - Upkeep of 1% and panel wear of 0.5% a year are our own assumptions.
 
 ## Limits to admit to judges
 
 - Solar is matched to use by month. The real rule matches by time of day, so evening-heavy flats would save less.
-- Whoever has a flat's code can vote for it. Refreshing the page signs you out.
-- Using the common roof still needs the association's permission.
-- The 2026 rules are unclear on whether apartments can use ordinary net metering (clauses 4.1.1 and 4.5.1). We use virtual net metering, which is clearly allowed.
+- Gruha Jyothi free electricity is not counted, so savings may be too high for low-use flats.
 
 ## Sources
 

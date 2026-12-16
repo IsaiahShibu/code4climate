@@ -3,11 +3,10 @@
 from solar.numbers import (
     COST_PER_KW,
     MAINTENANCE_SHARE,
+    PARKING_BAY_M2,
     PLANT_LIFE_YEARS,
     RETAIL_RATE,
-    SUBSIDY_KW_PER_FLAT,
-    SUBSIDY_MAX_KW,
-    SUBSIDY_PER_KW,
+    ROOF_M2_PER_KW,
     SURPLUS_RATE,
     UNITS_PER_KW_YEAR,
     YEARLY_WEAR,
@@ -19,14 +18,8 @@ def plant_cost(kw):
 
 
 def units_per_month(kw):
-    """Average month. Real months differ, and PVGIS data will show that later."""
+    """Average month. Real months differ: see MONTHLY_UNITS_PER_KW."""
     return kw * UNITS_PER_KW_YEAR / 12
-
-
-def common_area_subsidy(kw, number_of_flats):
-    """The subsidy is paid per kW, up to 3 kW per flat and 500 kW in total."""
-    covered_kw = min(kw, number_of_flats * SUBSIDY_KW_PER_FLAT, SUBSIDY_MAX_KW)
-    return covered_kw * SUBSIDY_PER_KW
 
 
 def monthly_saving(solar_units, units_needed):
@@ -48,12 +41,14 @@ def balance_by_year(cost, first_year_saving, upkeep):
     return balance
 
 
-def payback_years(cost, first_year_saving, rent=0):
-    """Years until the savings cover the cost, or None if 25 years isn't enough.
+def building_saving(flats_units_per_month, kw):
+    """What all the flats save in a year, sharing the solar by electricity use."""
+    return 12 * monthly_saving(units_per_month(kw), flats_units_per_month)
 
-    rent is roof rent paid each year. It is negative for a flat that receives it.
-    """
-    balance = balance_by_year(cost, first_year_saving, cost * MAINTENANCE_SHARE + rent)
+
+def payback_years(cost, first_year_saving):
+    """Years until the savings cover the cost, or None if 25 years isn't enough."""
+    balance = balance_by_year(cost, first_year_saving, cost * MAINTENANCE_SHARE)
     for year in range(1, len(balance)):
         if balance[year] >= 0:
             gained_this_year = balance[year] - balance[year - 1]
@@ -70,13 +65,19 @@ def rupees(amount):
 
 
 def years_text(years):
-    return "Over 25 years" if years is None else f"{years:.1f} years"
+    return f"{years:.1f} years"
 
 
-def rent_text(rent):
-    """Positive rent is paid, negative rent is received."""
-    if rent > 0:
-        return f"Pays {rupees(rent)}"
-    if rent < 0:
-        return f"Gets {rupees(-rent)}"
-    return "None"
+def bills_over_plant_life(flats_units_per_month, balance_at_end):
+    """What all the flats pay for electricity over 25 years, without and with solar.
+
+    balance_at_end is savings minus cost and upkeep, so it comes off the bill.
+    Today's rate is used for every year.
+    """
+    without = flats_units_per_month * 12 * RETAIL_RATE * PLANT_LIFE_YEARS
+    return without, without - balance_at_end
+
+
+def parking_kw(bays):
+    """Whole kW of panels that fit on a roof built over the parking bays."""
+    return int(bays * PARKING_BAY_M2 // ROOF_M2_PER_KW)

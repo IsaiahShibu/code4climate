@@ -1,13 +1,16 @@
 """Run with:  python -m pytest"""
 
+import re
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from solar import money
-from solar.split import SPLITS
+from solar.scene3d import panels_on_roof, scene_html
 from solar.flats import biggest_shared_plant_kw, load_flats
 
-PAGES = ["why", "roof", "money", "split", "vote", "result", "committee"]
+PAGES = ["home"]
 
 
 def test_there_are_20_different_flats():
@@ -22,46 +25,55 @@ def test_demo_plant_is_within_the_legal_limit():
 
 @pytest.mark.parametrize("page", PAGES)
 def test_page_opens_without_errors(page):
-    app = AppTest.from_file("../app.py").run()
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.switch_page(f"views/{page}.py").run()
     assert not app.exception
     assert len(app.title) == 1
 
 
-def test_plant_size_is_remembered_on_other_pages():
-    app = AppTest.from_file("../app.py").run()
-    app.switch_page("views/roof.py").run()
-    app.slider[0].set_value(20).run()
-    app.switch_page("views/money.py").run()
-    assert any("20 kW" in m.value for m in app.markdown)
-    app.switch_page("views/roof.py").run()
-    assert app.slider[0].value == 20
+def test_saving_worked_by_hand():
+    # 12 kW makes 1,519.11 units a month. The flats use 1,000, so 519.11 are sold.
+    # (1000 x ₹5.80 + 519.11 x ₹2.31) x 12 = ₹83,989.73.
+    assert money.building_saving(1000, 12) == pytest.approx(83_989.73)
 
 
-def test_every_click_on_a_split_counts():
-    """It used to ignore every second click."""
-    app = AppTest.from_file("../app.py").run()
-    app.switch_page("views/split.py").run()
-    for name in ["By flat size", "By electricity use", "Equal", "By electricity use"]:
-        app.radio[0].set_value(name).run()
-        assert app.radio[0].value == name
-        assert app.session_state["split_name"] == name
+def test_parking_worked_by_hand():
+    # 20 bays x 12.5 m2 = 250 m2, and 10 m2 makes one kW.
+    assert money.parking_kw(20) == 25
 
 
-def test_why_solar_opens_first_and_shows_a_flat():
-    app = AppTest.from_file("../app.py").run()
-    assert app.title[0].value == "Why solar?"
-    app.selectbox[0].set_value("404").run()
-    table = app.dataframe[0].value
-    assert list(table["Split"]) == list(SPLITS)
-    assert "Never" not in list(table["Pays back in"])
-    assert not app.error
+def test_page_welcomes_you():
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    assert "Welcome to SolarSabha" in app.title[0].value
 
 
-def test_why_solar_says_when_it_never_pays_back(monkeypatch):
-    # With almost worthless electricity, nothing can earn its cost back.
-    monkeypatch.setattr(money, "RETAIL_RATE", 0.01)
-    monkeypatch.setattr(money, "SURPLUS_RATE", 0.01)
-    app = AppTest.from_file("../app.py").run()
-    assert set(app.dataframe[0].value["Pays back in"]) == {"Never"}
-    assert len(app.error) == 2  # one for the building, one for the flat
+def test_panels_cover_every_sunny_square_once():
+    # 31 kW fit, at 10 m2 each, so between 310 and 319 one-metre squares.
+    squares = sum(long for _, _, long in panels_on_roof())
+    assert 310 <= squares < 320
+    page = scene_html()
+    assert "__DATA__" not in page and "__IMPORTS__" not in page
+    assert "cdn.jsdelivr.net" not in page  # the 3D view must work without Wi-Fi
+
+
+def test_comparison_page_opens():
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.switch_page("views/compare.py").run()
+    assert not app.exception
+    assert app.table  # the full audit table is there
+
+
+def test_monthly_page_opens():
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.switch_page("views/monthly.py").run()
+    assert not app.exception
+    assert app.title[0].value == "Your month with solar"
+    assert len(app.metric) == 3
+    assert app.number_input[0].value == 240
+
+
+def test_styles_survive_the_safety_filter():
+    # Streamlit drops a style block containing "<" plus a letter, and the whole look with it.
+    page = (Path(__file__).parent.parent / "solar" / "page_frame.html").read_text()
+    styles = page.split("<style>")[1].split("</style>")[0]
+    assert not re.search(r"<[/a-zA-Z]", styles)

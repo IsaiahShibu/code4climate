@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<style>
+.rays { transform-origin: 50px 50px; animation: spin 14s linear infinite; }
+.face { transform-origin: 50px 50px; animation: sway 3s ease-in-out infinite; }
+.shine { animation: shine 3.5s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes shine { 0%, 60% { transform: translateX(-16px); opacity: 0; } 75% { opacity: .9; } 90%, 100% { transform: translateX(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+<radialGradient id="g" cx=".38" cy=".3"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".55" stop-color="#FBBF24"/><stop offset="1" stop-color="#F97316"/></radialGradient>
+<linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D6FA8"/><stop offset="1" stop-color="#0E2442"/></linearGradient>
+<clipPath id="c"><rect x="26" y="39" width="21" height="14" rx="5"/><rect x="53" y="39" width="21" height="14" rx="5"/></clipPath>
+</defs>
+<g class="rays"><path d="M50 3 L55 17 H45 Z" transform="rotate(0 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(30 50 50)" fill="#FB7185"/><path d="M50 3 L55 17 H45 Z" transform="rotate(60 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(90 50 50)" fill="#FB7185"/><path d="M50 3 L55 17 H45 Z" transform="rotate(120 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(150 50 50)" fill="#FB7185"/><path d="M50 3 L55 17 H45 Z" transform="rotate(180 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(210 50 50)" fill="#FB7185"/><path d="M50 3 L55 17 H45 Z" transform="rotate(240 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(270 50 50)" fill="#FB7185"/><path d="M50 3 L55 17 H45 Z" transform="rotate(300 50 50)" fill="#FBBF24"/><path d="M50 3 L55 17 H45 Z" transform="rotate(330 50 50)" fill="#FB7185"/></g>
+<g class="face"><circle cx="50" cy="50" r="30" fill="url(#g)"/>
+<circle cx="31" cy="60" r="4.5" fill="#FB7185" opacity=".6"/><circle cx="69" cy="60" r="4.5" fill="#FB7185" opacity=".6"/>
+<path d="M21 42 H79" stroke="#0B2B28" stroke-width="3"/>
+<g fill="url(#p)" stroke="#0B2B28" stroke-width="2"><rect x="26" y="39" width="21" height="14" rx="5"/><rect x="53" y="39" width="21" height="14" rx="5"/></g>
+<path d="M33 39 V53 M40 39 V53 M26 46 H47 M60 39 V53 M67 39 V53 M53 46 H74" stroke="#9CC3EE" stroke-width=".8"/>
+<g clip-path="url(#c)"><path class="shine" d="M44 60 L56 34 M47 60 L59 34" stroke="#fff" stroke-width="3"/></g>
+<path d="M39 61 Q50 73 61 61 Z" fill="#7C2D12"/><path d="M44 65.5 Q50 70 56 65.5 Q50 63.5 44 65.5 Z" fill="#FB7185"/></g>
+</svg>

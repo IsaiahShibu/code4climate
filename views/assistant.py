@@ -1,0 +1,120 @@
+"""Ask Sabha: the small helper that pops up in the corner of every page."""
+
+import re
+from datetime import date
+from pathlib import Path
+
+import streamlit as st
+
+from solar import helper
+from solar.icons import sabha_link
+from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT
+from solar.voice import voice_button
+
+SABHA = str(Path(__file__).parent.parent / "solar" / "sabha.svg")
+TITLES = [title for _, title, _, _ in helper.READY]
+
+
+@st.cache_resource
+def ai_count():
+    """How many questions the AI has had today, from all visitors together."""
+    return {"day": None, "asked": 0}
+
+
+def ai_allowed():
+    """Stay inside our limits, so one visitor can't use up the AI credit."""
+    count = ai_count()
+    if count["day"] != date.today():
+        count.update(day=date.today(), asked=0)
+    return st.session_state.ai_asked < AI_QUESTIONS_PER_VISIT and count["asked"] < AI_QUESTIONS_PER_DAY
+
+
+def answer_with_ai():
+    """Show the AI's answer as it arrives. Returns the text, or None if it can't answer."""
+    if not ai_allowed():
+        return None
+    key = st.secrets.get("ANTHROPIC_API_KEY") if st.secrets.load_if_toml_exists() else None
+    recent = st.session_state.chat[-9:]  # the question and the four exchanges before it
+    try:
+        text = st.write_stream(helper.ask_ai([{"role": m["role"], "content": m["content"]} for m in recent], key))
+    except helper.AIUnavailable:
+        return None
+    st.session_state.ai_asked += 1
+    ai_count()["asked"] += 1
+    return text
+
+
+def bubble(role):
+    """One chat bubble. Its key lets the styling colour each side differently."""
+    number = st.session_state.bubbles = st.session_state.get("bubbles", 0) + 1
+    return st.container(key=f"bubble-{role}-{number}").chat_message(role, avatar=SABHA if role == "assistant" else ":material/person:")
+
+
+def answer(question, spoken):
+    """Answer with the live AI, or else with the closest ready-made answer."""
+    st.session_state.chat.append({"role": "user", "content": question})
+    bubble("user").markdown(question)
+    with bubble("assistant"):
+        text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
+    if not text:
+        text, note = helper.ready_answer(question), "Closest ready-made answer. The live AI isn't available right now."
+    if not text:
+        text = "I don't have an answer for that yet. Try a ready-made question, or ask your installer or BESCOM."
+        note = "The live AI isn't available right now."
+    st.session_state.chat.append({"role": "assistant", "content": text, "note": note})
+    if spoken:  # asked by voice, so answer by voice (without the ** marks)
+        st.session_state.speak = {"id": len(st.session_state.chat), "text": re.sub(r"[*#]", "", text)}
+
+
+def pick_ready():
+    """A ready-made question was clicked: add it and its answer to the chat."""
+    question = st.session_state.ready_question
+    if question:
+        st.session_state.chat += [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"},
+        ]
+    st.session_state.ready_question = None  # so it can be clicked again
+
+
+def open_or_close():
+    st.session_state.assistant_open = not st.session_state.assistant_open
+
+
+@st.fragment  # a question redraws only the helper, not the page
+def assistant():
+    st.session_state.setdefault("chat", [])
+    st.session_state.setdefault("ai_asked", 0)
+    st.session_state.setdefault("assistant_open", False)
+    st.session_state.bubbles = 0
+    if not st.session_state.assistant_open:
+        with st.container(key="assistant-button"):
+            st.button("Ask Sabha", on_click=open_or_close, key="assistant-toggle")
+        return
+
+    with st.container(key="assistant-panel"):
+        with st.container(key="assistant-top", horizontal=True, vertical_alignment="center"):
+            st.html(f'<div class="sabha"><img src="{sabha_link()}" alt=""><div><b>Ask Sabha</b><span>Your sunny solar helper</span></div></div>')
+            st.button("Close", icon=":material/close:", on_click=open_or_close, key="assistant-toggle")
+        started = bool(st.session_state.chat)
+        # The styling in page_frame.html stretches this to fill the pop-up.
+        messages = st.container(height=200, border=False, autoscroll=started, key="assistant-messages")
+        with messages:
+            bubble("assistant").markdown("Hi! Tell me your problem, or pick a question below.")
+            for message in st.session_state.chat:
+                with bubble(message["role"]):
+                    st.markdown(message["content"])
+                    if message.get("note"):
+                        st.caption(message["note"])
+
+        # All the ready questions at first, then one sliding row to leave room for the chat.
+        place = st.container() if started else messages
+        place.pills("Ready-made questions", TITLES, key="ready_question", on_change=pick_ready,
+                    wrap=not started, label_visibility="collapsed")
+        heard = voice_button(st.session_state.get("speak"))
+        typed = st.chat_input("Type your question", max_chars=500, submit_mode="disable")
+        st.caption("Uses Claude AI and your browser's speech service. Don't share personal details.")
+        if heard or typed:
+            with messages:
+                answer(heard or typed, spoken=bool(heard))
+            st.rerun(scope="fragment")

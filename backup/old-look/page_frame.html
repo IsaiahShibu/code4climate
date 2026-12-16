@@ -1,0 +1,257 @@
+<style>
+.loader {
+    position: fixed; inset: 0; z-index: 1000001;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #0B2B28; color: #FFFFFF; font-size: 1.7rem; font-weight: 800; letter-spacing: 0.04em;
+    animation: leave 0.6s ease 1.8s forwards;
+}
+.loader .sun { width: 120px; height: 120px; border-radius: 50%; animation: glow 1.2s ease-in-out infinite alternate; }
+.loader .track { width: 220px; height: 4px; border-radius: 4px; background: #2B665D; overflow: hidden; }
+.loader .fill { height: 100%; background: #FBBF24; animation: fill 1.8s ease forwards; }
+@keyframes glow { from { box-shadow: 0 0 10px #FBBF24; } to { box-shadow: 0 0 46px #FBBF24; } }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+
+.menu {
+    position: fixed; right: 18px; top: 68px; z-index: 999; width: 220px;
+    background: #0B2B28; border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(11, 43, 40, 0.25);
+}
+.menu summary {
+    cursor: pointer; list-style: none; padding: 12px 18px; color: #FBBF24; font-weight: 800;
+    display: flex; justify-content: space-between; gap: 8px;
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary { align-items: center; justify-content: flex-start; }
+.menu summary::after { margin-left: auto; }
+.menu-logo { width: 30px; height: 30px; }
+.brand { display: flex; align-items: center; gap: 14px; color: #FFFFFF; font-size: 2rem; font-weight: 800; }
+.brand img { width: 72px; height: 72px; }
+.brand b { color: #FBBF24; }
+.menu summary::after { content: "▾"; color: #FFFFFF; }
+.menu[open] summary::after { content: "▴"; }
+.menu nav { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 10px; }
+.menu a {
+    color: #FFFFFF !important; text-decoration: none !important; font-weight: 600;
+    padding: 8px 10px; border-radius: 8px;
+}
+.menu a:hover, .menu a:focus { background: #175048; }
+.menu a[aria-current="true"] { color: #FBBF24 !important; font-weight: 800; background: #143E39; }
+[data-testid="stMainBlockContainer"] { padding-right: 260px; }
+@media (max-width: 900px) {
+    [data-testid="stMainBlockContainer"] { padding-right: 1rem; padding-top: 8rem; }
+}
+
+/* The welcome picture fills the whole screen: pull it out over the page's padding. */
+.st-key-hero {
+    position: relative; background: #0B2B28; justify-content: center;
+    min-height: 100vh; width: calc(100% + 340px) !important; max-width: none !important;
+    margin: -7rem -260px 0 -5rem; padding: 6rem 280px 6rem 5rem;
+}
+@media (max-width: 900px) {
+    .st-key-hero { width: calc(100% + 2rem) !important; margin: -8rem -1rem 0; padding: 8rem 1.2rem 6rem; }
+}
+[data-testid="stHeader"] { background: transparent; }
+/* The bouncing arrow at the bottom of the welcome screen. */
+.st-key-down { position: absolute; bottom: 22px; left: 0; width: 100% !important; text-align: center; }
+.down { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; color: #FFFFFF !important;
+    text-decoration: none !important; font-weight: 700; letter-spacing: 0.08em; }
+.down span { width: 16px; height: 16px; border: solid #FBBF24; border-width: 0 4px 4px 0;
+    transform: rotate(45deg); animation: nudge 1.3s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { translate: 0 0; } 50% { translate: 0 10px; } }
+
+/* Everything below comes up gently as you scroll to it (in browsers that support it). */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :not(:has(.menu, .loader, .st-key-hero, .st-key-credit, .stButton, .section-name, [class*="st-key-assistant"])):not(.st-key-credit, [class*="st-key-assistant"]) {
+            animation: come-up linear both;
+            animation-timeline: view();
+            animation-range: entry 0px entry 220px;
+        }
+    }
+}
+@keyframes come-up { from { opacity: 0; transform: translateY(70px); } }
+
+.st-key-hero h1, .st-key-hero h2, .st-key-hero h4, .st-key-hero p { color: #FFFFFF; }
+.st-key-hero h4 { font-weight: 400; opacity: 0.9; }
+.st-key-hero h1 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.14em; color: #FBBF24; }
+.st-key-hero h2 { font-size: 3.1rem; line-height: 1.12; }
+.st-key-hero h1 { width: fit-content !important; border-bottom: 4px solid #FBBF24; padding-bottom: 8px; }
+
+/* The photo credit: small, against the left edge, just under the welcome picture. */
+.st-key-credit { margin: -0.6rem 0 0 -4.2rem; }
+.st-key-credit p { font-size: 0.7rem; }
+@media (max-width: 900px) { .st-key-credit { margin-left: 0; } }
+
+/* Ask Sabha: a sun in the bottom corner that opens the chat pop-up. */
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes rainbow { to { filter: hue-rotate(360deg); } }
+.st-key-assistant-button { position: fixed; right: 22px; bottom: 20px; z-index: 998; width: auto !important; animation: float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-9px); } }
+.st-key-assistant-button button {
+    position: relative; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: #0B2B28;
+    box-shadow: 0 0 34px rgba(251, 191, 36, 0.65); transition: scale 0.25s cubic-bezier(.3, 1.8, .5, 1);
+}
+/* Two layers: a spinning rainbow ring, then the sun on a dark disc. */
+.st-key-assistant-button button::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; animation: turn 4s linear infinite;
+    background: conic-gradient(#FBBF24, #FB7185, #8B5CF6, #22D3EE, #34D399, #FBBF24);
+}
+.st-key-assistant-button button::after {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #0B2B28 url("__SABHA__") center / 92% no-repeat;
+}
+.st-key-assistant-button button:hover { scale: 1.14; }
+.st-key-assistant-button button:focus-visible { outline: 3px solid #0B2B28; outline-offset: 3px; }
+.st-key-assistant-button button * { color: transparent !important; }   /* the name stays for screen readers */
+.st-key-assistant-button::before {
+    content: "Ask Sabha!"; position: absolute; right: 100px; top: 24px; padding: 9px 15px; white-space: nowrap; pointer-events: none;
+    background: #FBBF24; color: #0B2B28; font-weight: 800; border-radius: 18px 18px 4px 18px; rotate: -4deg;
+    box-shadow: 0 6px 18px rgba(11, 43, 40, 0.3);
+}
+
+/* The pop-up fills the space under the menu, so the two never overlap. */
+.st-key-assistant-panel {
+    position: fixed; right: 18px; top: 152px; bottom: 18px; z-index: 997; gap: 9px; overflow: hidden auto;
+    width: min(400px, calc(100vw - 24px)) !important; max-height: 640px; margin-top: auto; padding: 12px 14px 8px;
+    border-radius: 24px; color: #F4FBF9;
+    background: radial-gradient(circle at 90% 0, rgba(251, 191, 36, 0.28), transparent 45%),
+                radial-gradient(circle at 0 100%, rgba(139, 92, 246, 0.3), transparent 50%), linear-gradient(160deg, #0B2B28, #0A1B33);
+    box-shadow: 0 18px 60px rgba(11, 43, 40, 0.5), 0 0 30px rgba(34, 211, 238, 0.25);
+    animation: pop-up 0.45s cubic-bezier(.3, 1.5, .5, 1); transform-origin: bottom right; transition: right 0.3s ease;
+}
+/* The rainbow edge: a coloured layer with its middle cut out. */
+.st-key-assistant-panel::before {
+    content: ""; position: absolute; inset: 0; padding: 3px; border-radius: inherit; pointer-events: none;
+    background: conic-gradient(#FBBF24, #FB7185, #8B5CF6, #22D3EE, #34D399, #FBBF24); animation: rainbow 6s linear infinite;
+    mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+}
+@keyframes pop-up { from { opacity: 0; transform: scale(0.3) rotate(8deg); } }
+body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside for the open menu */
+@media (max-width: 900px) { body:has(.menu[open]) .st-key-assistant-panel { right: 18px; visibility: hidden; } }   /* no room to step aside */
+.st-key-assistant-panel > * { flex-shrink: 0; }
+.st-key-assistant-panel > :has(.st-key-assistant-messages) { flex: 1 1 120px; height: auto !important; min-height: 120px; }
+.st-key-assistant-panel p, .st-key-assistant-panel li { color: inherit; }
+.st-key-assistant-panel [data-testid="stCaptionContainer"], .st-key-assistant-panel [data-testid="stCaptionContainer"] p { color: #B9D3CD; opacity: 1; }
+.st-key-assistant-panel [data-testid="stCaptionContainer"] p { font-size: 0.72rem; }
+.sabha { display: flex; align-items: center; gap: 10px; }
+.sabha img { width: 58px; height: 58px; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.7)); }
+.sabha b { display: block; font-size: 1.25rem; font-weight: 800; color: #FBBF24; line-height: 1.15; }
+.sabha span { font-size: 0.82rem; color: #B9D3CD; }
+.st-key-assistant-top button { background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 999px; color: #F4FBF9; }
+.st-key-assistant-top button:hover { background: #FB7185; color: #0B2B28; }
+
+/* Chat bubbles: Sabha on the left, you on the right in yellow. */
+[class*="st-key-bubble-"] [data-testid="stChatMessage"] { padding: 10px 12px; gap: 8px; border-radius: 18px; animation: say 0.35s cubic-bezier(.3, 1.6, .5, 1); }
+[class*="st-key-bubble-assistant"] [data-testid="stChatMessage"] { background: rgba(255, 255, 255, 0.1); border-bottom-left-radius: 4px; }
+[class*="st-key-bubble-user"] [data-testid="stChatMessage"] { background: #FBBF24; color: #0B2B28; border-bottom-right-radius: 4px; margin-left: 44px; }
+[class*="st-key-bubble-assistant"] [data-testid="stChatMessageContent"] { color: #F4FBF9; }
+[class*="st-key-bubble-user"] [data-testid="stChatMessageContent"] { color: #0B2B28; }
+@keyframes say { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+.st-key-ready_question button { background: rgba(255, 255, 255, 0.08); border: 1px solid #34D399; color: #F4FBF9; transition: transform 0.2s; }
+.st-key-ready_question button:hover { background: #34D399; color: #0B2B28; transform: translateY(-2px) rotate(-1deg); }
+@media (prefers-reduced-motion: reduce) {
+    .st-key-assistant-button, .st-key-assistant-button button::before, .st-key-assistant-panel, .st-key-assistant-panel::before, [class*="st-key-bubble-"] * { animation: none !important; transition: none; }
+}
+
+/* The menu's name for each section, shown above its heading. */
+.section-name {
+    width: fit-content; padding-bottom: 6px; border-bottom: 4px solid #FBBF24; scroll-margin-top: 24px;
+    color: #0F766E; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em;
+}
+
+/* The rooftop and parking cards: icon on the left, words and number beside it. */
+.space-card {
+    display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 14px 18px;
+    background: #FFFFFF; border: 1px solid #E3E0D5; border-radius: 14px;
+}
+.space-card img { flex: none; }
+.space-card span { display: block; font-size: 0.95rem; }
+.space-card b { display: block; font-size: 2.2rem; line-height: 1.2; }
+
+/* Benefit cards: grow and lift under the mouse, with a moving picture. */
+[class*="st-key-card-"] img { width: 100%; height: auto; border-radius: 12px; }
+[class*="st-key-card-"] { background: #FFFFFF; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+[class*="st-key-card-"]:hover { transform: translateY(-6px) scale(1.05); box-shadow: 0 18px 36px rgba(11, 43, 40, 0.18); z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+    [class*="st-key-card-"] { transition: none; }
+    .loader .sun, .down span { animation: none; }
+}
+</style>
+
+<div class="loader" role="status">
+    <img class="sun" src="__LOGO__" alt="">
+    <div>SolarSabha</div>
+    <div class="track"><div class="fill"></div></div>
+</div>
+
+<details class="menu">
+    <summary><img class="menu-logo" src="__LOGO__" alt="SolarSabha"><span class="menu-title">Welcome</span></summary>
+    <nav aria-label="Sections">
+        <a href="#welcome">Welcome</a>
+        <a href="#space">Your space</a>
+        <a href="#benefits">Benefits</a>
+        <a href="#see-it">See it in 3D</a>
+        <a href="#measure">Measure your roof</a>
+        <a href="#real-example">Real example</a>
+    </nav>
+</details>
+
+<script>
+// Show which section is on screen: its name on the menu button, in yellow in the list.
+function markSection() {
+    const links = [...document.querySelectorAll(".menu a")];
+    const page = document.querySelector('[data-testid="stMain"]');
+    if (!links.length || !page) return;
+
+    // The current section is the last one whose heading is in the top part of the screen.
+    let current = links[0];
+    for (const link of links) {
+        const heading = document.getElementById(link.hash.slice(1));
+        if (heading && heading.getBoundingClientRect().top < window.innerHeight * 0.4) current = link;
+    }
+    // The last section may be too short to reach the top, so check for the very bottom.
+    if (page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 5) {
+        current = links[links.length - 1];
+    }
+
+    for (const link of links) link.setAttribute("aria-current", link === current);
+    const title = document.querySelector(".menu-title");
+    if (title.textContent !== current.textContent) title.textContent = current.textContent;
+}
+
+// Glide to a section in under a second. Every step looks up where the section is
+// now, so we land on it even if something above it changed size on the way.
+function goToSection(name) {
+    const page = document.querySelector('[data-testid="stMain"]');
+    const from = page.scrollTop, start = performance.now();
+    const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 800;
+    const target = () => name === "welcome" ? 0
+        : page.scrollTop + document.getElementById(name).getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+    function step() {
+        const done = Math.min((performance.now() - start) / time, 1);
+        const eased = 1 - (1 - done) ** 3;   // fast first, gentle at the end
+        page.scrollTo({ top: from + (target() - from) * eased, behavior: "instant" });
+        if (done < 1) window.glide = requestAnimationFrame(step);
+        else markSection();
+    }
+    cancelAnimationFrame(window.glide);
+    step();
+}
+
+if (!window.sectionWatcher) {
+    window.sectionWatcher = true;
+    document.addEventListener("scroll", markSection, true);
+    // Close the drop-down after a section is picked.
+    document.addEventListener("click", event => {
+        const link = event.target.closest(".menu a, a.down");
+        if (!link) return;
+        event.preventDefault();
+        document.querySelector(".menu").open = false;
+        goToSection(link.hash.slice(1));
+    });
+    // If the visitor starts scrolling, stop steering the page.
+    for (const move of ["wheel", "touchstart", "keydown", "pointerdown"])
+        document.addEventListener(move, () => cancelAnimationFrame(window.glide), { capture: true, passive: true });
+}
+setTimeout(markSection, 500);
+</script>
