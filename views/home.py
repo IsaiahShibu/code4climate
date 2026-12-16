@@ -32,6 +32,7 @@ from solar.realmap import load_buildings
 from solar.roof import demo_roof_kw
 from solar.scene3d import scene_html
 from solar.societies import societies_html
+from views.cleaning import cleaning_alert
 
 # Each card: the moving picture (see icons.py), heading, text.
 BENEFITS = [
@@ -56,10 +57,25 @@ def measure():
     )
     share = st.slider("How much of the outline can take panels?", 30, 100, round(100 * USABLE_SHARE), format="%d%%") / 100
     area = covered_area(shapes)
-    if area == 0:
-        st.info("Mark at least three corners to see the power.", icon=":material/draw:")
-        return
     kw, months = power_from_area(area, share)
+    if area:
+        show_power(area, kw, months)
+    else:
+        st.info("Mark at least three corners to see the power.", icon=":material/draw:")
+
+    st.space("large")
+    section_name("cleaning", "Cleaning alert")
+    st.header("Is dust eating your sunshine?", anchor=False)
+    if area:
+        corners = [corner for shape in shapes for corner in shape]
+        middle = [sum(values) / len(corners) for values in zip(*corners)]
+        cleaning_alert(kw, *middle, "on the roof you marked")
+    else:
+        cleaning_alert(demo_roof_kw(), *MAP_PLACES["Kengeri"], "on our sample block in Kengeri. Mark your own roof above to use it instead")
+
+
+def show_power(area, kw, months):
+    """What the marked roof could make: four figures and a chart by month."""
     first, second, third, fourth = st.columns(4)
     fourth.metric("Panels", f"{int(kw * 1000 // PANEL_WATTS):,}", help=f"{PANEL_WATTS} W each", border=True)
     first.metric("Area you marked", f"{area:,.0f} m²", border=True)

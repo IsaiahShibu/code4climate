@@ -145,3 +145,21 @@ KENGERI_FLOORS = 5
 # grid average, 0.710 t for 1,000 units, as quoted by Energetica India (July 2026).
 # We couldn't open the CEA's own file, so it is not confirmed there.
 CO2_KG_PER_UNIT = 0.710
+
+# Dust on the panels. The model and its two settling speeds are from Coello and
+# Boyle, "Simple Model for Predicting Time Series Soiling of Photovoltaic Panels"
+# (2019), as described in the pvlib documentation. It was checked by its authors
+# for up to 10 g of dust on each square metre.
+DUST_LINK = "https://pvlib-python.readthedocs.io/en/latest/reference/generated/pvlib.soiling.hsu.html"
+FINE_DUST_SPEED = 0.0009  # metres a second, for PM2.5
+COARSE_DUST_SPEED = 0.004  # metres a second, for the rest of PM10
+DUSTIEST_G_M2 = 10
+PANEL_TILT_DEGREES = 10  # our own choice for a flat roof
+
+# Rain in one day that washes panels clean. 6 mm is the usual setting of another
+# dust model (Kimber) in pvlib. Real panels differ.
+RAIN_CLEANS_MM = 6
+
+# The weather service describes a whole area, not one street, so we let people say
+# how dusty it is around them. These multipliers are our own assumption.
+SURROUNDINGS = {"Quiet street": 1, "Busy road nearby": 2, "Building work nearby": 4}
