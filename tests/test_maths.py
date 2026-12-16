@@ -53,3 +53,29 @@ def test_equal_split_for_one_flat():
 
 def test_splitting_by_use_wastes_nothing_at_30_kw():
     assert split_results(load_flats(), 30, "By electricity use")["left_over"].sum() == pytest.approx(0)
+
+
+def test_roof_rent_for_two_flats():
+    # An equal share of 30 kW is 1.5 kW. The building uses 4,400 units a month.
+    # Flat 404 uses 30, so takes 0.205 kW: 1.295 kW less, so it gets about 1,295.
+    # Flat 503 uses 510, so takes 3.477 kW: 1.977 kW more, so it pays about 1,977.
+    result = split_results(load_flats(), 30, "By use + roof rent").set_index("flat")
+    assert result.loc["404", "rent"] == pytest.approx(-1_295, abs=1)
+    assert result.loc["503", "rent"] == pytest.approx(1_977, abs=1)
+
+
+@pytest.mark.parametrize("kw", [5, 30, 47, 69])
+def test_roof_rent_adds_up_to_zero_and_building_loses_nothing(kw):
+    flats = load_flats()
+    by_use = split_results(flats, kw, "By electricity use")
+    with_rent = split_results(flats, kw, "By use + roof rent")
+    assert with_rent["rent"].sum() == 0
+    assert with_rent["yearly_saving"].sum() == pytest.approx(by_use["yearly_saving"].sum())
+
+
+def test_roof_rent_moves_payback():
+    flats = load_flats()
+    by_use = split_results(flats, 30, "By electricity use").set_index("flat")
+    with_rent = split_results(flats, 30, "By use + roof rent").set_index("flat")
+    assert with_rent.loc["404", "payback"] < by_use.loc["404", "payback"]
+    assert with_rent.loc["503", "payback"] > by_use.loc["503", "payback"]

@@ -48,6 +48,9 @@ with st.form(f"vote-{kw}-{flat}"):
                 f"Pay {rupees(row['cost'])} once, save {rupees(row['yearly_saving'])} a year. "
                 f"Earns back its cost in: {years_text(payback).lower()}."
             )
+            if row["rent"]:
+                verb = "pay" if row["rent"] > 0 else "get"
+                st.caption(f"This includes {rupees(abs(row['rent']))} of roof rent you {verb} each year.")
             choices[name] = st.radio(
                 f"Your answer for: {name}",
                 CHOICES,

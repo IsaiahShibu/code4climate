@@ -37,7 +37,7 @@ Run the tests with `python -m pytest`.
 | `solar/numbers.py` | Every fixed number, with its source |
 | `solar/flats.py` | Loads the demo building |
 | `solar/money.py` | Cost, savings and payback |
-| `solar/split.py` | The three ways to share the plant |
+| `solar/split.py` | The four ways to share the plant |
 | `solar/login.py` | Flat codes, committee password, limit on wrong tries |
 | `solar/votes.py` | Saves votes and picks the winner |
 | `data/flats.csv` | The 20 flats |

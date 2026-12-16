@@ -67,7 +67,7 @@ def test_signing_in_and_voting():
     sign_in(app, "404", login.flat_code("404"))
     press(app, "Save vote")
     assert "Pick an answer" in app.error[0].value
-    for radio, answer in zip(app.radio, ["No", "OK", "Happy"]):
+    for radio, answer in zip(app.radio, ["No", "OK", "Happy", "OK"]):
         radio.set_value(answer)
     press(app, "Save vote")
     assert set(load_votes(30)["flat"]) == {"404"}

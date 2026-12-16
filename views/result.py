@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from solar.flats import load_flats
-from solar.money import rupees
+from solar.money import rent_text, rupees
 from solar.split import SPLITS, agreement_percentages, split_results
 from solar.votes import CHOICES, count_votes, load_votes, pick_winner
 
@@ -14,7 +14,7 @@ st.title("What the building agreed")
 kw = st.session_state["plant_kw"]
 flats = load_flats()
 results = {name: split_results(flats, kw, name) for name in SPLITS}
-savings = {name: r["yearly_saving"].sum() for name, r in results.items()}
+savings = {name: round(r["yearly_saving"].sum()) for name, r in results.items()}
 
 
 @st.fragment(run_every=3)
@@ -74,6 +74,9 @@ def live_result():
             "Pays (₹)": results[winner]["cost"].round().astype(int),
         }
     )
+    rent = results[winner]["rent"]
+    if rent.any():
+        agreement["Roof rent per year"] = [rent_text(r) for r in rent]
     st.dataframe(
         agreement,
         hide_index=True,
@@ -87,6 +90,8 @@ def live_result():
         f"Adds up to {agreement['Share of solar (%)'].sum():.2f}%. Matching flats can differ by "
         "0.01 so that the total is exact. Flat data is simulated."
     )
+    if rent.any():
+        st.caption("Roof rent is paid between the flats. It adds up to zero and doesn't change the BESCOM ratio.")
     st.download_button(
         "Download as a spreadsheet",
         agreement.to_csv(index=False),
