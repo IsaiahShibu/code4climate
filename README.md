@@ -10,7 +10,7 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 2. **See it in 3D:** a sample block, and a real courtyard block in Kengeri built from OpenStreetMap shapes. Add panels and move the sun through the day.
 3. **Measure your roof:** find your building on a satellite map, outline it, and get the kW, panels and units a month.
 4. **Cleaning alert:** live dust and rain for that place, the power dust is costing, the best day to clean, and a calendar alarm.
-5. **Real examples:** eight societies in seven cities, each with its source, including one whose bill went up.
+5. **Real examples:** eight societies in six cities, each with its source, including one whose bill went up.
 6. **Ask Sabha:** a talking helper in 19 languages for money plans, problems and convincing neighbours.
 
 Buttons make a soft click and a small vibration. The speaker button turns both off.
