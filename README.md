@@ -6,7 +6,7 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 
 ## Status
 
-The Roof, Money, Split, Vote and Result pages work. The 3D roof view is still to come.
+The Why solar, Roof, Money, Split, Vote and Result pages work. The 3D roof view is still to come.
 
 ## Set up and run
 
@@ -33,7 +33,7 @@ Run the tests with `python -m pytest`.
 | Path | What it does |
 |---|---|
 | `app.py` | Starts the app and sets up the menu |
-| `views/` | One file per page: Roof, Money, Split, Vote, Result, Committee |
+| `views/` | One file per page: Why solar, Roof, Money, Split, Vote, Result, Committee |
 | `solar/numbers.py` | Every fixed number, with its source |
 | `solar/flats.py` | Loads the demo building |
 | `solar/money.py` | Cost, savings and payback |

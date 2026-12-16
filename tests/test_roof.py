@@ -47,6 +47,7 @@ def test_demo_roof_can_take_the_30_kw_example():
 
 def test_smaller_roof_lowers_the_plant_size():
     app = AppTest.from_file("../app.py").run()
+    app.switch_page("views/roof.py").run()
     app.number_input(key="roof_length_widget").set_value(15).run()
     assert not app.exception
     assert app.session_state["plant_kw"] < 30
@@ -55,6 +56,7 @@ def test_smaller_roof_lowers_the_plant_size():
 @pytest.mark.parametrize("length", [5, 9])
 def test_tiny_roof_does_not_crash(length):
     app = AppTest.from_file("../app.py").run()
+    app.switch_page("views/roof.py").run()
     app.number_input(key="roof_length_widget").set_value(length).run()
     app.number_input(key="roof_width_widget").set_value(9).run()
     assert not app.exception

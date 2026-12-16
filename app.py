@@ -96,7 +96,7 @@ def render_sabha_chrome() -> None:
         <div class="sabha-hero">
             <div class="sabha-pill">☀️ CODE4CLIMATE • BENGALURU VIRTUAL NET METERING</div>
             <h1>SolarSabha — Shared Rooftop Solar Made Fair</h1>
-            <p>Turning idle apartment roofs into clean neighborhood power by replacing equal splits with smart usage sharing and instant resident voting.</p>
+            <p>See if rooftop solar is worth it for your building, compare fair ways to share it, and decide together.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -104,7 +104,8 @@ def render_sabha_chrome() -> None:
 
 
 pages = [
-    st.Page("views/roof.py", title="1. Our Roof", icon=":material/roofing:", default=True),
+    st.Page("views/why.py", title="Why solar", icon=":material/wb_sunny:", default=True),
+    st.Page("views/roof.py", title="1. Our Roof", icon=":material/roofing:"),
     st.Page("views/money.py", title="2. Bills & Payback", icon=":material/payments:"),
     st.Page("views/split.py", title="3. Who Gets How Much", icon=":material/pie_chart:"),
     st.Page("views/vote.py", title="4. Live Sabha Vote", icon=":material/how_to_vote:"),
