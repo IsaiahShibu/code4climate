@@ -3,8 +3,7 @@
 Run it with:  python -m streamlit run app.py
 """
 
-import streamlit as st
-from solar.flats import biggest_shared_plant_kw, load_flats
+import time
 import streamlit as st
 from solar.flats import biggest_shared_plant_kw, load_flats
 from solar.numbers import MIN_SHARED_PLANT_KW
@@ -14,6 +13,85 @@ st.set_page_config(
     page_icon="🌞",
     layout="wide",
 )
+
+if "intro_shown" not in st.session_state:
+    splash = st.empty()
+    splash.markdown(
+        """
+        <style>
+        @keyframes c4cShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes c4cPulse {
+            0%, 100% { opacity: 0.78; transform: scale(0.99); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes c4cLoadBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .c4c-splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #0e241d 0%, #060d0b 75%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .c4c-shimmer-title {
+            font-size: clamp(2.8rem, 7.5vw, 5.5rem);
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            background: linear-gradient(
+                110deg,
+                #10b981 15%,
+                #a7f3d0 38%,
+                #ffffff 50%,
+                #fde68a 62%,
+                #10b981 85%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: c4cShimmer 2.2s linear infinite, c4cPulse 2.4s ease-in-out infinite;
+            margin: 0;
+        }
+        .c4c-subtitle {
+            margin-top: 0.85rem;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+        }
+        .c4c-bar-track {
+            width: min(260px, 65vw);
+            height: 3px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 1.75rem;
+        }
+        .c4c-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #fde68a);
+            animation: c4cLoadBar 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        </style>
+        <div class="c4c-splash-overlay">
+            <div class="c4c-shimmer-title">SolarSabha</div>
+            <div class="c4c-subtitle">Community Rooftop Solar Consensus</div>
+            <div class="c4c-bar-track"><div class="c4c-bar-fill"></div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    time.sleep(2.4)
+    splash.empty()
+    st.session_state["intro_shown"] = True
 
 # Values that more than one page needs. They survive switching pages.
 # A link ending in ?kw=40 opens the app with a 40 kW plant, so every phone
