@@ -5,10 +5,19 @@ Run it with:  streamlit run app.py
 
 import streamlit as st
 
+from solar.flats import biggest_shared_plant_kw, load_flats
+from solar.numbers import MIN_SHARED_PLANT_KW
+
 st.set_page_config(page_title="SolarSabha", page_icon="☀️", layout="wide")
 
 # Values that more than one page needs. They survive switching pages.
-st.session_state.setdefault("plant_kw", 30)
+# A link ending in ?kw=40 opens the app with a 40 kW plant, so every phone
+# that scans the QR code votes on the same plant.
+if "plant_kw" not in st.session_state:
+    limit = biggest_shared_plant_kw(load_flats())
+    asked = st.query_params.get("kw", "")
+    size = int(asked) if asked.isdigit() else 30
+    st.session_state["plant_kw"] = min(max(size, MIN_SHARED_PLANT_KW), limit)
 
 pages = [
     st.Page("views/roof.py", title="Roof", icon=":material/roofing:", default=True),

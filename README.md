@@ -6,7 +6,7 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 
 ## Status
 
-The Money and Split pages work. Roof shading, voting and the Result page are still being built.
+The Money, Split, Vote and Result pages work. Roof shading is still being built.
 
 ## Set up and run
 
@@ -33,6 +33,7 @@ Run the tests with `python -m pytest`.
 | `solar/flats.py` | Loads the demo building |
 | `solar/money.py` | Cost, savings and payback |
 | `solar/split.py` | The three ways to share the plant |
+| `solar/votes.py` | Saves votes and picks the winner |
 | `data/flats.csv` | The 20 flats |
 | `tests/` | Automatic checks |
 

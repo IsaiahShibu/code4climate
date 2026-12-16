@@ -45,3 +45,22 @@ def split_results(flats, kw, split_name):
         for cost, saving in zip(result["cost"], result["yearly_saving"])
     ]
     return result
+
+
+def agreement_percentages(shares):
+    """Round shares to 2 decimals so that they still add up to exactly 100.
+
+    Plain rounding can end at 99.99 or 100.01. So we round everything down,
+    then give the missing hundredths to the flats that lost the most.
+    """
+    hundredths = [share * 10_000 for share in shares]
+    rounded_down = [int(h) for h in hundredths]
+    missing = 10_000 - sum(rounded_down)
+    lost_most = sorted(
+        range(len(shares)),
+        key=lambda i: hundredths[i] - rounded_down[i],
+        reverse=True,
+    )
+    for i in lost_most[:missing]:
+        rounded_down[i] += 1
+    return [h / 100 for h in rounded_down]
