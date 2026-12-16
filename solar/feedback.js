@@ -15,7 +15,7 @@ if (!window.solarFeedback) {
         const sound = SOUNDS[kind];
         if (!sound || !isOn() || performance.now() - last < 70) return;   // one press, one sound
         last = performance.now();
-        try { navigator.vibrate?.(sound.vibrate); } catch { /* no vibration here */ }
+        try { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(sound.vibrate); } catch { /* no vibration here */ }
         try {
             audio ??= new (window.AudioContext || window.webkitAudioContext)();
             if (audio.state === "suspended") audio.resume();

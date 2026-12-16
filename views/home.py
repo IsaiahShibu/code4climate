@@ -10,6 +10,7 @@ from solar.money import parking_kw
 from solar.photos import as_data_link, credit, photo_path
 from solar.numbers import (
     DEMO_PARKING_BAYS,
+    KENGERI_FLOORS,
     MAP_PLACES,
     MONTHLY_UNITS_PER_KW,
     PANEL_WATTS,
@@ -25,6 +26,7 @@ from solar.numbers import (
     REAL_EXAMPLE_KW,
     REAL_EXAMPLE_LINK,
 )
+from solar.realblock import block_kw, block_panels, real_block_html
 from solar.realmap import load_buildings
 from solar.roof import demo_roof_kw
 from solar.scene3d import scene_html
@@ -74,6 +76,28 @@ def measure():
         "far from the city. Overlapping shapes are counted once. It doesn't check shade, so measure the real roof "
         "before deciding."
     )
+
+
+@st.fragment  # switching the block redraws only this part of the page
+def block_view():
+    """The 3D picture: our sample block, or a real one in Kengeri."""
+    st.write("Press **Add solar panels**, then drag the time slider to follow the sun and the shadows.")
+    pick = st.segmented_control("Which block?", ["Sample block", "Real block in Kengeri"], default="Sample block", required=True)
+    if pick == "Sample block":
+        st.iframe(scene_html(), height=600, alt="3D model of the demo apartment block, its car park and the building next door.")
+        st.caption(
+            "Drag to turn it around. A simulated 20-flat block in Kengeri, with the sun's real path for the date you pick. "
+            "The community and traffic around it are for illustration. "
+            "Part of our roof is left bare because the building next door shades it."
+        )
+    else:
+        st.iframe(real_block_html(), height=600, alt="3D model of a real apartment block in Kengeri with the real streets around it.")
+        st.caption(
+            f"Drag to turn it around. The shapes of the buildings, streets and stream are real, © OpenStreetMap contributors. "
+            f"About **{len(block_panels())} panels ({block_kw():.0f} kW)** fit on these two roofs before leaving space for tanks and "
+            f"stair rooms, so the real number would be lower. Floors ({KENGERI_FLOORS}), colours, trees and traffic are drawn for illustration. "
+            "This block has not asked for solar: we only picked it because its shape is mapped."
+        )
 
 
 def section_name(anchor, name):
@@ -133,13 +157,7 @@ if st.button("See your benefit month by month", type="primary", icon=":material/
 st.space("large")
 section_name("see-it", "See it in 3D")
 st.header("See it on our block", anchor=False)
-st.write("Our block inside its gated community. Press **Add solar panels** and watch the roof and the car park change.")
-st.iframe(scene_html(), height=600, alt="3D model of the demo apartment block, its car park and the building next door.")
-st.caption(
-    "Drag to turn it around. A simulated 20-flat block in Kengeri, with sunlight and shadows as at 9 AM on 21 June. "
-    "The community and traffic around it are for illustration. "
-    "Part of our roof is left bare because the building next door shades it."
-)
+block_view()
 if st.button("Compare with and without solar", type="primary", icon=":material/compare_arrows:"):
     st.switch_page("views/compare.py")
 

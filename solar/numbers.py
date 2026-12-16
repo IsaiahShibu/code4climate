@@ -130,3 +130,13 @@ SOURCES = [
 AI_MODEL = "claude-opus-5-5"
 AI_QUESTIONS_PER_VISIT = 15
 AI_QUESTIONS_PER_DAY = 200  # for all visitors together
+
+# Size of one big panel, from Waaree's 520 to 550 W datasheet (2272 x 1133 mm).
+# The 546 W panel above is the same type, so we use this size for it too.
+PANEL_SIZE_M = (2.272, 1.133)
+# Space from one row of panels to the next, so rows don't shade each other and
+# someone can walk between them to clean. Our own choice.
+PANEL_ROW_GAP_M = 1.9
+
+# Floors drawn for the real Kengeri block. The map doesn't say, so this is a guess.
+KENGERI_FLOORS = 5

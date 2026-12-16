@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A real block in Kengeri</title>
+<script type="importmap">__IMPORTS__</script>
+</head>
+<body>
+<div id="problem">Loading the 3D view…</div>
+__BAR__
+<script type="module">
+// Drawn like an architect's model: the block itself in colour, the real streets
+// and buildings around it in plain plaster.
+import * as THREE from "three";
+import { OrbitControls } from "OrbitControls";
+import { RoomEnvironment } from "RoomEnvironment";
+import { addSun, batch, panelField, run, sunControls } from "scenekit";
+
+const data = __DATA__;
+const FH = data.floorHeight, top = data.floors * FH;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute("role", "img");
+renderer.domElement.setAttribute("aria-label", "3D model of a real apartment block in Kengeri. Drag to turn it.");
+document.body.prepend(renderer.domElement);
+document.getElementById("problem").remove();
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0xdcecf5, 230, 480);
+
+const mat = (color, roughness = 0.9, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.4 });
+const plaster = mat(0xe9e2d3), plasterRoof = mat(0xd8cfbd), tile = mat(0xb8643e), slab = mat(0xf7f1e4), concrete = mat(0xbcb5a8),
+      road = mat(0x6a6d70), paint = mat(0xf2f2ee), grass = mat(0x9bb07a), water = mat(0x5b8fa8, 0.12, 0.2), dark = mat(0x26302f, 0.6),
+      glass = mat(0x2c4a5e, 0.1, 0.85), trunk = mat(0x6e4b32);
+glass.envMapIntensity = 1.3;
+
+function add(mesh, parent = scene) { mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; }
+function box(material, x, bottom, z, w, h, d, turn = 0) {
+  const mesh = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material));
+  mesh.position.set(x, bottom + h / 2, z);
+  mesh.rotation.y = turn;
+  return mesh;
+}
+// Pull an outline ([east, north] corners) up into a solid. z is south, so north is minus z.
+function solid(outline, height, materials, bottom = 0) {
+  const shape = new THREE.Shape(outline.map(([east, north]) => new THREE.Vector2(east, north)));
+  const mesh = add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false }), materials));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = bottom;
+  return mesh;
+}
+function inside(x, y, corners) {
+  let yes = false;
+  corners.forEach(([ax, ay], i) => {
+    const [bx, by] = corners[(i + 1) % corners.length];
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) yes = !yes;
+  });
+  return yes;
+}
+
+// Ground, real streets, stream and green patches
+box(mat(0xcfc6b0, 1), 0, -0.5, 0, 900, 0.5, 900);
+for (const patch of data.green) solid(patch, 0.06, grass);
+const widths = { trunk: 13, primary: 12, secondary: 10, tertiary: 8, residential: 5.5, living_street: 4.5, unclassified: 5.5, service: 4 };
+const onRoad = [];   // points along every street, to keep trees off them
+function strip(line, width, height, material) {
+  line.slice(1).forEach(([bx, by], i) => {
+    const [ax, ay] = line[i], long = Math.hypot(bx - ax, by - ay);
+    if (long < 0.1) return;
+    box(material, (ax + bx) / 2, 0, -(ay + by) / 2, long + width * 0.5, height, width, Math.atan2(by - ay, bx - ax)).castShadow = false;
+    for (let t = 0; t <= long; t += 3) onRoad.push([ax + (bx - ax) * t / long, ay + (by - ay) * t / long, width]);
+  });
+}
+data.roads.forEach(({ kind, line }, i) => strip(line, widths[kind] || 5, 0.1 + i * 0.002, road));
+for (const line of data.water) strip(line, 12, 0.05, water);
+
+// The neighbourhood, in plain plaster
+data.around.forEach(({ outline, floors }, i) => solid(outline, (floors || 2 + i % 3) * 3.1, [plasterRoof, plaster]));
+
+// The block: painted walls, floor bands, windows, balconies and a wall round the roof
+const walls = mat(0xe0a875);
+for (const outline of data.block) {
+  solid(outline, top, [concrete, walls]);
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length];
+    const long = Math.hypot(bx - ax, by - ay), turn = Math.atan2(by - ay, bx - ax);
+    let out = [(by - ay) / long, -(bx - ax) / long];   // points away from the building
+    const middle = [(ax + bx) / 2, (ay + by) / 2];
+    if (inside(middle[0] + out[0] * 0.4, middle[1] + out[1] * 0.4, outline)) out = out.map(v => -v);
+    const put = (material, along, push, bottom, w, h, d) =>
+      box(material, ax + (bx - ax) * along + out[0] * push, bottom, -(ay + (by - ay) * along + out[1] * push), w, h, d, turn);
+    put(slab, 0.5, -0.1, top, long + 0.2, 1, 0.22);            // roof wall
+    put(tile, 0.5, -0.1, top + 1, long + 0.4, 0.14, 0.42);     // its tiled top
+    for (let f = 1; f <= data.floors; f++) put(slab, 0.5, 0, f * FH - 0.14, long + 0.3, 0.26, 0.34);
+    const bays = Math.floor(long / 3.6);
+    for (let f = 0; f < data.floors; f++) for (let n = 0; n < bays; n++) {
+      const along = (n + 0.5) / bays, y = f * FH;
+      if (long > 14 && n % 3 === 1) {   // a balcony
+        put(slab, along, 0.6, y + 0.05, 2.9, 0.15, 1.2);
+        put(paint, along, 1.17, y + 0.2, 2.9, 0.85, 0.07);
+        put(dark, along, 0.03, y + 0.2, 2, 2.2, 0.08);
+      } else {
+        put(paint, along, 0.03, y + 0.95, 1.7, 1.5, 0.08);
+        put(glass, along, 0.07, y + 1.03, 1.5, 1.34, 0.08);
+        put(slab, along, 0.28, y + 2.5, 2, 0.09, 0.55);        // sun shade over the window
+      }
+    }
+  });
+}
+
+// Trees: scattered where there is open ground
+const crowns = [mat(0x5c7f45, 1), mat(0x6f9152, 1), mat(0x4b6c3a, 1)];
+const ball = new THREE.IcosahedronGeometry(1, 2), stem = new THREE.CylinderGeometry(0.16, 0.26, 2.6, 8);
+const solids = [...data.block, ...data.around.map(b => b.outline)];
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same trees every time
+for (let i = 0, placed = 0; i < 2600 && placed < 260; i++) {
+  const spread = i % 4 ? 210 : 75, x = (random() - 0.5) * 2 * spread, y = (random() - 0.5) * 2 * spread;
+  if (onRoad.some(([rx, ry, w]) => Math.hypot(rx - x, ry - y) < w / 2 + 2)) continue;
+  if (solids.some(shape => inside(x, y, shape) || shape.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 3))) continue;
+  const size = 0.8 + random() * 0.8;
+  const t = add(new THREE.Mesh(stem, trunk)); t.position.set(x, 1.3 * size, -y); t.scale.setScalar(size);
+  for (const [dx, dy, dz, r] of [[0, 3.5, 0, 1.7], [1, 2.9, 0.4, 1.2], [-0.9, 3.1, -0.5, 1.3]]) {
+    const crown = add(new THREE.Mesh(ball, crowns[placed % 3]));
+    crown.position.set(x + dx * size, dy * size, -y + dz * size);
+    crown.scale.setScalar(r * size);
+  }
+  placed++;
+}
+
+// Traffic on the real main roads
+const colours = [0xb3362e, 0xe9e9e6, 0x2b4f77, 0x6d7378, 0xf2b81c, 0x2e7d32].map(c => mat(c, 0.35, 0.3));
+const cars = [];
+data.roads.filter(r => ["trunk", "primary", "secondary"].includes(r.kind)).forEach(({ line }, n) => {
+  const steps = line.slice(1).map((b, i) => Math.hypot(b[0] - line[i][0], b[1] - line[i][1]));
+  const long = steps.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < Math.min(Math.floor(long / 24), 6); i++) {
+    const group = new THREE.Group(), body = colours[(i + n) % colours.length];
+    for (const [m, x, y, w, h, d] of [[body, 0, 0.75, 4, 0.75, 1.75], [glass, -0.2, 1.35, 2.2, 0.6, 1.55], [dark, 0, 0.32, 3.3, 0.5, 1.8]]) {
+      const part = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), group);
+      part.position.set(x, y, 0);
+    }
+    scene.add(group);
+    cars.push({ group, line, steps, long, start: i * 24, way: i % 2 ? 1 : -1 });
+  }
+});
+function drive(time) {
+  for (const { group, line, steps, long, start, way } of cars) {
+    let left = ((start + time * 8 * way) % long + long) % long, i = 0;
+    while (left > steps[i] && i < steps.length - 1) left -= steps[i++];
+    const [ax, ay] = line[i], [bx, by] = line[i + 1], part = left / steps[i], turn = Math.atan2(by - ay, bx - ax);
+    const side = 2.3 * way;   // keep left, as in India
+    group.position.set(ax + (bx - ax) * part - Math.sin(turn) * side, 0.1, -(ay + (by - ay) * part + Math.cos(turn) * side));
+    group.rotation.y = turn + (way < 0 ? Math.PI : 0);
+  }
+}
+drive(0);
+
+const [pw, pd] = data.panelSize, lean = 0.17;
+const field = panelField(scene, data.panels.map(([x, y]) => ({ x, y: top + 0.75, z: -y, w: pw, d: pd, lean })), still);
+let on = false;
+const toggle = document.getElementById("solar");
+toggle.onclick = () => {
+  on = !on;
+  field.show(on);
+  toggle.textContent = on ? "Remove solar panels" : "Add solar panels";
+  toggle.setAttribute("aria-pressed", on);
+};
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 900);
+camera.position.set(118, 112, 138);
+if (innerWidth < 600) camera.position.multiplyScalar(1.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, maxPolarAngle: Math.PI / 2.2, autoRotate: !still, autoRotateSpeed: 0.35 });
+controls.target.set(0, 4, 4);
+controls.addEventListener("start", () => controls.autoRotate = false);
+const zoom = factor => {
+  const away = camera.position.clone().sub(controls.target).multiplyScalar(factor);
+  if (away.length() > 45 && away.length() < 420) camera.position.copy(away.add(controls.target));
+};
+document.getElementById("near").onclick = () => zoom(0.82);
+document.getElementById("far").onclick = () => zoom(1.22);
+
+let controlsOfSun;
+const sun = addSun(scene, { reach: 150, tilt: 23.45, hour: 9, panelTilt: lean, moved: where => controlsOfSun?.show(where) });
+controlsOfSun = sunControls(sun, still);
+sun.place();
+
+batch(scene, new Set(cars.map(c => c.group)));
+let time = 0;
+run(renderer, scene, camera, controls, seconds => {
+  field.tick(seconds);
+  controlsOfSun.tick(seconds);
+  if (!still) drive(time += seconds);
+});
+</script>
+</body>
+</html>

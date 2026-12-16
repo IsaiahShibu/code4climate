@@ -17,9 +17,10 @@ from solar.numbers import (
     DEMO_TANK,
     FLOOR_HEIGHT_M,
 )
-from solar.roof import neighbour_box, study_roof, sun_direction, tank_box
+from solar.roof import neighbour_box, study_roof, tank_box
 
 PAGE = Path(__file__).parent / "scene3d.html"
+BAR = Path(__file__).parent / "scene_bar.html"  # the buttons and sun slider
 VENDOR = Path(__file__).parent / "vendor"
 
 # The name the page imports, and the file it comes from.
@@ -36,6 +37,8 @@ def library_links():
     for name, file in LIBRARY.items():
         code = base64.b64encode((VENDOR / file).read_bytes()).decode()
         links[name] = f"data:text/javascript;base64,{code}"
+    ours = base64.b64encode((Path(__file__).parent / "scenekit.js").read_bytes()).decode()
+    links["scenekit"] = f"data:text/javascript;base64,{ours}"
     return json.dumps({"imports": links})
 
 
@@ -73,7 +76,11 @@ def scene_html():
         "neighbour": neighbour_box(length, width, **DEMO_NEIGHBOUR),
         "bays": DEMO_PARKING_BAYS,
         "panels": panels_on_roof(),
-        "sun": sun_direction("21 June", 9),
     }
-    page = PAGE.read_text().replace("__IMPORTS__", library_links())
-    return page.replace("__DATA__", json.dumps(data))
+    return fill_page(PAGE, data)
+
+
+def fill_page(page, data):
+    """Put the library links, the buttons and our numbers into a 3D page."""
+    text = page.read_text().replace("__IMPORTS__", library_links()).replace("__BAR__", BAR.read_text())
+    return text.replace("__DATA__", json.dumps(data))
