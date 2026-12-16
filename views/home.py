@@ -7,11 +7,11 @@ from solar.areamap import area_map, outline_map
 from solar.bars import bar_pair
 from solar.icons import icon_html, logo_link
 from solar.money import parking_kw
+from solar.place import find_place
 from solar.photos import as_data_link, credit, photo_path
 from solar.numbers import (
     CO2_KG_PER_UNIT,
     DEMO_PARKING_BAYS,
-    KENGERI_FLOORS,
     MAP_PLACES,
     MONTHLY_UNITS_PER_KW,
     PANEL_WATTS,
@@ -26,11 +26,11 @@ from solar.numbers import (
     REAL_EXAMPLE_FLATS,
     REAL_EXAMPLE_KW,
     REAL_EXAMPLE_LINK,
+    RETAIL_RATE,
 )
-from solar.realblock import block_kw, block_panels, real_block_html
+from solar.neighbourhood import build_place, fetch_map, neighbourhood_html, start_place
 from solar.realmap import load_buildings
 from solar.roof import demo_roof_kw
-from solar.scene3d import scene_html
 from solar.societies import societies_html
 from views.cleaning import cleaning_alert
 
@@ -96,26 +96,52 @@ def show_power(area, kw, months):
     )
 
 
-@st.fragment  # switching the block redraws only this part of the page
-def block_view():
-    """The 3D picture: our sample block, or a real one in Kengeri."""
-    st.write("Press **Add solar panels**, then drag the time slider to follow the sun and the shadows.")
-    pick = st.segmented_control("Which block?", ["Sample block", "Real block in Kengeri"], default="Sample block", required=True)
-    if pick == "Sample block":
-        st.iframe(scene_html(), height=600, alt="3D model of the demo apartment block, its car park and the building next door.")
-        st.caption(
-            "Drag to turn it around. A simulated 20-flat block in Kengeri, with the sun's real path for the date you pick. "
-            "The community and traffic around it are for illustration. "
-            "Part of our roof is left bare because the building next door shades it."
-        )
-    else:
-        st.iframe(real_block_html(), height=600, alt="3D model of a real apartment block in Kengeri with the real streets around it.")
-        st.caption(
-            f"Drag to turn it around. The shapes of the buildings, streets and stream are real, © OpenStreetMap contributors. "
-            f"About **{len(block_panels())} panels ({block_kw():.0f} kW)** fit on these two roofs before leaving space for tanks and "
-            f"stair rooms, so the real number would be lower. Floors ({KENGERI_FLOORS}), colours, trees and traffic are drawn for illustration. "
-            "This block has not asked for solar: we only picked it because its shape is mapped."
-        )
+@st.cache_data(ttl="1d", max_entries=60, show_spinner=False)
+def place_scene(text):
+    """(the scene, a problem to show) for whatever was typed or pasted."""
+    spot = find_place(text)
+    if not spot:
+        return None, "We couldn't find that place. Try the building's name with its area and city, or paste its Google Maps link."
+    lat, lon, name, _ = spot
+    elements = fetch_map(round(lat, 5), round(lon, 5))
+    if elements is None:
+        return None, "The free map servers didn't answer. Please try again in a minute."
+    scene = build_place(lat, lon, name.split(",")[0] if len(name) > 70 else name, elements)
+    if not scene:
+        return None, f"We found {name}, but nobody has drawn its buildings on OpenStreetMap yet, so there are no real shapes to build. You can outline your roof yourself in Measure your roof."
+    return scene, None
+
+
+def build_typed_place():
+    st.session_state.wanted_place = st.session_state.typed_place
+
+
+@st.fragment  # building a place redraws only this part of the page
+def neighbourhood_view():
+    """A real neighbourhood in 3D, for any address or Google Maps link."""
+    st.write("Paste a Google Maps link, or type any society or address. We build its real streets and buildings, and find the roofs.")
+    with st.form("place", border=False):
+        box, button = st.columns([4, 1], vertical_alignment="bottom")
+        box.text_input("Google Maps link or address", key="typed_place", max_chars=600, placeholder="https://maps.app.goo.gl/...  or  Prestige Shantiniketan, Whitefield")
+        button.form_submit_button("Build in 3D", type="primary", width="stretch", on_click=build_typed_place)
+
+    place = None
+    wanted = (st.session_state.get("wanted_place") or "").strip()
+    if wanted:
+        with st.spinner("Finding the place and building it in 3D..."):
+            place, problem = place_scene(wanted)
+        if problem:
+            st.warning(problem, icon=":material/wrong_location:")
+    place = place or start_place()
+    st.iframe(neighbourhood_html(place), height=680, alt=f"3D model of the real buildings around {place['name']}, with and without solar panels.")
+    known = sum(building["known"] for building in place["buildings"])
+    st.caption(
+        f"The shapes of the {len(place['buildings'])} buildings and the streets are real, © OpenStreetMap contributors. Heights are real for {known} of them, "
+        "and guessed from the size for the rest. Walls, trees, lamps and traffic are drawn for illustration. "
+        f"Panels keep a clear strip round the edge and leave the middle {1 - USABLE_SHARE:.0%} of each roof free for stairs and tanks. "
+        "This is the most the roofs could hold. Societies often build less, to match what they use: South City's real plant is 500 kW. "
+        f"Savings assume the building uses all the power at ₹{RETAIL_RATE:.2f} a unit. Building a place sends what you typed to OpenStreetMap and Esri."
+    )
 
 
 def section_name(anchor, name):
@@ -174,8 +200,8 @@ if st.button("See your benefit month by month", type="primary", icon=":material/
 # --- 3D block ---
 st.space("large")
 section_name("see-it", "See it in 3D")
-st.header("See it on our block", anchor=False)
-block_view()
+st.header("See your own street with solar", anchor=False)
+neighbourhood_view()
 if st.button("Compare with and without solar", type="primary", icon=":material/compare_arrows:"):
     st.switch_page("views/compare.py")
 

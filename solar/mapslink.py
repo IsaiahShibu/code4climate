@@ -12,6 +12,15 @@ from urllib.parse import parse_qs, unquote_plus, urlsplit
 SHORT_HOSTS = {"maps.app.goo.gl", "goo.gl"}
 
 
+def read_coordinates(text):
+    """(latitude, longitude) if the text holds sensible ones, else None."""
+    found = re.search(r"(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$", text.strip())
+    if not found or "." not in found[0]:
+        return None
+    latitude, longitude = float(found[1]), float(found[2])
+    return (latitude, longitude) if abs(latitude) <= 80 and abs(longitude) <= 180 else None
+
+
 def place_in_link(link):
     """The "lat, lon" or place name inside a long Google Maps link, or ""."""
     link = unquote_plus(link)

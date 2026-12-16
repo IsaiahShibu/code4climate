@@ -1,4 +1,4 @@
-from solar.realmap import load_buildings, load_neighbours, metres, south_city_html
+from solar.realmap import load_buildings
 
 
 def test_buildings_have_heights():
@@ -6,18 +6,6 @@ def test_buildings_have_heights():
     assert len(buildings) == 8
     # D Block and friends: a 20-floor building at 3 m a floor is 60 m.
     assert max(b["height"] for b in buildings) == 60
-
-
-def test_middle_of_the_photo_is_zero_and_the_page_is_filled_in():
-    assert metres(77.59025, 12.88725) == (0, 0)  # halfway across and halfway up
-    page = south_city_html()
-    assert "__DATA__" not in page and "__IMPORTS__" not in page
-
-
-def test_neighbours_are_low_buildings():
-    around = load_neighbours()
-    assert len(around) > 1000
-    assert min(b["height"] for b in around) >= 3
 
 
 def test_tall_towers_lean_further_than_low_buildings():

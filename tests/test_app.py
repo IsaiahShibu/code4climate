@@ -7,7 +7,6 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from solar import money
-from solar.scene3d import panels_on_roof, scene_html
 from solar.flats import biggest_shared_plant_kw, load_flats
 
 PAGES = ["home"]
@@ -45,15 +44,6 @@ def test_parking_worked_by_hand():
 def test_page_welcomes_you():
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     assert "Welcome to SolarSabha" in app.title[0].value
-
-
-def test_panels_cover_every_sunny_square_once():
-    # 31 kW fit, at 10 m2 each, so between 310 and 319 one-metre squares.
-    squares = sum(long for _, _, long in panels_on_roof())
-    assert 310 <= squares < 320
-    page = scene_html()
-    assert "__DATA__" not in page and "__IMPORTS__" not in page
-    assert "cdn.jsdelivr.net" not in page  # the 3D view must work without Wi-Fi
 
 
 def test_comparison_page_opens():

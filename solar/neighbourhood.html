@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A real neighbourhood in 3D</title>
+<style>
+  body { margin: 0; overflow: hidden; font-family: "Anek Latin", system-ui, sans-serif; background: #dcecf5; color: #16302B; }
+  canvas { display: block; touch-action: pan-y; outline-offset: -4px; }
+  #problem { position: absolute; top: 40%; width: 100%; text-align: center; }
+  .facts { position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px); box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: #FFFDF7; }
+  .facts h2 { margin: 0 0 6px; font-size: 17px; line-height: 1.2; max-width: 46ch; }
+  .facts dl { display: grid; grid-template-columns: repeat(4, auto); gap: 2px 20px; margin: 0; }
+  .facts dt { font-size: 12.5px; color: #55665F; } .facts dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .facts div { display: flex; flex-direction: column; }
+  .facts p { margin: 6px 0 0; font-size: 12.5px; color: #55665F; }
+  .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar button, .bar select { border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: #FFFDF7; color: #16302B; }
+  .both { display: flex; border-radius: 10px; overflow: hidden; } .both button { border-radius: 0; }
+  .bar button[aria-checked="true"], .bar button[aria-pressed="true"] { background: #FBBF24; color: #0B2B28; }
+  .bar .round { min-width: 44px; padding: 0; font-size: 20px; }
+  .bar button:focus-visible, .bar select:focus-visible, input:focus-visible { outline: 3px solid #FBBF24; outline-offset: 2px; }
+  .day { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 14px 5px; border-radius: 10px; background: #0B2B28; color: #FFFDF7; }
+  .day input { width: 100%; margin: 0; height: 24px; accent-color: #FBBF24; }
+  #sunnote { font-size: 13px; line-height: 1.3; min-height: 1.3em; }
+  @media (max-width: 600px) { .facts dl { grid-template-columns: 1fr 1fr; } .facts dd { font-size: 17px; } .facts h2 { font-size: 15px; } .facts { padding: 8px 12px; } .facts p { display: none; } .bar button, .bar select { padding: 0 11px; font-size: 14px; } .bar { gap: 6px; } }
+</style>
+<script type="importmap">__IMPORTS__</script>
+</head>
+<body>
+<div id="problem">Building the neighbourhood…</div>
+<div class="facts">
+  <h2 id="name"></h2>
+  <dl aria-live="polite">
+    <div><dt id="rooflabel">Solar plant</dt><dd id="kw">0 kW</dd></div>
+    <div><dt>Panels</dt><dd id="panels">0</dd></div>
+    <div><dt>Off the bills a month</dt><dd id="money">₹0</dd></div>
+    <div><dt>CO₂ avoided a year</dt><dd id="co2">0 t</dd></div>
+  </dl>
+  <p>Click a roof to add or remove it.</p>
+</div>
+<div class="bar">
+  <div class="both" role="radiogroup" aria-label="Solar panels">
+    <button id="without" role="radio" aria-checked="true">Without solar</button><button id="with" role="radio" aria-checked="false">With solar</button>
+  </div>
+  <button class="round" id="near" aria-label="Zoom in">+</button>
+  <button class="round" id="far" aria-label="Zoom out">−</button>
+  <button id="photo" aria-pressed="false">Satellite ground</button>
+  <button id="play" aria-pressed="false">Play day and night</button>
+  <select id="season" aria-label="Time of year">
+    <option value="0">21 March</option><option value="23.45">21 June</option><option value="-23.45">21 December</option>
+  </select>
+  <div class="day"><input type="range" id="hour" min="0" max="24" step="0.25" value="10" aria-label="Time of day"><span id="sunnote"></span></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "OrbitControls";
+import { RoomEnvironment } from "RoomEnvironment";
+import { addSky, batch, panelField, panelMaterials, run, skyControls } from "scenekit";
+
+const data = __DATA__;
+const FH = data.floorHeight, $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("name").textContent = data.name;   // textContent, so a name from the map is only ever text
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute("role", "img");
+renderer.domElement.setAttribute("aria-label", "3D model of this neighbourhood. Drag it, or use the arrow keys, to turn it.");
+document.body.prepend(renderer.domElement);
+$("problem").remove();
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0xdcecf5, 300, 640);
+
+const mat = (color, roughness = 0.9, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: 0.4 });
+const plaster = mat(0xd8cfbd), roofTop = mat(0xbcb5a8), tile = mat(0xb8643e), slab = mat(0xf7f1e4), road = mat(0x64686b), paint = mat(0xe9e6dc),
+      grass = mat(0x93aa70), water = mat(0x4f86a0, 0.12, 0.2), dark = mat(0x26302f, 0.6), glass = mat(0x2c4a5e, 0.1, 0.85), trunk = mat(0x6e4b32), tank = mat(0x24282b, 0.5);
+
+function add(mesh, parent = scene) { mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; }
+function box(material, x, bottom, z, w, h, d, turn = 0) {
+  const mesh = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material));
+  mesh.position.set(x, bottom + h / 2, z);
+  mesh.rotation.y = turn;
+  return mesh;
+}
+function solid(outline, height, materials) {   // pulls an outline up; north is minus z
+  const shape = new THREE.Shape(outline.map(([east, north]) => new THREE.Vector2(east, north)));
+  const mesh = add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false }), materials));
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
+}
+function inside(x, y, corners) {
+  let yes = false;
+  corners.forEach(([ax, ay], i) => {
+    const [bx, by] = corners[(i + 1) % corners.length];
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) yes = !yes;
+  });
+  return yes;
+}
+
+// Walls with windows and balconies, painted once and repeated. At night a second
+// picture, with some of the windows warm, lights up.
+function wallPictures() {
+  const columns = 6, rows = 5, w = 64, h = 64;
+  const [day, night] = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: columns * w, height: rows * h }));
+  const d = day.getContext("2d"), n = night.getContext("2d");
+  d.fillStyle = "#ffffff"; d.fillRect(0, 0, day.width, day.height);
+  n.fillStyle = "#000000"; n.fillRect(0, 0, night.width, night.height);
+  const warm = ["#ffd08a", "#ffc06a", "#ffe2b0", "#ffb457"];
+  for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) {
+    const x = i * w, y = j * h, balcony = i % 3 === 1;
+    d.fillStyle = "#cfc6b4"; d.fillRect(x, y + h - 5, w, 5);                       // the floor line
+    d.fillStyle = "#f7f3ea"; d.fillRect(x + 13, y + 14, 38, balcony ? 45 : 32);
+    d.fillStyle = "#35505f"; d.fillRect(x + 16, y + 17, 32, balcony ? 42 : 26);
+    d.fillStyle = "#f7f3ea"; d.fillRect(x + 31, y + 17, 2, balcony ? 42 : 26);
+    if (balcony) { d.fillStyle = "#9b9181"; d.fillRect(x + 7, y + 41, 50, 3); d.fillStyle = "rgba(230,222,205,.85)"; d.fillRect(x + 7, y + 44, 50, 15); }
+    else { d.fillStyle = "rgba(0,0,0,.18)"; d.fillRect(x + 10, y + 10, 44, 4); }     // shade over the window
+    if ((i * 7 + j * 5) % 9 < 5) { n.fillStyle = warm[(i + j * 3) % 4]; n.fillRect(x + 16, y + 17, 32, balcony ? 24 : 26); }
+  }
+  return [day, night].map(canvas => {
+    const picture = new THREE.CanvasTexture(canvas);
+    picture.colorSpace = THREE.SRGBColorSpace;
+    picture.wrapS = picture.wrapT = THREE.RepeatWrapping;
+    picture.repeat.set(1 / (columns * 3.2), 1 / (rows * FH));
+    picture.anisotropy = 8;
+    return picture;
+  });
+}
+const [wallDay, wallNight] = wallPictures();
+const wallPaint = colour => Object.assign(mat(colour), { map: wallDay, emissive: new THREE.Color(0xffffff), emissiveMap: wallNight, emissiveIntensity: 0 });
+const walls = { picked: wallPaint(0xe8b07c), plain: [0xe4ddce, 0xd9d3c8, 0xdfd2bd].map(wallPaint) };
+const rims = { picked: new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 0.25 }), plain: slab };
+
+// Ground, streets, water and green areas
+const ground = box(mat(0xc9c0aa, 1), 0, -0.5, 0, 1500, 0.5, 1500);
+const flat = [];   // hidden when the satellite photo is the ground
+for (const patch of data.green) flat.push(solid(patch, 0.05, grass));
+for (const patch of data.water) flat.push(solid(patch, 0.06, water));
+const widths = { trunk: 13, primary: 12, secondary: 10, tertiary: 8, residential: 5.5, living_street: 4.5, unclassified: 5.5, service: 4, water: 9 };
+const onRoad = [], lampSpots = [];
+const streets = new THREE.Group();
+scene.add(streets);
+data.streets.forEach(({ kind, line }, s) => line.slice(1).forEach(([bx, by], i) => {
+  const [ax, ay] = line[i], long = Math.hypot(bx - ax, by - ay), width = widths[kind] || 5;
+  if (long < 0.1 || Math.min(Math.hypot(ax, ay), Math.hypot(bx, by)) > 420) return;
+  const part = box(kind === "water" ? water : road, (ax + bx) / 2, 0, -(ay + by) / 2, long + width * 0.5, 0.1 + (s % 40) * 0.002, width, Math.atan2(by - ay, bx - ax));
+  part.castShadow = false;
+  streets.add(part);
+  for (let t = 0; t <= long; t += 3) onRoad.push([ax + (bx - ax) * t / long, ay + (by - ay) * t / long, width]);
+  if (kind !== "water") for (let t = 12; t < long; t += 30) {
+    const side = width / 2 + 0.7;
+    lampSpots.push([ax + (bx - ax) * t / long - (by - ay) / long * side, ay + (by - ay) * t / long + (bx - ax) / long * side]);
+  }
+}));
+
+// Every building, at its real place and shape
+const materials = panelMaterials(), roofs = [];
+data.buildings.forEach((building, index) => {
+  const { outline, floors, panels } = building, height = floors * FH;
+  const mesh = solid(outline, height, [roofTop, walls.plain[index % 3]]);
+  if (!panels?.length) return;
+  // A roof that can take panels: give it a rim, and a water tank on tall ones
+  const rim = new THREE.Group();
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length], long = Math.hypot(bx - ax, by - ay), turn = Math.atan2(by - ay, bx - ax);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(long + 0.3, 0.9, 0.3), rims.plain);
+    bar.position.set((ax + bx) / 2, height + 0.45, -(ay + by) / 2);
+    bar.rotation.y = turn;
+    add(bar, rim);
+  });
+  // The stair room and tanks, where the middle of the roof was left free
+  const cx = outline.reduce((sum, [x]) => sum + x, 0) / outline.length, cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
+  if (inside(cx, cy, outline) && building.area > 150) {
+    box(slab, cx, height, -cy, 5, 2.7, 4);
+    box(tile, cx, height + 2.7, -cy, 5.5, 0.2, 4.5);
+    for (const dx of [-1.2, 1.2]) box(tank, cx + dx, height + 2.9, -cy, 1.6, 1.5, 1.6);
+  }
+  scene.add(rim);
+  const field = panelField(scene, panels.map(([x, y]) => ({ x, y: height + 0.75, z: -y, w: data.panelSize[0], d: data.panelSize[1], lean: 0.17 })), still, materials);
+  roofs.push({ mesh, rim, field, count: panels.length, plain: walls.plain[index % 3], picked: building.picked, shown: false });
+});
+
+// Picking roofs, and the figures that follow
+let solar = false;
+const shown = { kw: 0, panels: 0, money: 0, co2: 0 }, goal = { ...shown };
+const rupees = value => value >= 1e5 ? `₹${(value / 1e5).toFixed(2)} lakh` : `₹${Math.round(value).toLocaleString("en-IN")}`;
+function refresh() {
+  let count = 0;
+  for (const roof of roofs) {
+    roof.mesh.material = [roofTop, roof.picked ? walls.picked : roof.plain];
+    roof.rim.children.forEach(bar => { bar.material = roof.picked ? rims.picked : rims.plain; });
+    const want = solar && roof.picked;
+    if (want !== roof.shown) { roof.field.show(want); roof.shown = want; }
+    if (roof.picked) count += roof.count;
+  }
+  const kw = solar ? count * data.panelWatts / 1000 : 0, units = kw * data.unitsPerKw;
+  Object.assign(goal, { kw, panels: solar ? count : 0, money: units * data.rate / 12, co2: units * data.co2 / 1000 });
+  const picked = roofs.filter(roof => roof.picked).length;
+  $("rooflabel").textContent = `Solar on ${picked} roof${picked === 1 ? "" : "s"}`;
+  $("with").setAttribute("aria-checked", solar);
+  $("without").setAttribute("aria-checked", !solar);
+}
+function countUp(seconds) {   // the figures climb as the panels land
+  for (const key in goal) {
+    const gap = goal[key] - shown[key];
+    shown[key] = still || Math.abs(gap) < Math.max(goal[key] * 0.002, 0.05) ? goal[key] : shown[key] + gap * Math.min(seconds * 2.6, 1);
+  }
+  const write = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+  write("kw", `${Math.round(shown.kw).toLocaleString("en-IN")} kW`);
+  write("panels", Math.round(shown.panels).toLocaleString("en-IN"));
+  write("money", rupees(shown.money));
+  write("co2", `${Math.round(shown.co2).toLocaleString("en-IN")} t`);
+}
+const turnSolar = on => { solar = on; refresh(); if (on) parent.postMessage({ solar: "done" }, "*"); };
+$("with").onclick = () => turnSolar(true);
+$("without").onclick = () => turnSolar(false);
+
+// Trees on open ground
+const crowns = [mat(0x567a41, 1), mat(0x68894c, 1), mat(0x476737, 1)];
+const ball = new THREE.IcosahedronGeometry(1, 1), stem = new THREE.CylinderGeometry(0.16, 0.26, 2.6, 7);
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same trees every time
+for (let i = 0, placed = 0; i < 3000 && placed < 240; i++) {
+  const spread = i % 3 ? 230 : 90, x = (random() - 0.5) * 2 * spread, y = (random() - 0.5) * 2 * spread;
+  if (onRoad.some(([rx, ry, w]) => Math.abs(rx - x) < 9 && Math.hypot(rx - x, ry - y) < w / 2 + 1.6)) continue;
+  if (data.buildings.some(({ outline }) => inside(x, y, outline) || outline.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 3))) continue;
+  const size = 0.8 + random() * 0.9;
+  const t = add(new THREE.Mesh(stem, trunk)); t.position.set(x, 1.3 * size, -y); t.scale.setScalar(size);
+  for (const [dx, dy, dz, r] of [[0, 3.5, 0, 1.7], [1, 2.9, 0.4, 1.2], [-0.9, 3.1, -0.5, 1.3]]) {
+    const crown = add(new THREE.Mesh(ball, crowns[placed % 3]));
+    crown.position.set(x + dx * size, dy * size, -y + dz * size);
+    crown.scale.setScalar(r * size);
+  }
+  placed++;
+}
+
+// Street lamps with a warm pool of light under each
+const bulb = new THREE.MeshStandardMaterial({ color: 0xfff1cf, emissive: 0xffc978, emissiveIntensity: 0 });
+const poolPicture = Object.assign(document.createElement("canvas"), { width: 128, height: 128 }), p = poolPicture.getContext("2d");
+const fade = p.createRadialGradient(64, 64, 2, 64, 64, 64);
+fade.addColorStop(0, "rgba(255, 196, 110, .85)"); fade.addColorStop(1, "rgba(255, 180, 90, 0)");
+p.fillStyle = fade; p.fillRect(0, 0, 128, 128);
+const pool = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(poolPicture), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const lamps = lampSpots.filter(([x, y]) => Math.hypot(x, y) < 260 && !data.buildings.some(b => inside(x, y, b.outline))).slice(0, 220);
+const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(15, 15).rotateX(-Math.PI / 2), pool, Math.max(lamps.length, 1));
+lamps.forEach(([x, y], i) => {
+  box(dark, x, 0, -y, 0.14, 5.2, 0.14);
+  box(bulb, x, 5.1, -y, 0.7, 0.18, 0.35).castShadow = false;
+  pools.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0.24, -y));
+});
+pools.count = lamps.length;
+pools.frustumCulled = false;
+scene.add(pools);
+
+// Traffic on the bigger streets, with headlights after dark
+const colours = [0xb3362e, 0xe9e9e6, 0x2b4f77, 0x6d7378, 0xf2b81c, 0x2e7d32].map(c => mat(c, 0.35, 0.3)), cars = [];
+const beam = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 0 });
+data.streets.filter(s => s.kind !== "water" && s.kind !== "service").map(s => ({ ...s, steps: s.line.slice(1).map((b, i) => Math.hypot(b[0] - s.line[i][0], b[1] - s.line[i][1])) }))
+  .map(s => ({ ...s, long: s.steps.reduce((a, b) => a + b, 0) })).sort((a, b) => widths[b.kind] - widths[a.kind] || b.long - a.long).slice(0, 8)
+  .forEach(({ line, steps, long, kind }, n) => {
+    for (let i = 0; i < Math.min(Math.floor(long / 30), 5); i++) {
+      const group = new THREE.Group(), body = colours[(i + n) % colours.length];
+      for (const [m, x, y, z, w, h, d] of [[body, 0, 0.75, 0, 4, 0.75, 1.75], [glass, -0.2, 1.35, 0, 2.2, 0.6, 1.55], [dark, 0, 0.32, 0, 3.3, 0.5, 1.8], [beam, 2, 0.8, 0.55, 0.1, 0.22, 0.4], [beam, 2, 0.8, -0.55, 0.1, 0.22, 0.4]])
+        add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), group).position.set(x, y, z);
+      scene.add(group);
+      cars.push({ group, line, steps, long, start: i * 30, way: i % 2 ? 1 : -1, side: Math.min(widths[kind] / 4, 2.4) });
+    }
+  });
+function drive(time) {
+  for (const { group, line, steps, long, start, way, side } of cars) {
+    let left = ((start + time * 7 * way) % long + long) % long, i = 0;
+    while (left > steps[i] && i < steps.length - 1) left -= steps[i++];
+    const [ax, ay] = line[i], [bx, by] = line[i + 1], part = left / (steps[i] || 1), turn = Math.atan2(by - ay, bx - ax), keep = side * way;   // keep left
+    group.position.set(ax + (bx - ax) * part - Math.sin(turn) * keep, 0.16, -(ay + (by - ay) * part + Math.cos(turn) * keep));
+    group.rotation.y = turn + (way < 0 ? Math.PI : 0);
+  }
+}
+drive(0);
+
+// The real satellite photo as the ground, if asked for
+let photo = null;
+$("photo").onclick = () => {
+  const on = $("photo").getAttribute("aria-pressed") !== "true";
+  $("photo").setAttribute("aria-pressed", on);
+  if (on && !photo) {
+    const [lat, lon] = data.centre, half = 300, up = half / 111320, along = half / (111320 * Math.cos(lat * Math.PI / 180));
+    const link = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${lon - along},${lat - up},${lon + along},${lat + up}&bboxSR=4326&size=1024,1024&format=jpg&f=image`;
+    const picture = new THREE.TextureLoader().load(link);
+    picture.colorSpace = THREE.SRGBColorSpace;
+    picture.anisotropy = 8;
+    photo = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: picture, roughness: 1 }));
+    photo.position.y = 0.22;
+    photo.receiveShadow = true;
+    scene.add(photo);
+  }
+  if (photo) photo.visible = on;
+  streets.visible = !on;
+  flat.forEach(patch => { patch.visible = !on; });
+};
+
+// Camera: far enough back to see the picked roofs
+const tallest = Math.max(...data.buildings.filter(b => b.picked).map(b => b.floors * FH), 10);
+const picked = data.buildings.filter(b => b.picked).flatMap(b => b.outline);
+const middle = picked.reduce(([x, y], [a, b]) => [x + a / picked.length, y + b / picked.length], [0, 0]);
+const wide = Math.max(45, ...picked.map(([x, y]) => Math.hypot(x - middle[0], y - middle[1])));
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 1700);
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, maxPolarAngle: Math.PI / 2.12, autoRotate: !still, autoRotateSpeed: 0.3 });
+controls.target.set(middle[0], tallest * 0.4, -middle[1]);
+const back = (wide * 1.2 + tallest * 0.75 + 30) * (innerWidth < innerHeight ? 1.45 : 1);
+scene.fog.near = back * 1.5;
+scene.fog.far = back * 4.5;
+// Look a little lower, so the buttons don't cover the buildings
+const nudge = () => camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight);
+nudge();
+addEventListener("resize", nudge);
+camera.position.copy(controls.target).add(new THREE.Vector3(0.66, 0.62, 0.9).multiplyScalar(back));
+controls.addEventListener("start", () => controls.autoRotate = false);
+const zoom = factor => {
+  const away = camera.position.clone().sub(controls.target).multiplyScalar(factor);
+  if (away.length() > 35 && away.length() < 560) camera.position.copy(away.add(controls.target));
+};
+$("near").onclick = () => zoom(0.8);
+$("far").onclick = () => zoom(1.25);
+
+// A click (not a drag) on a roof adds it or takes it away
+let pressed = null;
+renderer.domElement.addEventListener("pointerdown", event => { pressed = [event.clientX, event.clientY]; });
+renderer.domElement.addEventListener("pointerup", event => {
+  if (!pressed || Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 6) return;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2), camera);
+  const hit = ray.intersectObjects(roofs.map(roof => roof.mesh))[0];
+  if (!hit) return;
+  const roof = roofs.find(r => r.mesh === hit.object);
+  roof.picked = !roof.picked;
+  parent.postMessage({ solar: "click" }, "*");
+  refresh();
+});
+
+let bar;
+const sky = addSky(scene, { changed(now) {
+  for (const m of [walls.picked, ...walls.plain]) m.emissiveIntensity = now.night * 0.95;
+  bulb.emissiveIntensity = now.night * 4;
+  beam.emissiveIntensity = now.night * 3;
+  pool.opacity = now.night * 0.5;
+  bar?.show(now);
+} });
+bar = skyControls(sky, still);
+sky.set({ hour: 10 });
+
+const moving = new Set([...cars.map(c => c.group), ...roofs.map(r => r.rim), streets, pools]);
+batch(scene, moving);
+batch(streets, new Set());
+refresh();
+let time = 0;
+run(renderer, scene, camera, controls, seconds => {
+  roofs.forEach(roof => roof.field.tick(seconds));
+  bar.tick(seconds);
+  countUp(seconds);
+  if (!still) drive(time += seconds);
+});
+</script>
+</body>
+</html>

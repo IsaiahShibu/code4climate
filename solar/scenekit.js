@@ -1,11 +1,11 @@
-// Shared by both 3D views: the sky, the moving sun, the solar panels, and a
-// few tricks that keep the picture smooth.
+// Used by the 3D view: the sky by day and night, the solar panels, and a few
+// tricks that keep the picture smooth.
 import * as THREE from "three";
 
 const LATITUDE = 12.97 * Math.PI / 180;   // Bengaluru
 
 // Where the sun is. The same formula as sun_direction in roof.py.
-// tilt: the sun's height through the year, in degrees. hour: 6 to 18, sun time.
+// tilt: the sun's height through the year, in degrees. hour: 0 to 24, sun time.
 export function sunDirection(tilt, hour) {
   const t = tilt * Math.PI / 180, turn = (hour - 12) * 15 * Math.PI / 180;
   return new THREE.Vector3(
@@ -14,80 +14,101 @@ export function sunDirection(tilt, hour) {
     -(Math.cos(LATITUDE) * Math.sin(t) - Math.sin(LATITUDE) * Math.cos(t) * Math.cos(turn)));
 }
 
-// Sky, sunlight and the controls that move the sun.
-export function addSun(scene, { reach = 85, tilt = 23.45, hour = 9, panelTilt = 0.14, moved = () => {} }) {
+// Sky, sun, moon and stars. `changed` hears about every move: how high the sun is,
+// how squarely it meets the panels, and how dark it is (night goes from 0 to 1).
+export function addSky(scene, { reach = 150, tilt = 0, hour = 10, panelTilt = 0.17, changed = () => {} }) {
   const light = new THREE.DirectionalLight(0xffffff, 3);
   light.castShadow = true;
   light.shadow.mapSize.setScalar(innerWidth < 700 ? 2048 : 4096);   // lighter on phones
-  Object.assign(light.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 520 });
+  Object.assign(light.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 620 });
   light.shadow.bias = -0.0004;
-  light.shadow.normalBias = 0.05;
+  light.shadow.normalBias = 0.06;
   const fill = new THREE.HemisphereLight(0xcfe6ff, 0x8a7f6a, 0.9);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(760, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sun: { value: new THREE.Vector3() }, high: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
+    uniforms: { sun: { value: new THREE.Vector3() }, moon: { value: new THREE.Vector3(-0.45, 0.62, 0.64).normalize() }, high: { value: new THREE.Color() }, low: { value: new THREE.Color() }, night: { value: 0 } },
     vertexShader: "varying vec3 d; void main() { d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec3 d; uniform vec3 sun, high, low;
+    fragmentShader: `varying vec3 d; uniform vec3 sun, moon, high, low; uniform float night;
       void main() {
-        vec3 colour = mix(low, high, pow(clamp(d.y * 1.6, 0.0, 1.0), 0.6));
-        float near = max(dot(normalize(d), sun), 0.0);
-        colour += vec3(1.0, 0.82, 0.5) * (pow(near, 900.0) * 3.0 + pow(near, 12.0) * 0.22);
+        vec3 to = normalize(d);
+        vec3 colour = mix(low, high, pow(clamp(to.y * 1.6, 0.0, 1.0), 0.6));
+        float near = max(dot(to, sun), 0.0);
+        colour += vec3(1.0, 0.8, 0.48) * (pow(near, 900.0) * 3.0 + pow(near, 10.0) * 0.3) * (1.0 - night);
+        colour += vec3(0.9, 0.93, 1.0) * (smoothstep(0.9993, 0.9996, dot(to, moon)) + pow(max(dot(to, moon), 0.0), 200.0) * 0.18) * night;
         gl_FragColor = vec4(colour, 1.0);
         #include <colorspace_fragment>
       }`,
   }));
-  scene.add(light, light.target, fill, sky);
-
-  const state = { tilt, hour };
-  const noon = { high: new THREE.Color(0x4f95d1), low: new THREE.Color(0xdcecf5), light: new THREE.Color(0xfff6e6) };
-  const dusk = { high: new THREE.Color(0x4a6c98), low: new THREE.Color(0xf3c08d), light: new THREE.Color(0xffb36b) };
-  function place() {
-    const to = sunDirection(state.tilt, state.hour), day = Math.min(Math.max(to.y, 0) * 2.2, 1);
-    light.position.copy(to).setY(Math.max(to.y, 0.03)).normalize().multiplyScalar(260);
-    light.color.lerpColors(dusk.light, noon.light, day);
-    light.intensity = 0.4 + 2.8 * day;
-    fill.intensity = 0.45 + 0.6 * day;
-    const { sun, high, low } = sky.material.uniforms;
-    sun.value.copy(to).normalize();
-    high.value.lerpColors(dusk.high, noon.high, day);
-    low.value.lerpColors(dusk.low, noon.low, day);
-    if (scene.fog) scene.fog.color.copy(low.value);
-    // How squarely the sun meets a panel that leans south: 1 is straight on.
-    const facing = new THREE.Vector3(0, Math.cos(panelTilt), Math.sin(panelTilt));
-    moved({ ...state, height: Math.asin(Math.max(to.y, 0)) * 180 / Math.PI, square: Math.max(facing.dot(to), 0) });
+  const spots = [];
+  for (let i = 0; i < 700; i++) {
+    const turn = i * 2.39996, up = 0.06 + 0.94 * ((i * 0.618) % 1), wide = Math.sqrt(1 - up * up);
+    spots.push(Math.cos(turn) * wide * 740, up * 740, Math.sin(turn) * wide * 740);
   }
-  const set = change => { Object.assign(state, change); place(); };
-  return { set, state, place };
+  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(spots, 3)),
+    new THREE.PointsMaterial({ color: 0xffffff, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  scene.add(light, light.target, fill, sky, stars);
+
+  // The colours of the sky at four moments. In between, they are blended.
+  const c = hex => new THREE.Color(hex);
+  const LOOKS = {
+    night: { high: c(0x070d1f), low: c(0x1a2745), light: c(0x8fade6), power: 0.42, fill: 0.13 },
+    glow: { high: c(0x35507f), low: c(0xf0a36b), light: c(0xff9a52), power: 1.1, fill: 0.42 },
+    low: { high: c(0x5f95c6), low: c(0xf5dcb8), light: c(0xffd9a3), power: 2.4, fill: 0.75 },
+    noon: { high: c(0x4a90cf), low: c(0xdcecf5), light: c(0xfff7e8), power: 3.3, fill: 1.0 },
+  };
+  const state = { tilt, hour }, shiny = new Map();
+  const smooth = (from, to, x) => { const t = Math.min(Math.max((x - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
+  function place() {
+    const to = sunDirection(state.tilt, state.hour), height = Math.asin(to.y) * 180 / Math.PI;
+    const night = 1 - smooth(-9, 1, height);
+    const [a, b, mix] = height < 0 ? [LOOKS.night, LOOKS.glow, smooth(-12, 0, height)]
+      : height < 14 ? [LOOKS.glow, LOOKS.low, smooth(0, 14, height)] : [LOOKS.low, LOOKS.noon, smooth(14, 45, height)];
+    const { sun, moon, high, low } = sky.material.uniforms;
+    sun.value.copy(to);
+    high.value.lerpColors(a.high, b.high, mix);
+    low.value.lerpColors(a.low, b.low, mix);
+    sky.material.uniforms.night.value = night;
+    stars.material.opacity = smooth(0.55, 1, night);
+    // After sunset the light fades out, then comes back as moonlight.
+    const moonlit = height < -5;
+    light.position.copy(moonlit ? moon.value : to.clone().setY(Math.max(to.y, 0.05)).normalize()).multiplyScalar(300);
+    light.color.lerpColors(a.light, b.light, mix);
+    light.intensity = (a.power + (b.power - a.power) * mix) * (height < 0 ? Math.abs(smooth(-10, 0, height) * 2 - 1) : 1);
+    if (moonlit) light.color.copy(LOOKS.night.light);
+    fill.intensity = a.fill + (b.fill - a.fill) * mix;
+    fill.color.lerpColors(c(0x6f86b8), c(0xcfe6ff), 1 - night);
+    if (!shiny.size) scene.traverse(thing => [thing.material].flat().forEach(m => { if (m?.envMapIntensity !== undefined) shiny.set(m, m.envMapIntensity); }));
+    for (const [material, full] of shiny) material.envMapIntensity = full * (0.1 + 0.9 * (1 - night));   // less glow from all around at night
+    if (scene.fog) scene.fog.color.copy(low.value);
+    const facing = new THREE.Vector3(0, Math.cos(panelTilt), Math.sin(panelTilt));
+    changed({ ...state, height, night, square: height > 0 ? Math.max(facing.dot(to), 0) : 0 });
+  }
+  return { state, set(change) { Object.assign(state, change); place(); } };
 }
 
-// Connects the buttons and slider under the picture to the sun.
-export function sunControls(sun, still) {
+// Connects the slider, the season and the play button to the sky.
+export function skyControls(sky, still) {
   const $ = id => document.getElementById(id);
-  const clock = hour => `${((Math.floor(hour) + 11) % 12) + 1}:${hour % 1 ? "30" : "00"} ${hour < 12 ? "AM" : "PM"}`;
+  const clock = hour => { const h = Math.floor(hour) % 24; return `${(h + 11) % 12 + 1}:${String(Math.floor(hour * 4) % 4 * 15).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   let playing = false;
-  const stop = () => { playing = false; $("play").textContent = "Play the day"; $("play").setAttribute("aria-pressed", false); };
-  $("hour").oninput = () => { stop(); sun.set({ hour: Number($("hour").value) }); };
-  $("season").onchange = () => sun.set({ tilt: Number($("season").value) });
-  $("play").onclick = () => {
-    if (playing) return stop();
-    playing = true;
-    $("play").textContent = "Pause";
-    $("play").setAttribute("aria-pressed", true);
-    if (sun.state.hour >= 18) sun.set({ hour: 6 });
+  const play = on => {
+    playing = on;
+    $("play").textContent = on ? "Pause" : "Play day and night";
+    $("play").setAttribute("aria-pressed", on);
   };
+  $("hour").oninput = () => { play(false); sky.set({ hour: Number($("hour").value) }); };
+  $("season").onchange = () => sky.set({ tilt: Number($("season").value) });
+  $("play").onclick = () => play(!playing);
   return {
     show({ hour, height, square }) {
       $("hour").value = hour;
-      const half = Math.round(hour * 2) / 2;
-      $("hour").setAttribute("aria-valuetext", clock(half));
-      $("sunnote").textContent = height < 1 ? `${clock(half)}: the sun is on the horizon`
-        : `${clock(half)}: sun ${Math.round(height)}° up, panels catch ${Math.round(square * 100)}% of its direct light`;
+      const name = height < -8 ? "Night" : height < 1 ? (hour < 12 ? "Dawn" : "Dusk") : height < 14 ? (hour < 12 ? "Sunrise" : "Sunset") : "Day";
+      const note = height < 1 ? "the panels rest, and the grid or a battery takes over" : `sun ${Math.round(height)}° up, panels catch ${Math.round(square * 100)}% of its direct light`;
+      $("hour").setAttribute("aria-valuetext", `${clock(hour)}, ${name}`);
+      $("sunnote").textContent = `${clock(hour)}, ${name}: ${note}`;
     },
     tick(seconds) {
-      if (!playing) return;
-      const hour = sun.state.hour + seconds * (still ? 4 : 1.1);
-      if (hour >= 18) stop();
-      sun.set({ hour: Math.min(hour, 18) });
+      if (playing) sky.set({ hour: (sky.state.hour + seconds * (still ? 3 : 1)) % 24 });
     },
   };
 }
@@ -117,8 +138,8 @@ export function panelMaterials() {
 
 // Many panels drawn as one object. Each panel: { x, y, z, w, d, lean, turn }.
 // show(true) sets them down one after another; show(false) lifts them away.
-export function panelField(scene, panels, still) {
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 1), panelMaterials(), panels.length);
+export function panelField(scene, panels, still, materials = panelMaterials()) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 1), materials, panels.length);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.visible = false;
