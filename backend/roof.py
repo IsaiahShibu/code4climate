@@ -7,7 +7,7 @@ A box is (west, east, south, north, height), with height measured from our roof.
 
 from math import cos, radians, sin
 
-from solar.numbers import (
+from backend.numbers import (
     BENGALURU_LATITUDE,
     DEMO_NEIGHBOUR,
     DEMO_ROOF,

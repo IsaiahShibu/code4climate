@@ -7,7 +7,9 @@ import base64
 import json
 from pathlib import Path
 
-HERE = Path(__file__).parent
+from backend.numbers import CO2_KG_PER_UNIT, FLOOR_HEIGHT_M, PANEL_SIZE_M, PANEL_WATTS, RETAIL_RATE, UNITS_PER_KW_YEAR
+
+HERE = Path(__file__).parent.parent / "web"
 LIBRARY = {
     "three": HERE / "vendor" / "three.module.js",
     "OrbitControls": HERE / "vendor" / "OrbitControls.js",
@@ -30,3 +32,9 @@ def fill_page(page, data):
     """
     text = page.read_text().replace("__IMPORTS__", library_links())
     return text.replace("__DATA__", json.dumps(data).replace("<", "\\u003c"))
+
+
+def neighbourhood_html(place):
+    """The 3D page for a place that backend/neighbourhood.py has built."""
+    numbers = {"floorHeight": FLOOR_HEIGHT_M, "panelSize": PANEL_SIZE_M, "panelWatts": PANEL_WATTS, "unitsPerKw": UNITS_PER_KW_YEAR, "rate": RETAIL_RATE, "co2": CO2_KG_PER_UNIT}
+    return fill_page(HERE / "neighbourhood.html", {**place, **numbers})

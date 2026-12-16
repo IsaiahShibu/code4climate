@@ -2,7 +2,7 @@
 
 import pytest
 
-from solar.roof import blocks_sun, demo_roof_kw, study_roof, sun_direction
+from backend.roof import blocks_sun, demo_roof_kw, study_roof, sun_direction
 
 NOTHING = (0, 0, 0, 0, 0)  # a box with no size
 

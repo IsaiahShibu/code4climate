@@ -2,17 +2,17 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from solar.compare import bill_lines, compare, twelve_months
-from solar.flats import biggest_shared_plant_kw, load_flats
-from solar.money import parking_kw, rupees
-from solar.numbers import DEMO_PARKING_BAYS, GRUHA_JYOTHI_UNITS, TARIFF_LINK
-from solar.roof import demo_roof_kw
+from backend.compare import bill_lines, compare, twelve_months
+from backend.flats import biggest_shared_plant_kw, load_flats
+from backend.money import parking_kw, rupees
+from backend.numbers import DEMO_PARKING_BAYS, GRUHA_JYOTHI_UNITS, TARIFF_LINK
+from backend.roof import demo_roof_kw
 
 # The section menu belongs to the main page, so hide it here.
 st.html("<style>.menu { display: none; } @media (min-width: 901px) { [data-testid='stMainBlockContainer'] { padding-right: 5rem; } }</style>")
 
 if st.button("Back to home", icon=":material/arrow_back:"):
-    st.switch_page("views/home.py")
+    st.switch_page("frontend/views/home.py")
 
 st.title("Your month with solar")
 st.write("Type in two numbers from your BESCOM bill and see what changes.")

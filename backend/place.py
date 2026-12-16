@@ -9,7 +9,7 @@ import json
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from solar.mapslink import open_short_link, place_in_link, read_coordinates
+from backend.mapslink import open_short_link, place_in_link, read_coordinates
 
 ADDRESS_SEARCH = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates"
 PLACE_SEARCH = "https://nominatim.openstreetmap.org/search"

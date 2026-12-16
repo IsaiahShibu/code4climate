@@ -1,6 +1,6 @@
 import pytest
 
-from solar import weather
+from backend import weather
 
 
 @pytest.fixture(autouse=True)

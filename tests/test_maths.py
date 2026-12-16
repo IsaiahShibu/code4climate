@@ -2,7 +2,7 @@
 
 import pytest
 
-from solar.money import monthly_saving, payback_years, plant_cost, units_per_month
+from backend.money import monthly_saving, payback_years, plant_cost, units_per_month
 
 
 def test_30_kw_plant():

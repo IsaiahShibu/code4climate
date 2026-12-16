@@ -1,6 +1,6 @@
 """An electricity bill without solar and with it, month by month."""
 
-from solar.numbers import (
+from backend.numbers import (
     ELECTRICITY_TAX,
     FIXED_CHARGE_PER_KW,
     MONTHLY_UNITS_PER_KW,

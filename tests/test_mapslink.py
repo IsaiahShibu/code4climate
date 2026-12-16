@@ -1,4 +1,4 @@
-from solar.mapslink import open_short_link, place_in_link
+from backend.mapslink import open_short_link, place_in_link
 
 
 def test_pin_is_used_rather_than_the_screen_centre():

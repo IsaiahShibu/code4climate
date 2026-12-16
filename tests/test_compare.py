@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from solar.compare import compare, one_month, twelve_months
-from solar.numbers import MONTHLY_UNITS_PER_KW
+from backend.compare import compare, one_month, twelve_months
+from backend.numbers import MONTHLY_UNITS_PER_KW
 
 
 def test_bill_without_solar_by_hand():

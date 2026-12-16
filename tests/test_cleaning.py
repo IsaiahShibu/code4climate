@@ -3,10 +3,10 @@ from datetime import date, timedelta
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from solar import weather
-from solar.dust import advice, cost_of_dust, dry_days, dust_by_day, dust_in_a_day, power_lost
-from solar.reminder import calendar_file, google_link, likely_calendar, outlook_link
-from solar.surroundings import read_surroundings
+from backend import weather
+from backend.dust import advice, cost_of_dust, dry_days, dust_by_day, dust_in_a_day, power_lost
+from backend.reminder import calendar_file, google_link, likely_calendar, outlook_link
+from backend.surroundings import read_surroundings
 
 TODAY = date(2026, 12, 17)
 
@@ -82,7 +82,7 @@ def open_page(**session):
     for name, value in session.items():
         app.session_state[name] = value
     app.run()
-    return app.switch_page("views/cleaning.py").run()
+    return app.switch_page("frontend/views/cleaning.py").run()
 
 
 def test_page_still_works_offline():

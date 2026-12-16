@@ -5,8 +5,8 @@
 
 To bring the logo with dots back, run this from the project folder and restart:
 
-    cp _backup_assets/logo.svg solar/
+    cp _backup_assets/logo.svg frontend/web/
 
 For the very first logo:
 
-    cp _backup_assets/original_16_december/logo.svg solar/
+    cp _backup_assets/original_16_december/logo.svg frontend/web/

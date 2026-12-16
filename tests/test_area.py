@@ -1,6 +1,6 @@
 import pytest
 
-from solar.area import covered_area, safe_shapes, area_m2, power_from_area
+from backend.area import covered_area, safe_shapes, area_m2, power_from_area
 
 
 def test_square_at_the_equator_by_hand():

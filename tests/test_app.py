@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from solar.numbers import ONLINE_ADDRESS
+from backend.numbers import ONLINE_ADDRESS
 
-from solar import money
-from solar.flats import biggest_shared_plant_kw, load_flats
+from backend import money
+from backend.flats import biggest_shared_plant_kw, load_flats
 
 PAGES = ["home"]
 
@@ -27,7 +27,7 @@ def test_demo_plant_is_within_the_legal_limit():
 @pytest.mark.parametrize("page", PAGES)
 def test_page_opens_without_errors(page):
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.switch_page(f"views/{page}.py").run()
+    app.switch_page(f"frontend/views/{page}.py").run()
     assert not app.exception
     assert len(app.title) == 1
 
@@ -50,14 +50,14 @@ def test_page_welcomes_you():
 
 def test_comparison_page_opens():
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.switch_page("views/compare.py").run()
+    app.switch_page("frontend/views/compare.py").run()
     assert not app.exception
     assert app.table  # the full audit table is there
 
 
 def test_monthly_page_opens():
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.switch_page("views/monthly.py").run()
+    app.switch_page("frontend/views/monthly.py").run()
     assert not app.exception
     assert app.title[0].value == "Your month with solar"
     assert len(app.metric) == 3
@@ -66,7 +66,7 @@ def test_monthly_page_opens():
 
 def test_styles_and_scripts_survive_the_safety_filter():
     # Streamlit drops a style or script block that has "<" plus a letter inside it.
-    folder = Path(__file__).parent.parent / "solar"
+    folder = Path(__file__).parent.parent / "frontend" / "web"
     page = (folder / "page_frame.html").read_text()
     styles = page.split("<style>")[1].split("</style>")[0]
     script = page.split("<script>")[1].split("</script>")[0] + (folder / "feedback.js").read_text()
@@ -88,3 +88,10 @@ def test_qr_button_at_the_top():
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     assert not app.exception
     assert any(ONLINE_ADDRESS in code.value for code in app.code)
+
+
+def test_backend_never_draws_the_page():
+    # The split we promise: backend/ has the logic and never imports the frontend or Streamlit.
+    for file in (Path(__file__).parent.parent / "backend").glob("*.py"):
+        code = file.read_text()
+        assert not re.search(r"^(from|import) (frontend|streamlit)", code, re.M), file.name

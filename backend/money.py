@@ -1,6 +1,6 @@
 """What a solar plant costs, what it saves, and when it pays for itself."""
 
-from solar.numbers import (
+from backend.numbers import (
     COST_PER_KW,
     MAINTENANCE_SHARE,
     PARKING_BAY_M2,

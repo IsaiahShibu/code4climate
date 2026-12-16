@@ -7,7 +7,7 @@ chance (of rain, %), pm25 and pm10 (micrograms in a cubic metre of air).
 
 from math import cos, erf, radians
 
-from solar.numbers import (
+from backend.numbers import (
     COARSE_DUST_SPEED,
     DUSTIEST_G_M2,
     FINE_DUST_SPEED,

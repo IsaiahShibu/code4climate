@@ -228,11 +228,11 @@ def icon_html(name, width="100%"):
 
 def logo_link():
     """The SolarSabha logo, packed into a link."""
-    code = base64.b64encode((Path(__file__).parent / "logo.svg").read_bytes()).decode()
+    code = base64.b64encode((Path(__file__).parent.parent / "web" / "logo.svg").read_bytes()).decode()
     return f"data:image/svg+xml;base64,{code}"
 
 
 def sabha_link():
     """Sabha, the sun character of the chat helper, packed into a link."""
-    code = base64.b64encode((Path(__file__).parent / "sabha.svg").read_bytes()).decode()
+    code = base64.b64encode((Path(__file__).parent.parent / "web" / "sabha.svg").read_bytes()).decode()
     return f"data:image/svg+xml;base64,{code}"

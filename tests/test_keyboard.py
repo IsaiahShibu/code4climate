@@ -2,8 +2,8 @@ import unicodedata
 
 import pytest
 
-from solar.keyboard import keyboard_for
-from solar.languages import LANGUAGES
+from frontend.components.keyboard import keyboard_for
+from backend.languages import LANGUAGES
 
 
 def every_key(language):

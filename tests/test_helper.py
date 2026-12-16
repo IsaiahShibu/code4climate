@@ -4,8 +4,8 @@ import httpx2
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from solar import helper
-from solar.languages import LANGUAGES
+from backend import helper
+from backend.languages import LANGUAGES
 
 
 def test_every_ready_question_finds_its_own_answer():
@@ -49,7 +49,7 @@ def test_chat_answers_a_typed_question_without_the_ai(monkeypatch):
 
 
 def test_chat_shows_the_ai_answer(monkeypatch):
-    monkeypatch.setattr("views.assistant.ai_keys", lambda: {"gemini": "pretend"})
+    monkeypatch.setattr("frontend.views.assistant.ai_keys", lambda: {"gemini": "pretend"})
     monkeypatch.setattr(helper, "ask_ai", lambda *_: iter(["Hello ", "there"]))
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.button(key="assistant-toggle").click().run()
@@ -61,7 +61,7 @@ def test_chat_shows_the_ai_answer(monkeypatch):
 @pytest.mark.parametrize("page", ["home", "compare", "monthly"])
 def test_helper_is_on_every_page_and_starts_closed(page):
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.switch_page(f"views/{page}.py").run()
+    app.switch_page(f"frontend/views/{page}.py").run()
     assert not app.chat_input
     app.button(key="assistant-toggle").click().run()
     assert not app.exception

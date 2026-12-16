@@ -7,15 +7,15 @@ from pathlib import Path
 
 import streamlit as st
 
-from solar import helper
-from solar.icons import sabha_link
-from solar.keyboard import on_screen_keyboard
-from solar.languages import LANGUAGES
-from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECONDS_BETWEEN
-from solar.share import qr_message, qr_picture, wants_qr
-from solar.voice import voice_button
+from backend import helper
+from frontend.components.icons import sabha_link
+from frontend.components.keyboard import on_screen_keyboard
+from backend.languages import LANGUAGES
+from backend.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECONDS_BETWEEN
+from backend.share import qr_message, qr_picture, wants_qr
+from frontend.components.voice import voice_button
 
-SABHA = str(Path(__file__).parent.parent / "solar" / "sabha.svg")
+SABHA = str(Path(__file__).parent.parent / "web" / "sabha.svg")
 TOPICS = list(dict.fromkeys(group for group, _, _, _ in helper.READY if group))
 
 

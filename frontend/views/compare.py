@@ -2,11 +2,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from solar.bars import bar_pair
-from solar.compare import compare
-from solar.flats import biggest_shared_plant_kw, load_flats
-from solar.money import parking_kw, rupees
-from solar.numbers import (
+from frontend.components.bars import bar_pair
+from backend.compare import compare
+from backend.flats import biggest_shared_plant_kw, load_flats
+from backend.money import parking_kw, rupees
+from backend.numbers import (
     CEILING_COOLER_C,
     DEMO_PARKING_BAYS,
     RETAIL_RATE,
@@ -14,14 +14,14 @@ from solar.numbers import (
     ROOF_HEAT_LINK,
     TARIFF_LINK,
 )
-from solar.roof import demo_roof_kw
+from backend.roof import demo_roof_kw
 
 
 # The section menu belongs to the main page, so hide it here.
 st.html("<style>.menu { display: none; } @media (min-width: 901px) { [data-testid='stMainBlockContainer'] { padding-right: 5rem; } }</style>")
 
 if st.button("Back to home", icon=":material/arrow_back:"):
-    st.switch_page("views/home.py")
+    st.switch_page("frontend/views/home.py")
 
 st.title("With and without solar")
 
@@ -70,4 +70,4 @@ st.caption(
 )
 
 if st.button("See your own flat, month by month", type="primary", icon=":material/calendar_month:"):
-    st.switch_page("views/monthly.py")
+    st.switch_page("frontend/views/monthly.py")

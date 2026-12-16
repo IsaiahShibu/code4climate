@@ -1,4 +1,4 @@
-from solar.realmap import load_buildings
+from backend.realmap import load_buildings
 
 
 def test_buildings_have_heights():

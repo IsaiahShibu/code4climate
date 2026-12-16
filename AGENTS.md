@@ -17,17 +17,17 @@ Isaiah, a first-year CSE student at his first hackathon. He knows school-level P
 
 ## Scope
 
-Later on 16 Dec the site became a single page (`views/home.py`) with a right-side section menu. The 3D view is three.js in `solar/neighbourhood.html`.
+Later on 16 Dec the site became a single page (`frontend/views/home.py`) with a right-side section menu. The 3D view is three.js in `frontend/web/neighbourhood.html`.
 
-The site's aim is to ask residents for their rooftop and parking space. No investment or cost talk on the pages; Isaiah may add that as its own section later (the maths is still in `solar/money.py`).
+The site's aim is to ask residents for their rooftop and parking space. No investment or cost talk on the pages; Isaiah may add that as its own section later (the maths is still in `backend/money.py`).
 
 On 16 Dec, Isaiah cut the site down to two pages: Why solar, and Before and after. The roof, money, split, vote, result and committee pages were deleted on purpose (they are in git history). Don't bring them back unless asked.
 
-**Ask Sabha**, the pop-up helper (`views/assistant.py`, `solar/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`: never print or commit it.
+**Ask Sabha**, the pop-up helper (`frontend/views/assistant.py`, `backend/helper.py`), has ready-made answers plus live Claude answers. The key lives in `.streamlit/secrets.toml` as `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`: never print or commit it.
 
 On 17 Dec the site got a cleaning alert page, a 3D view of any address from OpenStreetMap (the sample block was removed on purpose), societies across India, and Sabha in 19 languages with money plans and on-screen keyboards. Isaiah asked for money talk inside Sabha and in the examples.
 
-Streamlit's filter drops any `<style>` or `<script>` in `page_frame.html` that contains `<` plus a letter. The tests check this.
+Streamlit's filter drops any `<style>` or `<script>` in `frontend/web/page_frame.html` that contains `<` plus a letter. The tests check this.
 
 ## Commands
 
@@ -40,8 +40,8 @@ python -m pytest                # run before every commit
 
 ## Rules for this code
 
-- Every fixed number goes in `solar/numbers.py` with its source and an honest status. Don't invent figures.
-- `solar/` holds the maths and has no page layout. `views/` holds one file per page.
+- Every fixed number goes in `backend/numbers.py` with its source and an honest status. Don't invent figures.
+- `backend/` holds the maths and data and never draws the page. `frontend/` holds the pages (`views/`), their parts (`components/`) and web files (`web/`).
 - Check new maths against an answer worked out by hand, and add it as a test.
 
 ## To do

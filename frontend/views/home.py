@@ -2,13 +2,13 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from solar.area import covered_area, power_from_area
-from solar.areamap import area_map
-from solar.icons import icon_html, logo_link
-from solar.money import parking_kw
-from solar.place import find_place
-from solar.photos import as_data_link, credit, photo_path
-from solar.numbers import (
+from backend.area import covered_area, power_from_area
+from frontend.components.areamap import area_map
+from frontend.components.icons import icon_html, logo_link
+from backend.money import parking_kw
+from backend.place import find_place
+from frontend.components.photos import as_data_link, credit, photo_path
+from backend.numbers import (
     DEMO_PARKING_BAYS,
     MAP_PLACES,
     PANEL_WATTS,
@@ -16,9 +16,10 @@ from solar.numbers import (
     USABLE_SHARE,
     RETAIL_RATE,
 )
-from solar.neighbourhood import build_place, fetch_map, neighbourhood_html, start_place
-from solar.roof import demo_roof_kw
-from views.examples import real_examples
+from backend.neighbourhood import build_place, fetch_map, start_place
+from frontend.components.page3d import neighbourhood_html
+from backend.roof import demo_roof_kw
+from frontend.views.examples import real_examples
 
 # Each card: the moving picture (see icons.py), heading, text.
 BENEFITS = [
@@ -174,7 +175,7 @@ for start in range(0, len(BENEFITS), 3):  # three cards to a row
             st.subheader(heading, anchor=False)
             st.write(text)
 if st.button("See your benefit month by month", type="primary", icon=":material/calendar_month:"):
-    st.switch_page("views/monthly.py")
+    st.switch_page("frontend/views/monthly.py")
 
 # --- 3D block ---
 st.space("large")
@@ -182,7 +183,7 @@ section_name("see-it", "See it in 3D")
 st.header("See your own street with solar", anchor=False)
 neighbourhood_view()
 if st.button("Compare with and without solar", type="primary", icon=":material/compare_arrows:"):
-    st.switch_page("views/compare.py")
+    st.switch_page("frontend/views/compare.py")
 
 # --- Measure ---
 st.space("large")
@@ -197,7 +198,7 @@ section_name("cleaning", "Cleaning alert")
 st.header("Is dust eating your sunshine?", anchor=False)
 st.write("Live dust, air quality and rain for any address, the power you are losing, and the best day to clean.")
 if st.button("Open the cleaning alert", type="primary", icon=":material/cleaning_services:", key="cleaning-open"):
-    st.switch_page("views/cleaning.py")
+    st.switch_page("frontend/views/cleaning.py")
 
 # --- Real examples ---
 st.space("large")

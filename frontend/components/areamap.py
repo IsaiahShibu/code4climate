@@ -4,8 +4,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from solar.area import safe_shapes
-from solar.mapslink import open_short_link
+from backend.area import safe_shapes
+from backend.mapslink import open_short_link
 
 _MAP = st.components.v2.component(
     "solar_area_map",

@@ -5,10 +5,9 @@ give one, we say so instead of guessing.
 """
 
 import json
-from html import escape
 from pathlib import Path
 
-from solar.numbers import CO2_KG_PER_UNIT
+from backend.numbers import CO2_KG_PER_UNIT
 
 FILE = Path(__file__).parent.parent / "data" / "societies.json"
 
@@ -24,36 +23,6 @@ def co2_text(society):
     if society["units_a_year"]:
         return f"{society['units_a_year'] * CO2_KG_PER_UNIT / 1000:,.0f} t", "our estimate"
     return "Not reported", ""
-
-
-def society_row(society):
-    """One society as a row of HTML. escape() keeps odd characters from breaking the page."""
-    def figure(label, value, note):
-        return f"<div><dt>{escape(label)}</dt><dd>{escape(value)}<small>{escape(note or '')}</small></dd></div>"
-
-    co2, co2_note = co2_text(society)
-    saving = figure("Saved a year", society["saving"], society["saving_note"]) if society["saving"] else figure("Savings", society["saving_note"], "")
-    where = " · ".join(part for part in [society["place"], society["flats"]] if part).replace(" · ", ", ")
-    extra = []
-    if society.get("cost"):
-        extra.append(figure("Cost", society["cost"], society["cost_note"]))
-    if society.get("subsidy"):
-        extra.append(figure("Subsidy", society["subsidy"], "reported"))
-    if society["units_a_year"]:
-        extra.append(figure("Units a year", f"{society['units_a_year']:,}", "expected or reported"))
-    years = payback(society)
-    if years:
-        extra.append(figure("Pays back in", f"{years[0]:.1f} years", years[1]))
-    return (
-        f'<li class="{"warning" if society.get("warning") else ""}"><div class="who"><h3>{escape(society["name"])}</h3><p>{escape(where)}</p></div>'
-        f'<dl>{figure("Plant", f"{society['kw']:,g} kW", society["since"])}{saving}{figure("CO₂ avoided a year", co2, co2_note)}{"".join(extra)}</dl>'
-        f'<p class="setup">{escape(society["setup"])} <a href="{escape(society["link"])}" target="_blank" rel="noopener">{escape(society["source"])}</a></p></li>'
-    )
-
-
-def societies_html(city):
-    rows = [society_row(s) for s in load_societies() if city in ("All", s["city"])]
-    return f'<ul class="societies">{"".join(rows)}</ul>'
 
 
 def with_savings():

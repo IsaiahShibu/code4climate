@@ -1,6 +1,7 @@
 import pytest
 
-from solar.societies import co2_text, load_societies, payback_from_reports, societies_html, totals, years_of_money
+from frontend.components.society_list import societies_html
+from backend.societies import co2_text, load_societies, payback_from_reports, totals, years_of_money
 
 
 def test_every_society_has_a_source():

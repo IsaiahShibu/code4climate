@@ -34,43 +34,38 @@ Run the tests with `python -m pytest`.
 
 ## Where things are
 
+The code is split in two. **`frontend/`** is everything people see. **`backend/`** is the logic: sums, data and answers. The frontend uses the backend, and the backend never draws on the page (a test checks this). `app.py` starts the app.
+
+### Frontend
+
 | Path | What it does |
 |---|---|
-| `app.py` | Starts the app and sets up the menu |
-| `views/home.py` | The one page |
-| `solar/photos.py` | The real photos and their credits |
-| `solar/page_frame.html` | Loading screen, scroll-aware menu and styling |
-| `solar/numbers.py` | Every fixed number, with its source |
-| `solar/flats.py` | Loads the demo building |
-| `solar/money.py` | Cost, savings and payback |
-| `solar/roof.py` | Shade on the roof and how many kW fit |
-| `solar/place.py`, `solar/mapslink.py` | Turns an address or a Google Maps link into a spot on the map |
-| `solar/neighbourhood.py`, `solar/neighbourhood.html` | Reads the real buildings, finds roofs, fits panels, and draws it in 3D |
-| `solar/page3d.py` | Puts the 3D page together safely |
-| `solar/scenekit.js` | Sun, moon, sky and panels for the 3D view |
-| `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
-| `solar/knowledge.py` | What Sabha knows about solar basics and this project |
-| `solar/share.py` | Sabha's QR code command, which opens the online site on a phone |
-| `solar/surroundings.py` | Reads a description of the surroundings and judges the dust |
-| `solar/reminder.py` | The calendar links and alarm file |
-| `views/examples.py` | South City and the other real examples |
-| `solar/keyboard.py`, `solar/keyboard.js` | The on-screen keyboards |
-| `solar/societies.py`, `data/societies.json` | Real societies with their sources |
-| `solar/finance.py` | What a plant costs a society and when it pays back |
-| `solar/languages.py` | Sabha's languages |
-| `solar/feedback.js` | Click sounds and vibration |
-| `_backup_assets/` | The old logo, and how to bring it back |
-| `solar/realmap.py` | L&T South City building outlines, shown on the satellite map |
-| `views/compare.py` | The whole building with and without solar |
-| `views/monthly.py` | One flat's bill, month by month |
-| `solar/area.py`, `solar/areamap.py`, `solar/areamap.js` | Draw on a satellite map and get the solar power (needs internet) |
-| `solar/compare.py` | The bill without solar and with it |
-| `views/assistant.py` | Ask Sabha, the pop-up helper on every page |
-| `solar/voice.py`, `solar/voice.js` | Its microphone and spoken answers |
-| `solar/helper.py` | The question helper: ready-made answers and live AI answers |
-| `solar/icons.py` | The animated pictures on the benefit cards |
-| `data/flats.csv` | The 20 flats |
+| `frontend/views/home.py` | The main page |
+| `frontend/views/compare.py`, `monthly.py` | With and without solar, and one flat's bill month by month |
+| `frontend/views/cleaning.py`, `examples.py` | The cleaning alert, and the real societies |
+| `frontend/views/assistant.py` | Ask Sabha, the pop-up helper on every page |
+| `frontend/components/areamap.py`, `areamap.js` | Draw on a satellite map |
+| `frontend/components/keyboard.py`, `keyboard.js`, `voice.py`, `voice.js` | On-screen keyboards, microphone and spoken answers |
+| `frontend/components/page3d.py` | Puts the 3D page together safely |
+| `frontend/components/society_list.py`, `bars.py`, `icons.py`, `photos.py` | The society list, charts, animated pictures and photo credits |
+| `frontend/web/page_frame.html`, `feedback.js` | Loading screen, menu, styling, click sounds and vibration |
+| `frontend/web/neighbourhood.html`, `scenekit.js` | The 3D view (uses three.js, copied into `frontend/web/vendor/`) |
+
+### Backend
+
+| Path | What it does |
+|---|---|
+| `backend/numbers.py` | Every fixed number, with its source |
+| `backend/money.py`, `finance.py`, `compare.py` | Cost, savings, payback and bills |
+| `backend/flats.py`, `roof.py`, `area.py` | The sample flats, shade and kW that fit, and the area you mark |
+| `backend/place.py`, `mapslink.py` | Turns an address or Google Maps link into a spot on the map |
+| `backend/neighbourhood.py`, `realmap.py` | Reads real buildings, finds roofs and fits panels |
+| `backend/dust.py`, `weather.py`, `surroundings.py`, `reminder.py` | The cleaning alert: dust, live weather, your description and calendar files |
+| `backend/helper.py`, `knowledge.py`, `languages.py` | What Sabha knows, and its live AI answers |
+| `backend/societies.py`, `share.py` | Real societies' figures, and the QR code |
+| `data/` | The 20 flats, societies and map shapes |
 | `tests/` | Automatic checks |
+| `_backup_assets/` | The old logo, and how to bring it back |
 
 ## Data
 
@@ -80,7 +75,7 @@ Building outlines in `data/southcity.json` are © [OpenStreetMap](https://www.op
 
 The L&T South City figures are reported by [Mercom India](https://www.mercomindia.com/500-kw-rooftop-solar-system-cuts-apartment-power-costs-by-upto-40).
 
-Sources for rates and rules are listed in `solar/numbers.py`.
+Sources for rates and rules are listed in `backend/numbers.py`.
 
 ## Photos
 
@@ -96,13 +91,13 @@ From Wikimedia Commons, cropped and resized, in `photos/`. The cropped versions 
 
 [segno](https://github.com/heuer/segno) (BSD licence) draws the QR codes.
 
-[three.js](https://threejs.org) r160 (MIT licence, © Three.js Authors): `three.module.js`, `OrbitControls.js` and `RoomEnvironment.js` in `solar/vendor/`, downloaded from cdn.jsdelivr.net.
+[three.js](https://threejs.org) r160 (MIT licence, © Three.js Authors): `three.module.js`, `OrbitControls.js` and `RoomEnvironment.js` in `frontend/web/vendor/`, downloaded from cdn.jsdelivr.net.
 
 ## AI use
 
 Claude was used as a development aid.
 
-**Ask Sabha**, the pop-up helper, can also use an AI to answer typed questions: Claude (Anthropic) or Gemini (Google). It is given our own facts from `solar/numbers.py`. Its answers are marked as AI and can be wrong. The ready-made answers and the sums are our own and work without it.
+**Ask Sabha**, the pop-up helper, can also use an AI to answer typed questions: Claude (Anthropic) or Gemini (Google). It is given our own facts from `backend/numbers.py`. Its answers are marked as AI and can be wrong. The ready-made answers and the sums are our own and work without it.
 
 ### Turning on the live AI
 

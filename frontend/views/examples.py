@@ -4,10 +4,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from solar.area import area_m2
-from solar.areamap import outline_map
-from solar.bars import bar_pair
-from solar.numbers import (
+from backend.area import area_m2
+from frontend.components.areamap import outline_map
+from frontend.components.bars import bar_pair
+from backend.numbers import (
     CO2_KG_PER_UNIT,
     MONTHLY_UNITS_PER_KW,
     REAL_EXAMPLE_FLATS,
@@ -21,8 +21,9 @@ from solar.numbers import (
     SOUTH_CITY_SUBSIDY,
     SOUTH_CITY_UNITS_A_MONTH,
 )
-from solar.realmap import load_buildings
-from solar.societies import load_societies, payback_from_reports, societies_html, totals, with_savings, years_of_money
+from backend.realmap import load_buildings
+from frontend.components.society_list import societies_html
+from backend.societies import load_societies, payback_from_reports, totals, with_savings, years_of_money
 
 GREEN, GOLD, RUST, INK = "#0F766E", "#E0A100", "#B5532F", "#16302B"
 LAKH, CRORE = 1_00_000, 1_00_00_000

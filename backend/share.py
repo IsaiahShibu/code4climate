@@ -5,7 +5,7 @@ from io import BytesIO
 
 import segno
 
-from solar.numbers import ONLINE_ADDRESS
+from backend.numbers import ONLINE_ADDRESS
 
 ASKS_FOR_QR = (
     r"\bq\.? ?r\b|\bqrcode|क्यू ?आर|ಕ್ಯೂ ?ಆರ್|ക്യൂ ?ആർ|"

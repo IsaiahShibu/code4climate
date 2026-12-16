@@ -4,7 +4,7 @@ Each one is: topic, question, words that point to it, answer. A topic of "" mean
 it has no button, so people find it by asking. The AI is given all of these too.
 """
 
-from solar.numbers import (
+from backend.numbers import (
     CO2_KG_PER_UNIT,
     PANEL_WATTS,
     PLANT_LIFE_YEARS,

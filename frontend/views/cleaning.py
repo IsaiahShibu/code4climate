@@ -6,13 +6,13 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from solar.dust import advice, cost_of_dust, dry_days, dust_by_day, power_lost
-from solar.numbers import DUST_LINK, MAP_PLACES, RAIN_CLEANS_MM
-from solar.place import find_place
-from solar.reminder import CALENDARS, REPEATS, calendar_file, google_link, likely_calendar, outlook_link
-from solar.roof import demo_roof_kw
-from solar.surroundings import read_surroundings
-from solar.weather import live_weather, sample_weather
+from backend.dust import advice, cost_of_dust, dry_days, dust_by_day, power_lost
+from backend.numbers import DUST_LINK, MAP_PLACES, RAIN_CLEANS_MM
+from backend.place import find_place
+from backend.reminder import CALENDARS, REPEATS, calendar_file, google_link, likely_calendar, outlook_link
+from backend.roof import demo_roof_kw
+from backend.surroundings import read_surroundings
+from backend.weather import live_weather, sample_weather
 
 RUST, BLUE, INK = "#B5532F", "#2F7FB5", "#16302B"
 QUICK = ["Next to metro construction", "Heavy main-road traffic", "Dirt road outside", "Flowering trees over the roof", "Lots of pigeons", "Quiet, green area"]
@@ -144,7 +144,7 @@ def reminder(day, today, kw):
 
 st.html("<style>.menu { display: none; } @media (min-width: 901px) { [data-testid='stMainBlockContainer'] { padding-right: 5rem; } }</style>")
 if st.button("Back to home", icon=":material/arrow_back:"):
-    st.switch_page("views/home.py")
+    st.switch_page("frontend/views/home.py")
 st.title("Cleaning alert")
 st.write("Dust quietly eats your power. See how much, and the best day to clean.")
 

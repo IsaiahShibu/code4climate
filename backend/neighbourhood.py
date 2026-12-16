@@ -9,22 +9,16 @@ import json
 from math import cos, hypot, radians
 from pathlib import Path
 
-from solar.area import METRES_PER_DEGREE, inside
-from solar.numbers import (
-    CO2_KG_PER_UNIT,
+from backend.area import METRES_PER_DEGREE, inside
+from backend.numbers import (
     FLOOR_HEIGHT_M,
     PANEL_ROW_GAP_M,
     PANEL_SIZE_M,
-    PANEL_WATTS,
-    RETAIL_RATE,
     ROOF_EDGE_M,
-    UNITS_PER_KW_YEAR,
     USABLE_SHARE,
 )
-from solar.page3d import fill_page
-from solar.place import get_json
+from backend.place import get_json
 
-PAGE = Path(__file__).parent / "neighbourhood.html"
 START_FILE = Path(__file__).parent.parent / "data" / "start_place.json"  # L&T South City, so the page opens at once
 OSM = "https://api.openstreetmap.org/api/0.6/map.json"
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -153,8 +147,3 @@ def start_place():
     place = json.loads(START_FILE.read_text())
     find_roofs(place["buildings"])
     return place
-
-
-def neighbourhood_html(place):
-    numbers = {"floorHeight": FLOOR_HEIGHT_M, "panelSize": PANEL_SIZE_M, "panelWatts": PANEL_WATTS, "unitsPerKw": UNITS_PER_KW_YEAR, "rate": RETAIL_RATE, "co2": CO2_KG_PER_UNIT}
-    return fill_page(PAGE, {**place, **numbers})

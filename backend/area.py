@@ -2,7 +2,7 @@
 
 from math import cos, radians
 
-from solar.numbers import MONTHLY_UNITS_PER_KW, ROOF_M2_PER_KW
+from backend.numbers import MONTHLY_UNITS_PER_KW, ROOF_M2_PER_KW
 
 METRES_PER_DEGREE = 111_320  # one degree of latitude, roughly
 

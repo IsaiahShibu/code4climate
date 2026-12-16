@@ -1,6 +1,6 @@
 import pytest
 
-from solar.finance import size_answer, society_plan
+from backend.finance import size_answer, society_plan
 
 
 def test_100_kw_by_hand():

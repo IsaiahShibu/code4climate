@@ -3,8 +3,8 @@
 import re
 from math import ceil
 
-from solar.money import balance_by_year, plant_cost, rupees
-from solar.numbers import (
+from backend.money import balance_by_year, plant_cost, rupees
+from backend.numbers import (
     COST_PER_KW,
     MAINTENANCE_SHARE,
     PANEL_WATTS,

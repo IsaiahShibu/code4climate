@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from solar.numbers import FLOOR_HEIGHT_M, GUESSED_FLOORS
+from backend.numbers import FLOOR_HEIGHT_M, GUESSED_FLOORS
 
 BUILDINGS_FILE = Path(__file__).parent.parent / "data" / "southcity.json"
 

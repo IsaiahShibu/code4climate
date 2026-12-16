@@ -2,8 +2,9 @@ import json
 
 import pytest
 
-from solar import place
-from solar.neighbourhood import build_place, floors_of, neighbourhood_html, panel_spots, read_map, size_of, start_place
+from backend import place
+from frontend.components.page3d import neighbourhood_html
+from backend.neighbourhood import build_place, floors_of, panel_spots, read_map, size_of, start_place
 
 
 def small_map(name="Test Heights"):

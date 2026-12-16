@@ -1,8 +1,8 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from solar import share
-from solar.numbers import ONLINE_ADDRESS
+from backend import share
+from backend.numbers import ONLINE_ADDRESS
 
 
 @pytest.mark.parametrize("asked", ["generate a qr", "QR code please", "make a qr code for my phone", "q r code", "qrcode", "क्यूआर कोड", "open this site on my phone", "share this website"])

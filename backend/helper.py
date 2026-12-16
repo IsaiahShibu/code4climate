@@ -11,9 +11,9 @@ from urllib.request import Request, urlopen
 
 import anthropic
 
-from solar.finance import plan_text, size_answer, society_plan
-from solar.knowledge import MORE
-from solar.numbers import (
+from backend.finance import plan_text, size_answer, society_plan
+from backend.knowledge import MORE
+from backend.numbers import (
     AI_MODEL,
     GEMINI_MODEL,
     CEILING_COOLER_C,

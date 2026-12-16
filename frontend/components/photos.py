@@ -3,7 +3,7 @@
 import base64
 from pathlib import Path
 
-PHOTO_FOLDER = Path(__file__).parent.parent / "photos"
+PHOTO_FOLDER = Path(__file__).parent.parent.parent / "photos"
 COMMONS = "https://commons.wikimedia.org/wiki/File:"
 BY_SA = "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)"
 BY = "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
