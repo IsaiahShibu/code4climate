@@ -31,6 +31,10 @@ MAINTENANCE_SHARE = 0.01  # yearly upkeep, as a share of the plant's cost
 YEARLY_WEAR = 0.005  # panels make this much less each year
 PLANT_LIFE_YEARS = 25
 
+# Roof rent: what a flat pays each year for every kW it takes above an equal
+# share. Our own assumption. The building can agree on a different number.
+ROOF_RENT_PER_KW_YEAR = 1_000
+
 # Common areas: lifts, pumps and shared lights. Simulated, like the flats.
 COMMON_UNITS_PER_MONTH = 1_500
 
@@ -48,5 +52,6 @@ SOURCES = [
     ("Smallest shared plant", f"{MIN_SHARED_PLANT_KW} kW", "KERC 2026 rules, clause 4.5.2", "Official"),
     ("Yearly upkeep", f"{MAINTENANCE_SHARE:.0%} of cost", "Set by our team", "Our assumption"),
     ("Panel wear per year", f"{YEARLY_WEAR:.1%}", "Set by our team", "Our assumption"),
+    ("Roof rent per extra kW per year", f"₹{ROOF_RENT_PER_KW_YEAR:,}", "Set by our team", "Our assumption"),
     ("Common area use per month", f"{COMMON_UNITS_PER_MONTH:,} units", "Made up for the demo building", "Simulated"),
 ]

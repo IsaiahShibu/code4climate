@@ -6,7 +6,7 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 
 ## Status
 
-The Money and Split pages work. Roof shading, voting and the Result page are still being built.
+The Money, Split, Vote and Result pages work. Roof shading is still being built.
 
 ## Set up and run
 
@@ -16,10 +16,15 @@ You need Python 3.12 or newer.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python3 setup_login.py
 streamlit run app.py
 ```
 
 The app opens at http://localhost:8501.
+
+`setup_login.py` makes a random committee password, prints it, and saves it in `.streamlit/secrets.toml`. That file stays on your computer.
+
+To vote: sign in on the Committee page to see each flat's code, then use a flat and its code on the Vote page.
 
 Run the tests with `python -m pytest`.
 
@@ -28,11 +33,13 @@ Run the tests with `python -m pytest`.
 | Path | What it does |
 |---|---|
 | `app.py` | Starts the app and sets up the menu |
-| `views/` | One file per page: Roof, Money, Split, Vote, Result |
+| `views/` | One file per page: Roof, Money, Split, Vote, Result, Committee |
 | `solar/numbers.py` | Every fixed number, with its source |
 | `solar/flats.py` | Loads the demo building |
 | `solar/money.py` | Cost, savings and payback |
-| `solar/split.py` | The three ways to share the plant |
+| `solar/split.py` | The four ways to share the plant |
+| `solar/login.py` | Flat codes, committee password, limit on wrong tries |
+| `solar/votes.py` | Saves votes and picks the winner |
 | `data/flats.csv` | The 20 flats |
 | `tests/` | Automatic checks |
 

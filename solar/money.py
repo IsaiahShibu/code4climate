@@ -48,9 +48,12 @@ def balance_by_year(cost, first_year_saving, upkeep):
     return balance
 
 
-def payback_years(cost, first_year_saving):
-    """Years until the savings cover the cost, or None if 25 years isn't enough."""
-    balance = balance_by_year(cost, first_year_saving, cost * MAINTENANCE_SHARE)
+def payback_years(cost, first_year_saving, rent=0):
+    """Years until the savings cover the cost, or None if 25 years isn't enough.
+
+    rent is roof rent paid each year. It is negative for a flat that receives it.
+    """
+    balance = balance_by_year(cost, first_year_saving, cost * MAINTENANCE_SHARE + rent)
     for year in range(1, len(balance)):
         if balance[year] >= 0:
             gained_this_year = balance[year] - balance[year - 1]
@@ -68,3 +71,12 @@ def rupees(amount):
 
 def years_text(years):
     return "Over 25 years" if years is None else f"{years:.1f} years"
+
+
+def rent_text(rent):
+    """Positive rent is paid, negative rent is received."""
+    if rent > 0:
+        return f"Pays {rupees(rent)}"
+    if rent < 0:
+        return f"Gets {rupees(-rent)}"
+    return "None"

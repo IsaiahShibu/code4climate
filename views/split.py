@@ -3,8 +3,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from solar.flats import load_flats
-from solar.money import rupees, years_text
-from solar.split import SPLITS, split_results
+from solar.money import rent_text, rupees, years_text
+from solar.numbers import ROOF_RENT_PER_KW_YEAR
+from solar.remember import remember
+from solar.split import ROOF_RENT_SPLIT, SPLITS, split_results
 
 st.title("Who gets how much?")
 
@@ -12,21 +14,15 @@ kw = st.session_state["plant_kw"]
 flats = load_flats()
 results = {name: split_results(flats, kw, name) for name in SPLITS}
 
-st.write(f"Three ways to share the **{kw} kW** plant. Each flat pays the same percentage of the cost as it gets of the solar.")
+st.write(f"Four ways to share the **{kw} kW** plant. Each flat pays the same percentage of the cost as it gets of the solar.")
 
-# Same pattern as the Roof page: copy the choice so other pages remember it.
 names = list(SPLITS)
-chosen = st.radio(
-    "Split",
-    names,
-    index=names.index(st.session_state.get("split_name", names[0])),
-    horizontal=True,
-)
-st.session_state["split_name"] = chosen
+chosen = st.radio("Split", names, horizontal=True, **remember("split_name", names[0]))
 result = results[chosen]
 
 totals = {name: r["yearly_saving"].sum() for name, r in results.items()}
-best = max(totals, key=totals.get)
+# Rounded, so that tiny decimal differences don't decide between equal splits.
+best = max(totals, key=lambda name: round(totals[name]))
 lost = totals[best] - totals[chosen]
 
 columns = st.columns(3)
@@ -41,6 +37,13 @@ if lost >= 1:
     )
 else:
     st.success("No split earns the building more at this plant size.")
+
+if chosen == ROOF_RENT_SPLIT:
+    st.info(
+        f"Flats that take more than an equal share of the plant pay ₹{ROOF_RENT_PER_KW_YEAR:,} a year "
+        "for each extra kW. That money goes to the flats that take less. The building as a whole "
+        "saves the same as splitting by electricity use."
+    )
 
 st.subheader("Solar each flat gets per month")
 chart = go.Figure()
@@ -67,7 +70,7 @@ chart.update_layout(
 )
 st.plotly_chart(chart, width="stretch", config={"displayModeBar": False})
 
-st.subheader("Compare the three splits")
+st.subheader("Compare the four splits")
 st.dataframe(
     pd.DataFrame(
         {
@@ -93,6 +96,7 @@ st.dataframe(
             "Uses per month": result["monthly_units"],
             "Share of solar": [f"{share:.2%}" for share in result["share"]],
             "Pays": [rupees(cost) for cost in result["cost"]],
+            "Roof rent per year": [rent_text(rent) for rent in result["rent"]],
             "Saves per year": [rupees(saving) for saving in result["yearly_saving"]],
             "Earns it back in": [years_text(None if pd.isna(y) else y) for y in result["payback"]],
         }
