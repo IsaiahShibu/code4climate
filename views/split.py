@@ -4,6 +4,7 @@ import streamlit as st
 
 from solar.flats import load_flats
 from solar.money import rupees, years_text
+from solar.remember import remember
 from solar.split import SPLITS, split_results
 
 st.title("Who gets how much?")
@@ -14,15 +15,8 @@ results = {name: split_results(flats, kw, name) for name in SPLITS}
 
 st.write(f"Three ways to share the **{kw} kW** plant. Each flat pays the same percentage of the cost as it gets of the solar.")
 
-# Same pattern as the Roof page: copy the choice so other pages remember it.
 names = list(SPLITS)
-chosen = st.radio(
-    "Split",
-    names,
-    index=names.index(st.session_state.get("split_name", names[0])),
-    horizontal=True,
-)
-st.session_state["split_name"] = chosen
+chosen = st.radio("Split", names, horizontal=True, **remember("split_name", names[0]))
 result = results[chosen]
 
 totals = {name: r["yearly_saving"].sum() for name, r in results.items()}

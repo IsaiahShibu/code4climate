@@ -5,7 +5,7 @@ import streamlit as st
 from solar.flats import load_flats
 from solar.money import rupees
 from solar.split import SPLITS, agreement_percentages, split_results
-from solar.votes import CHOICES, clear_votes, count_votes, load_votes, pick_winner
+from solar.votes import CHOICES, count_votes, load_votes, pick_winner
 
 COLORS = {"Happy": "#00876C", "OK": "#B9C4BF", "No": "#D97A1E"}
 
@@ -96,9 +96,3 @@ def live_result():
 
 
 live_result()
-
-with st.popover("Clear votes"):
-    st.write(f"This deletes every vote for the {kw} kW plant. It can't be undone.")
-    if st.button("Delete these votes"):
-        clear_votes(kw)
-        st.rerun()

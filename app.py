@@ -25,11 +25,23 @@ pages = [
     st.Page("views/split.py", title="Split", icon=":material/pie_chart:"),
     st.Page("views/vote.py", title="Vote", icon=":material/how_to_vote:"),
     st.Page("views/result.py", title="Result", icon=":material/task_alt:"),
+    st.Page("views/committee.py", title="Committee", icon=":material/lock:"),
 ]
 
 current_page = st.navigation(pages)
 
 st.sidebar.markdown("**SolarSabha**")
 st.sidebar.caption("Demo building in Kengeri with 20 flats. Flat data is simulated.")
+
+flat = st.session_state.get("signed_in_flat")
+is_committee = st.session_state.get("is_committee")
+if flat or is_committee:
+    names = [f"flat {flat}"] if flat else []
+    names += ["the committee"] if is_committee else []
+    st.sidebar.write(f"Signed in as {' and '.join(names)}.")
+    if st.sidebar.button("Sign out"):
+        st.session_state.pop("signed_in_flat", None)
+        st.session_state.pop("is_committee", None)
+        st.rerun()
 
 current_page.run()
