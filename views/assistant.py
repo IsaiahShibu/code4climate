@@ -9,6 +9,7 @@ import streamlit as st
 
 from solar import helper
 from solar.icons import sabha_link
+from solar.keyboard import on_screen_keyboard
 from solar.languages import LANGUAGES
 from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECONDS_BETWEEN
 from solar.voice import voice_button
@@ -134,6 +135,7 @@ def assistant():
             heard = voice_button(st.session_state.get("speak"), voice)
         choice.selectbox("Language", list(LANGUAGES), key="language", label_visibility="collapsed")
         typed = st.chat_input("Type your question", max_chars=500, submit_mode="disable")
+        on_screen_keyboard(st.session_state.language)
         st.caption("May use an AI (Claude or Gemini) and your browser's speech service. Don't share personal details.")
         if heard or typed:
             with messages:
