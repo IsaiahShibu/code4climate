@@ -1,145 +1,37 @@
-"""SolarSabha: helps an apartment block agree on sharing rooftop solar.
+"""SolarSabha: helps an apartment see if rooftop solar is worth it.
 
-Run it with:  python -m streamlit run app.py
+Run it with:  streamlit run app.py
 """
 
+from pathlib import Path
+
 import streamlit as st
-from solar.flats import biggest_shared_plant_kw, load_flats
-import streamlit as st
-from solar.flats import biggest_shared_plant_kw, load_flats
-from solar.numbers import MIN_SHARED_PLANT_KW
 
-st.set_page_config(
-    page_title="SolarSabha • Community Solar",
-    page_icon="🌞",
-    layout="wide",
-)
+st.set_page_config(page_title="SolarSabha", page_icon="☀️", layout="wide")
+st.logo("assets/logo.svg", size="large")
 
-# Values that more than one page needs. They survive switching pages.
-# A link ending in ?kw=40 opens the app with a 40 kW plant, so every phone
-# that scans the QR code votes on the same plant.
-if "plant_kw" not in st.session_state:
-    limit = biggest_shared_plant_kw(load_flats())
-    asked = st.query_params.get("kw", "")
-    size = int(asked) if asked.isdigit() else 30
-    st.session_state["plant_kw"] = min(max(size, MIN_SHARED_PLANT_KW), limit)
-
-
-def render_sabha_chrome() -> None:
-    """Inject floating card styles and the top climate-tech hero banner."""
-    st.markdown(
-        """
-        <style>
-        /* Floating rounded cards for metrics, charts, and bordered containers */
-        div[data-testid="stMetric"],
-        div[data-testid="stVerticalBlockBorderWrapper"],
-        div[data-testid="stExpander"] {
-            background-color: #FFFFFF;
-            border: 1px solid #D5E5DD;
-            border-radius: 16px;
-            padding: 16px 20px;
-            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
-        }
-
-        /* Friendly, tactile buttons for desktop and phone voting */
-        div.stButton > button {
-            border-radius: 10px;
-            font-weight: 600;
-            padding: 0.55rem 1.2rem;
-            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.16);
-            transition: transform 0.1s ease;
-        }
-        div.stButton > button:hover {
-            transform: translateY(-1px);
-        }
-
-        /* Eye-catching Hero Banner */
-        .sabha-hero {
-            background: linear-gradient(135deg, #0F766E 0%, #115E59 62%, #134E4A 100%);
-            padding: 24px 30px;
-            border-radius: 18px;
-            color: #FFFFFF;
-            margin-bottom: 20px;
-            border-bottom: 4px solid #F59E0B;
-            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.16);
-        }
-        .sabha-pill {
-            display: inline-block;
-            background: rgba(245, 158, 11, 0.18);
-            color: #FCD34D;
-            border: 1px solid #F59E0B;
-            padding: 3px 12px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            margin-bottom: 8px;
-        }
-        .sabha-hero h1 {
-            margin: 0 0 6px 0;
-            font-size: 1.95rem;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-        .sabha-hero p {
-            margin: 0;
-            font-size: 1.0rem;
-            color: #E2F1EC;
-        }
-
-        /* Hide Streamlit deploy toolbar and footer noise during live pitch */
-        #MainMenu, footer, .stDeployButton {
-            visibility: hidden;
-        }
-        </style>
-
-        <div class="sabha-hero">
-            <div class="sabha-pill">☀️ CODE4CLIMATE • BENGALURU VIRTUAL NET METERING</div>
-            <h1>SolarSabha — Shared Rooftop Solar Made Fair</h1>
-            <p>Turning idle apartment roofs into clean neighborhood power by replacing unfair equal splits with smart usage sharing and instant resident voting.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
+# Starting values for the boxes people type in. They are real numbers from
+# Century Saras in Yelahanka, except the roof size and flat types (made up).
+# Writing each value back also makes Streamlit remember it on other pages.
+START = {
+    "flats": 128,
+    "units": 8122,
+    "bill": 75000,
+    "roof": 5400,
+    "count_1": 32, "count_2": 64, "count_3": 32,
+    "size_1": 650, "size_2": 1100, "size_3": 1550,
+    "sharing": "By flat size",
+}
+for name, value in START.items():
+    st.session_state[name] = st.session_state.get(name, value)
 
 pages = [
-    st.Page("views/roof.py", title="1. Our Roof & Carbon", icon=":material/roofing:", default=True),
-    st.Page("views/money.py", title="2. Bills & Payback", icon=":material/payments:"),
-    st.Page("views/split.py", title="3. Stop Spillover Loss", icon=":material/pie_chart:"),
-    st.Page("views/vote.py", title="4. Live Sabha Vote", icon=":material/how_to_vote:"),
-    st.Page("views/result.py", title="5. RWA Resolution", icon=":material/task_alt:"),
+    st.Page("views/story.py", title="A real story", default=True),
+    st.Page("views/apartment.py", title="Your apartment"),
+    st.Page("views/sharing.py", title="Who pays what"),
+    st.Page("views/vote.py", title="Vote"),
 ]
+page = st.navigation(pages, position="top")
 
-current_page = st.navigation(pages)
-
-with st.sidebar:
-    st.markdown("### 🌿 SolarSabha")
-    st.caption("Kengeri Pilot • 20 Flats • BESCOM VNM")
-    st.divider()
-    st.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
-    st.caption("Simulated 20-flat Bengaluru apartment consumption dataset.")
-
-from solar.numbers import compare_financial_scenarios, estimate_usable_roof_kw
-
-st.subheader("Roof Geometry & Seasonal Shading Assessment")
-gross_sqft = st.number_input("Gross Terrace Area (sq. ft.)", min_value=500, max_value=50000, value=3200, step=100)
-c1, c2, c3, c4 = st.columns(4)
-tanks = c1.checkbox("Water Tanks", value=True)
-stairs = c2.checkbox("Staircase Room", value=True)
-parapet = c3.checkbox("Parapet Shading", value=True)
-lift = c4.checkbox("Lift Room", value=False)
-
-roof = estimate_usable_roof_kw(gross_sqft, tanks, stairs, parapet, lift)
-m1, m2, m3 = st.columns(3)
-m1.metric("Shadow-Free Area", f"{roof['usable_sqft']:,.0f} sq. ft.")
-m2.metric("Derated Roof Capacity", f"{roof['usable_kw']} kW")
-m3.metric("Annual Generation", f"{roof['annual_kwh']:,.0f} kWh")
-st.bar_chart(roof["monthly_df"].set_index("Month"))
-
-st.subheader("Financial & Grid-Export Scenario Comparison")
-scenarios_df = compare_financial_scenarios(plant_kw=roof["usable_kw"])
-st.dataframe(scenarios_df, use_container_width=True, hide_index=True)
-
-render_sabha_chrome()
-current_page.run()
+st.html(Path("assets/style.css"))
+page.run()
