@@ -255,7 +255,7 @@ export default function ({ data, parentElement, setStateValue }) {
   const send = () => { draw(); setStateValue("shapes", view.shapes.filter(shape => shape.length)); };
   const last = () => view.shapes[view.shapes.length - 1];
   function finish() {   // close the shape; the next click starts a new one
-    if (last().length > 2) view.done = true;
+    if (last().length > 2) { view.done = true; window.solarFeedback?.("done"); }
     send();
   }
   function addCorner(x, y) {   // x and y are pixels on the canvas
@@ -269,6 +269,7 @@ export default function ({ data, parentElement, setStateValue }) {
     for (let i = 0; i + 1 < n - 1; i++)
       if (cross(points[i], points[i + 1], points[n - 1], here)) return;   // no lines crossing
     last().push(toLatLon(left + x, top + y, view.zoom));
+    window.solarFeedback?.("click");
     send();
   }
 
@@ -296,6 +297,7 @@ export default function ({ data, parentElement, setStateValue }) {
     if (view.shapes.length && !last().length) view.shapes.pop();
     view.shapes.push(hit);
     view.done = true;
+    window.solarFeedback?.("done");
     say("Outline added. Drag any corner to fit it to the roof.");
     send();
   }

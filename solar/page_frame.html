@@ -37,6 +37,15 @@
 }
 .menu a:hover, .menu a:focus { background: #175048; }
 .menu a[aria-current="true"] { color: #FBBF24 !important; font-weight: 800; background: #143E39; }
+/* Turns click sounds and vibration on and off. Beside the menu on every page. */
+.sound-toggle {
+    position: fixed; right: 250px; top: 70px; z-index: 999; width: 46px; height: 46px; display: grid; place-items: center;
+    border: 0; border-radius: 14px; background: #0B2B28; color: #FBBF24; cursor: pointer;
+}
+.sound-toggle:hover { background-color: #175048 !important; }
+.sound-toggle:focus-visible { outline: 3px solid #FBBF24; outline-offset: 2px; }
+.sound-toggle { background: #0B2B28 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FBBF24%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209.5h3.5l4.500-4v13l-4.500-4H4z%22%20fill%3D%22%23FBBF24%22/%3E%3Cpath%20d%3D%22M15.5%209a4.500%204.500%200%200%201%200%206M18%206.5a8%208%200%200%201%200%2011%22/%3E%3C/svg%3E") center / 22px no-repeat; }
+.sound-toggle[aria-checked="false"] { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23B9D3CD%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209.5h3.5l4.500-4v13l-4.500-4H4z%22%20fill%3D%22%23B9D3CD%22/%3E%3Cpath%20d%3D%22M16%209.5l5%205M21%209.5l-5%205%22/%3E%3C/svg%3E"); }
 [data-testid="stMainBlockContainer"] { padding-right: 260px; }
 @media (max-width: 900px) {
     [data-testid="stMainBlockContainer"] { padding-right: 1rem; padding-top: 8rem; }
@@ -85,17 +94,16 @@
 
 /* Ask Sabha: a sun in the bottom corner that opens the chat pop-up. */
 @keyframes turn { to { transform: rotate(360deg); } }
-@keyframes rainbow { to { filter: hue-rotate(360deg); } }
 .st-key-assistant-button { position: fixed; right: 22px; bottom: 20px; z-index: 998; width: auto !important; animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-9px); } }
 .st-key-assistant-button button {
     position: relative; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: #0B2B28;
-    box-shadow: 0 0 34px rgba(251, 191, 36, 0.65); transition: scale 0.25s cubic-bezier(.3, 1.8, .5, 1);
+    box-shadow: 0 8px 22px rgba(11, 43, 40, 0.35); transition: scale 0.25s cubic-bezier(.3, 1.8, .5, 1);
 }
-/* Two layers: a spinning rainbow ring, then the sun on a dark disc. */
+/* Two layers: a ring of solar cells that turns, then the sun on a dark disc. */
 .st-key-assistant-button button::before {
-    content: ""; position: absolute; inset: 0; border-radius: 50%; animation: turn 4s linear infinite;
-    background: conic-gradient(#FBBF24, #FB7185, #8B5CF6, #22D3EE, #34D399, #FBBF24);
+    content: ""; position: absolute; inset: 0; border-radius: 50%; animation: turn 24s linear infinite;
+    background: repeating-conic-gradient(#FBBF24 0 24deg, #0B2B28 24deg 30deg);
 }
 .st-key-assistant-button button::after {
     content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #0B2B28 url("__SABHA__") center / 92% no-repeat;
@@ -114,31 +122,30 @@
     position: fixed; right: 18px; top: 152px; bottom: 18px; z-index: 997; gap: 9px; overflow: hidden auto;
     width: min(400px, calc(100vw - 24px)) !important; max-height: 640px; margin-top: auto; padding: 12px 14px 8px;
     border-radius: 24px; color: #F4FBF9;
-    background: radial-gradient(circle at 90% 0, rgba(251, 191, 36, 0.28), transparent 45%),
-                radial-gradient(circle at 0 100%, rgba(139, 92, 246, 0.3), transparent 50%), linear-gradient(160deg, #0B2B28, #0A1B33);
-    box-shadow: 0 18px 60px rgba(11, 43, 40, 0.5), 0 0 30px rgba(34, 211, 238, 0.25);
+    background: #0B2B28; border-top: 5px solid #FBBF24; box-shadow: 0 16px 44px rgba(11, 43, 40, 0.4);
     animation: pop-up 0.45s cubic-bezier(.3, 1.5, .5, 1); transform-origin: bottom right; transition: right 0.3s ease;
-}
-/* The rainbow edge: a coloured layer with its middle cut out. */
-.st-key-assistant-panel::before {
-    content: ""; position: absolute; inset: 0; padding: 3px; border-radius: inherit; pointer-events: none;
-    background: conic-gradient(#FBBF24, #FB7185, #8B5CF6, #22D3EE, #34D399, #FBBF24); animation: rainbow 6s linear infinite;
-    mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
 }
 @keyframes pop-up { from { opacity: 0; transform: scale(0.3) rotate(8deg); } }
 body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside for the open menu */
 @media (max-width: 900px) { body:has(.menu[open]) .st-key-assistant-panel { right: 18px; visibility: hidden; } }   /* no room to step aside */
 .st-key-assistant-panel > * { flex-shrink: 0; }
 .st-key-assistant-panel > :has(.st-key-assistant-messages) { flex: 1 1 120px; height: auto !important; min-height: 120px; }
-.st-key-assistant-panel p, .st-key-assistant-panel li { color: inherit; }
+.st-key-assistant-panel p, .st-key-assistant-panel li, .st-key-assistant-panel textarea, .st-key-assistant-panel select {
+    color: inherit; font-family: "Anek Latin", "Anek Kannada", "Anek Devanagari", "Anek Tamil", "Anek Telugu", "Anek Malayalam",
+        "Anek Bangla", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", system-ui, sans-serif;
+}
 .st-key-assistant-panel [data-testid="stCaptionContainer"], .st-key-assistant-panel [data-testid="stCaptionContainer"] p { color: #B9D3CD; opacity: 1; }
 .st-key-assistant-panel [data-testid="stCaptionContainer"] p { font-size: 0.72rem; }
 .sabha { display: flex; align-items: center; gap: 10px; }
-.sabha img { width: 58px; height: 58px; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.7)); }
+.sabha img { width: 58px; height: 58px; }
 .sabha b { display: block; font-size: 1.25rem; font-weight: 800; color: #FBBF24; line-height: 1.15; }
 .sabha span { font-size: 0.82rem; color: #B9D3CD; }
 .st-key-assistant-top button { background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 999px; color: #F4FBF9; }
-.st-key-assistant-top button:hover { background: #FB7185; color: #0B2B28; }
+.st-key-assistant-top button:hover { background: #FBBF24; color: #0B2B28; }
+
+.st-key-assistant-panel [data-testid="stChatInput"] > div { background: #F6F1E4; }
+.st-key-assistant-panel [data-testid="stChatInput"] textarea { color: #0B2B28; }
+.st-key-assistant-panel [data-testid="stChatInput"] textarea::placeholder { color: #55665F; opacity: 1; }
 
 /* Chat bubbles: Sabha on the left, you on the right in yellow. */
 [class*="st-key-bubble-"] [data-testid="stChatMessage"] { padding: 10px 12px; gap: 8px; border-radius: 18px; animation: say 0.35s cubic-bezier(.3, 1.6, .5, 1); }
@@ -147,10 +154,10 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 [class*="st-key-bubble-assistant"] [data-testid="stChatMessageContent"] { color: #F4FBF9; }
 [class*="st-key-bubble-user"] [data-testid="stChatMessageContent"] { color: #0B2B28; }
 @keyframes say { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
-.st-key-ready_question button { background: rgba(255, 255, 255, 0.08); border: 1px solid #34D399; color: #F4FBF9; transition: transform 0.2s; }
-.st-key-ready_question button:hover { background: #34D399; color: #0B2B28; transform: translateY(-2px) rotate(-1deg); }
+.st-key-ready_question button { background: rgba(255, 255, 255, 0.08); border: 1px solid #5E8C84; color: #F4FBF9; transition: transform 0.2s; }
+.st-key-ready_question button:hover { background: #FBBF24; color: #0B2B28; }
 @media (prefers-reduced-motion: reduce) {
-    .st-key-assistant-button, .st-key-assistant-button button::before, .st-key-assistant-panel, .st-key-assistant-panel::before, [class*="st-key-bubble-"] * { animation: none !important; transition: none; }
+    .st-key-assistant-button, .st-key-assistant-button button::before, .st-key-assistant-panel, [class*="st-key-bubble-"] * { animation: none !important; transition: none; }
 }
 
 /* The menu's name for each section, shown above its heading. */
@@ -196,7 +203,20 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
     </nav>
 </details>
 
+<button class="sound-toggle" role="switch" aria-checked="true" aria-label="Click sounds and vibration" title="Click sounds and vibration"></button>
+
 <script>
+__FEEDBACK__
+
+// The Anek letters for Indian scripts. The browser downloads only the ones a page uses.
+if (!document.getElementById("indian-fonts")) {
+    const scripts = ["Bangla", "Devanagari", "Gujarati", "Gurmukhi", "Kannada", "Malayalam", "Odia", "Tamil", "Telugu"];
+    const fonts = document.createElement("link");
+    fonts.id = "indian-fonts";
+    fonts.rel = "stylesheet";
+    fonts.href = "https://fonts.googleapis.com/css2?" + scripts.map(name => `family=Anek+${name}:wght@400..700`).join("&") + "&display=swap";
+    document.head.append(fonts);
+}
 // Show which section is on screen: its name on the menu button, in yellow in the list.
 function markSection() {
     const links = [...document.querySelectorAll(".menu a")];

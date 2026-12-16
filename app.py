@@ -24,6 +24,7 @@ st.set_page_config(
 # little JavaScript that makes the menu follow you down the page.
 logo = "data:image/svg+xml;base64," + base64.b64encode(LOGO.read_bytes()).decode()
 page_frame = (SOLAR / "page_frame.html").read_text().replace("__LOGO__", logo).replace("__SABHA__", sabha_link())
+page_frame = page_frame.replace("__FEEDBACK__", (SOLAR / "feedback.js").read_text())
 st.html(page_frame, unsafe_allow_javascript=True)
 
 pages = [

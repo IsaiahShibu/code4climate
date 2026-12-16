@@ -72,8 +72,21 @@ def test_monthly_page_opens():
     assert app.number_input[0].value == 240
 
 
-def test_styles_survive_the_safety_filter():
-    # Streamlit drops a style block containing "<" plus a letter, and the whole look with it.
-    page = (Path(__file__).parent.parent / "solar" / "page_frame.html").read_text()
+def test_styles_and_scripts_survive_the_safety_filter():
+    # Streamlit drops a style or script block that has "<" plus a letter inside it.
+    folder = Path(__file__).parent.parent / "solar"
+    page = (folder / "page_frame.html").read_text()
     styles = page.split("<style>")[1].split("</style>")[0]
+    script = page.split("<script>")[1].split("</script>")[0] + (folder / "feedback.js").read_text()
     assert not re.search(r"<[/a-zA-Z]", styles)
+    assert not re.search(r"<[/a-zA-Z]", script)
+
+
+def test_streamlit_accepts_our_theme():
+    # One bad line in config.toml makes Streamlit drop every colour and font.
+    from streamlit import config
+    from streamlit.proto.NewSession_pb2 import CustomThemeConfig
+    from streamlit.runtime.theme_util import parse_fonts_with_source
+
+    theme = parse_fonts_with_source(CustomThemeConfig(), config.get_option("theme.font"), None, None, "theme")
+    assert "Anek Latin" in theme.body_font
