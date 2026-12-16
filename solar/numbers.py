@@ -26,6 +26,18 @@ UNITS_PER_KW_YEAR = 1_400
 # Smallest plant that flats are allowed to share.
 MIN_SHARED_PLANT_KW = 5
 
+# Running costs and wear. These two are our own assumptions.
+MAINTENANCE_SHARE = 0.01  # yearly upkeep, as a share of the plant's cost
+YEARLY_WEAR = 0.005  # panels make this much less each year
+PLANT_LIFE_YEARS = 25
+
+# Common areas: lifts, pumps and shared lights. Simulated, like the flats.
+COMMON_UNITS_PER_MONTH = 1_500
+
+# The subsidy covers at most this much.
+SUBSIDY_KW_PER_FLAT = 3
+SUBSIDY_MAX_KW = 500
+
 # The same numbers as a table, so the app can show its sources.
 SOURCES = [
     ("Saving per unit used", f"₹{RETAIL_RATE:.2f}", "To confirm on a BESCOM bill", "Not confirmed"),
@@ -34,4 +46,7 @@ SOURCES = [
     ("Subsidy per kW", f"₹{SUBSIDY_PER_KW:,}", "PM Surya Ghar, common areas only", "Official"),
     ("Units per kW per year", f"{UNITS_PER_KW_YEAR:,}", "SolarSquare, to be replaced with PVGIS", "Seller's estimate"),
     ("Smallest shared plant", f"{MIN_SHARED_PLANT_KW} kW", "KERC 2026 rules, clause 4.5.2", "Official"),
+    ("Yearly upkeep", f"{MAINTENANCE_SHARE:.0%} of cost", "Set by our team", "Our assumption"),
+    ("Panel wear per year", f"{YEARLY_WEAR:.1%}", "Set by our team", "Our assumption"),
+    ("Common area use per month", f"{COMMON_UNITS_PER_MONTH:,} units", "Made up for the demo building", "Simulated"),
 ]
