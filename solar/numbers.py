@@ -35,6 +35,28 @@ PLANT_LIFE_YEARS = 25
 # share. Our own assumption. The building can agree on a different number.
 ROOF_RENT_PER_KW_YEAR = 1_000
 
+# Shade-free roof needed for one kW of panels. A rule of thumb from MNRE's
+# consumer FAQ. The government's PIB note says 10 to 12.
+ROOF_M2_PER_KW = 10
+
+# Panels only go where there is no shade between these hours (sun time).
+# Common installer practice, not an official rule.
+SHADE_FREE_HOURS = range(9, 16)  # 9 AM to 3 PM, every hour
+
+BENGALURU_LATITUDE = 12.97  # degrees north
+
+# How high the sun's path is on each date, in degrees (standard astronomy).
+SEASONS = {"21 March": 0.0, "21 June": 23.45, "21 December": -23.45}
+
+# Strip left clear around the roof edge, for walking. Our own assumption.
+ROOF_EDGE_M = 1
+
+# The demo roof, water tank and neighbouring building. All made up. Metres.
+DEMO_ROOF = {"length": 25, "width": 18}  # length runs east to west
+DEMO_TANK = {"corner": "North-west", "size": 3, "height": 2}
+DEMO_NEIGHBOUR = {"side": "South", "gap": 5, "extra_height": 8}
+NEIGHBOUR_DEPTH_M = 10
+
 # Common areas: lifts, pumps and shared lights. Simulated, like the flats.
 COMMON_UNITS_PER_MONTH = 1_500
 
@@ -53,5 +75,9 @@ SOURCES = [
     ("Yearly upkeep", f"{MAINTENANCE_SHARE:.0%} of cost", "Set by our team", "Our assumption"),
     ("Panel wear per year", f"{YEARLY_WEAR:.1%}", "Set by our team", "Our assumption"),
     ("Roof rent per extra kW per year", f"₹{ROOF_RENT_PER_KW_YEAR:,}", "Set by our team", "Our assumption"),
+    ("Roof space per kW", f"{ROOF_M2_PER_KW} m²", "MNRE consumer FAQ; PIB says 10 to 12", "Rule of thumb"),
+    ("Shade-free hours", "9 AM to 3 PM", "Common installer practice", "Not an official rule"),
+    ("Clear strip at roof edge", f"{ROOF_EDGE_M} m", "Set by our team", "Our assumption"),
+    ("Demo roof, tank and neighbour", "See the Roof page", "Made up for the demo building", "Simulated"),
     ("Common area use per month", f"{COMMON_UNITS_PER_MONTH:,} units", "Made up for the demo building", "Simulated"),
 ]

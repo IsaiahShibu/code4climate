@@ -43,16 +43,15 @@ python -m pytest                # run before every commit
 
 ## Done
 
-Money, Split, Vote, Result and Committee pages, login with flat codes, live results, 34 tests.
+Money, Split, Vote, Result and Committee pages, login with flat codes, live results, roof rent (the fourth split, "By use + roof rent"), 42 tests.
 
 ## To do, in order
 
-1. **Roof rent (waiting for the team's yes).** A fourth split, "By use + roof rent": flats taking more than an equal share pay a little to flats taking less. Payments must add up to zero, so the building still saves the full amount. Without it, splitting by use gives every flat its fastest payback and the vote is too easy.
-2. **Roof page.** Roof length and width, water tank, a neighbouring building, shading by season, and how many kW fit. Then a simple 3D view made of boxes in Plotly, with a time slider that moves the shadows. The slider on this page is a stand-in until then.
-3. **PVGIS data for Bengaluru** in place of the flat 1,400 units per kW. Save the data in `data/` so the demo works without Wi-Fi.
-4. **Put it online** with Streamlit Community Cloud and show a QR code. Paste the contents of `secrets.toml` into its secrets settings. Votes may be lost if the online app restarts.
-5. **Votes for flats nobody is playing in the demo.** If they are simulated, say so on screen.
-6. README, sources, slides, three timed rehearsals and a backup demo video.
+1. **Roof page.** Roof length and width, water tank, a neighbouring building, shading by season, and how many kW fit. Then a simple 3D view made of boxes in Plotly, with a time slider that moves the shadows. The slider on this page is a stand-in until then.
+2. **PVGIS data for Bengaluru** in place of the flat 1,400 units per kW. Save the data in `data/` so the demo works without Wi-Fi.
+3. **Put it online** with Streamlit Community Cloud and show a QR code. Paste the contents of `secrets.toml` into its secrets settings. Votes may be lost if the online app restarts.
+4. **Votes for flats nobody is playing in the demo.** If they are simulated, say so on screen.
+5. README, sources, slides, three timed rehearsals and a backup demo video.
 
 No new features after 6 AM on 17 Dec.
 

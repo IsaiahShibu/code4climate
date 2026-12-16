@@ -8,6 +8,7 @@ from solar.flats import biggest_shared_plant_kw, load_flats
 import streamlit as st
 from solar.flats import biggest_shared_plant_kw, load_flats
 from solar.numbers import MIN_SHARED_PLANT_KW
+from solar.roof import demo_roof_kw
 
 st.set_page_config(
     page_title="SolarSabha • Community Solar",
@@ -19,7 +20,7 @@ st.set_page_config(
 # A link ending in ?kw=40 opens the app with a 40 kW plant, so every phone
 # that scans the QR code votes on the same plant.
 if "plant_kw" not in st.session_state:
-    limit = biggest_shared_plant_kw(load_flats())
+    limit = min(biggest_shared_plant_kw(load_flats()), demo_roof_kw())
     asked = st.query_params.get("kw", "")
     size = int(asked) if asked.isdigit() else 30
     st.session_state["plant_kw"] = min(max(size, MIN_SHARED_PLANT_KW), limit)

@@ -3,6 +3,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from solar.flats import load_flats
+from solar.roof import demo_roof_kw
 from solar.split import SPLITS, agreement_percentages, split_results
 from solar.votes import clear_votes, count_votes, load_votes, pick_winner, save_vote
 
@@ -54,11 +55,11 @@ def test_agreement_adds_up_to_exactly_100(name):
 
 def test_link_can_set_the_plant_size():
     app = AppTest.from_file("../app.py")
-    app.query_params["kw"] = "45"
+    app.query_params["kw"] = "25"
     app.run()
-    assert app.session_state["plant_kw"] == 45
+    assert app.session_state["plant_kw"] == 25
 
     silly = AppTest.from_file("../app.py")
     silly.query_params["kw"] = "9999"
     silly.run()
-    assert silly.session_state["plant_kw"] == 69
+    assert silly.session_state["plant_kw"] == demo_roof_kw()

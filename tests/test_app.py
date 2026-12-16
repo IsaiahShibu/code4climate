@@ -28,11 +28,11 @@ def test_page_opens_without_errors(page):
 
 def test_plant_size_is_remembered_on_other_pages():
     app = AppTest.from_file("../app.py").run()
-    app.slider[0].set_value(40).run()
+    app.slider[0].set_value(20).run()
     app.switch_page("views/money.py").run()
-    assert "40 kW" in app.markdown[0].value or any("40 kW" in m.value for m in app.markdown)
+    assert any("20 kW" in m.value for m in app.markdown)
     app.switch_page("views/roof.py").run()
-    assert app.slider[0].value == 40
+    assert app.slider[0].value == 20
 
 
 def test_every_click_on_a_split_counts():
