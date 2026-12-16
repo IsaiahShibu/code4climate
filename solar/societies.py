@@ -20,7 +20,7 @@ def load_societies():
 def co2_text(society):
     """CO2 kept out of the air in a year: as reported, or worked out from the units made."""
     if society.get("co2_reported"):
-        return society["co2_reported"], "reported"
+        return society["co2_reported"], society.get("co2_note", "reported")
     if society["units_a_year"]:
         return f"{society['units_a_year'] * CO2_KG_PER_UNIT / 1000:,.0f} t", "our estimate"
     return "Not reported", ""
@@ -36,7 +36,7 @@ def society_row(society):
     where = " · ".join(part for part in [society["place"], society["flats"]] if part).replace(" · ", ", ")
     return (
         f'<li class="{"warning" if society.get("warning") else ""}"><div class="who"><h3>{escape(society["name"])}</h3><p>{escape(where)}</p></div>'
-        f'<dl>{figure("Plant", f"{society['kw']:,} kW", society["since"])}{saving}{figure("CO₂ avoided a year", co2, co2_note)}</dl>'
+        f'<dl>{figure("Plant", f"{society['kw']:,g} kW", society["since"])}{saving}{figure("CO₂ avoided a year", co2, co2_note)}</dl>'
         f'<p class="setup">{escape(society["setup"])} <a href="{escape(society["link"])}" target="_blank" rel="noopener">{escape(society["source"])}</a></p></li>'
     )
 
@@ -44,3 +44,18 @@ def society_row(society):
 def societies_html(city):
     rows = [society_row(s) for s in load_societies() if city in ("All", s["city"])]
     return f'<ul class="societies">{"".join(rows)}</ul>'
+
+
+def with_savings():
+    """Societies that reported a saving in rupees, biggest plant first."""
+    return sorted((s for s in load_societies() if s.get("saving_lakh")), key=lambda s: -s["kw"])
+
+
+def payback_from_reports():
+    """(name, years) where a report gives both the cost and the yearly saving."""
+    return [(s["name"], s["cost_lakh"] / s["saving_lakh"]) for s in load_societies() if s.get("cost_lakh")]
+
+
+def years_of_money(cost, saving_a_year, years=12):
+    """Money in hand at the end of each year, starting with the cost paid on day one."""
+    return [saving_a_year * year - cost for year in range(years + 1)]

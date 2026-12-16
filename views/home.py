@@ -3,36 +3,23 @@ import pandas as pd
 import streamlit as st
 
 from solar.area import covered_area, power_from_area
-from solar.areamap import area_map, outline_map
-from solar.bars import bar_pair
+from solar.areamap import area_map
 from solar.icons import icon_html, logo_link
 from solar.money import parking_kw
 from solar.place import find_place
 from solar.photos import as_data_link, credit, photo_path
 from solar.numbers import (
-    CO2_KG_PER_UNIT,
     DEMO_PARKING_BAYS,
     MAP_PLACES,
-    MONTHLY_UNITS_PER_KW,
     PANEL_WATTS,
-    SOUTH_CITY_COMMON_BILL_A_MONTH,
-    SOUTH_CITY_NET_COST,
-    SOUTH_CITY_PAYBACK_YEARS,
-    SOUTH_CITY_SAVING_A_YEAR,
-    SOUTH_CITY_SUBSIDY,
-    SOUTH_CITY_UNITS_A_MONTH,
     ROOF_M2_PER_KW,
     USABLE_SHARE,
-    REAL_EXAMPLE_FLATS,
-    REAL_EXAMPLE_KW,
-    REAL_EXAMPLE_LINK,
     RETAIL_RATE,
 )
 from solar.neighbourhood import build_place, fetch_map, neighbourhood_html, start_place
-from solar.realmap import load_buildings
 from solar.roof import demo_roof_kw
-from solar.societies import societies_html
 from views.cleaning import cleaning_alert
+from views.examples import real_examples
 
 # Each card: the moving picture (see icons.py), heading, text.
 BENEFITS = [
@@ -212,50 +199,7 @@ st.header("Measure your own roof", anchor=False)
 st.write("Find your building on the satellite view, outline the space, and see the power it could make.")
 measure()
 
-# --- Real example ---
+# --- Real examples ---
 st.space("large")
 section_name("real-example", "Real examples")
-st.header("Your neighbours across town already did it", anchor=False)
-with st.container(border=True):
-    st.subheader(":material/apartment: L&T South City, Bengaluru", anchor=False)
-    low, high = SOUTH_CITY_SAVING_A_YEAR
-    before = 12 * SOUTH_CITY_COMMON_BILL_A_MONTH
-    after = before - (low + high) / 2
-    columns = st.columns(4)
-    columns[0].metric("Flats", f"{REAL_EXAMPLE_FLATS:,}")
-    columns[1].metric("Rooftop plant", f"{REAL_EXAMPLE_KW} kW")
-    columns[2].metric("Units a month", f"{SOUTH_CITY_UNITS_A_MONTH:,}")
-    columns[3].metric("Saved a year, about", f"₹{(low + high) // 2_00_000} lakh")
-    st.markdown("**What they pay for lifts, pumps and common lights, a year**")
-    bar_pair("South City common-area bill (₹ lakh)", before / 1_00_000, after / 1_00_000)
-    columns = st.columns(4)
-    columns[0].metric("Cost after subsidy", f"₹{SOUTH_CITY_NET_COST / 1_00_00_000:.2f} crore")
-    columns[1].metric("Subsidy received", f"₹{SOUTH_CITY_SUBSIDY // 1_00_000} lakh")
-    columns[2].metric("Paid back in about", f"{SOUTH_CITY_PAYBACK_YEARS} years")
-    columns[3].metric("Per flat a year, about", f"₹{round((low + high) / 2 / REAL_EXAMPLE_FLATS, -2):,.0f}")
-    st.caption(
-        f"These are reported estimates, not meter readings: savings of ₹{low // 1_00_000} to {high // 1_00_000} lakh. Our check: PVGIS predicts about "
-        f"{REAL_EXAMPLE_KW * sum(MONTHLY_UNITS_PER_KW) / 12:,.0f} units a month for {REAL_EXAMPLE_KW} kW, close to "
-        f"their {SOUTH_CITY_UNITS_A_MONTH:,}. The article says the bill fell 30 to 40%, but ₹45 to 55 lakh out of "
-        f"₹{before / 1_00_00_000:.1f} crore is 25 to 31%. The 'with solar' bar uses the middle of the saving range."
-    )
-    outline_map([[(lat, lon) for lon, lat in building["roof"]] for building in load_buildings()])
-    st.caption(
-        "The real place from above. Drag to move and use + to zoom in. The yellow lines mark the roofs. They started as "
-        "OpenStreetMap outlines, and we lined them up with the photo by eye, because tall towers lean in satellite "
-        "photos. The photo may be older than the panels."
-    )
-    st.write("Switched on in June 2025, it runs the lifts, pumps and common lights.")
-    st.caption(
-        f"Reported by [Mercom India]({REAL_EXAMPLE_LINK}), March 2026. The figures are theirs and we "
-        "haven't checked them ourselves. It's a far bigger place than ours, so don't compare the totals."
-    )
-
-st.subheader("More societies across India", anchor=False)
-st.write("Six that went solar, and one where it went wrong.")
-city = st.pills("City", ["All", "Bengaluru", "Mumbai", "Pune", "Delhi NCR", "Hyderabad", "Chennai"], default="All", required=True)
-st.html(societies_html(city))
-st.caption(
-    "Figures are from the linked news reports, and most savings are estimates by the society or its installer. "
-    f"Where we worked out CO₂ ourselves, we used {CO2_KG_PER_UNIT} kg for each unit of electricity."
-)
+real_examples()
