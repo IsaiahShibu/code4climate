@@ -46,7 +46,7 @@ def payback_from_reports():
 
 
 def totals():
-    """Headline figures for the societies that went solar (the warning story is left out)."""
+    """Headline figures for the societies that went solar (any warning story is left out)."""
     done = [s for s in load_societies() if not s.get("warning")]
     return {"societies": len(done), "kw": sum(s["kw"] for s in done), "cities": len({s["city"] for s in done}),
             "saving_lakh": sum(s.get("saving_lakh", 0) for s in done), "reporting": sum(1 for s in done if s.get("saving_lakh"))}

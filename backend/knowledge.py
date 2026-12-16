@@ -86,10 +86,10 @@ PROJECT = [
     ("About", "What is your solution?", ["your solution", "solution", "what is solar sabha", "what is solarsabha", "solarsabha", "solar sabha", "this website", "this site", "this app", "this project", "your project", "what does it do"],
      "**Solar Sabha** takes a building from *\"will it work?\"* to *\"let's do it\"*, and looks after the plant afterwards:\n\n"
      "1. **See it:** paste a Google Maps link and see your real street in 3D, with and without panels.\n2. **Measure it:** outline your roof and get the kW, units and panels.\n3. **Work out the money:** subsidy, payback and each flat's share.\n"
-     "4. **Agree on it:** I write meeting speeches and messages, and answer worries. With the live AI on, I can do it in 19 languages.\n5. **Trust it:** real societies that did it, with sources, and one where it went wrong.\n6. **Look after it:** live dust and rain tell you the best day to clean."),
+     "4. **Agree on it:** I write meeting speeches and messages, and answer worries. With the live AI on, I can do it in 19 languages.\n5. **Trust it:** real societies that did it, with sources.\n6. **Look after it:** live dust and rain tell you the best day to clean."),
     ("About", "What makes it different?", ["different", "unique", "original", "better than", "innovation", "innovative", "special", "competitor", "new about", "why is this"],
      "- It's built for **buildings that decide together**, not for one house owner.\n- It shows **your own street**, from real map data, not a stock picture.\n- It helps with the **people** side: speeches, messages and answers to objections.\n"
-     "- It stays useful **after** the panels go up, with the cleaning alert.\n- It's **honest**: it shows sources, marks guesses as guesses, and includes a society whose bill went up."),
+     "- It stays useful **after** the panels go up, with the cleaning alert.\n- It's **honest**: it shows sources and marks guesses as guesses."),
     ("About", "How accurate is it?", ["accurate", "accuracy", "reliable", "trust", "correct", "where do you get", "data source", "sources", "real data"],
      "They're good estimates, not a quotation. What we use:\n\n- **Rates:** the official KERC tariff order\n- **Sunlight:** PVGIS, from the European Commission\n- **Buildings:** OpenStreetMap. Many heights are guessed, and we say how many.\n"
      "- **Weather and dust:** live from Open-Meteo, with a published dust model\n- **Societies:** news reports, each one linked\n\nOur own assumptions are labelled on the page. Always get a site visit and three quotes before deciding."),
@@ -126,7 +126,7 @@ PROJECT = [
      "3. It works out the **power lost**, and picks the best day. If good rain is coming, it says to wait.\n4. You add that day to your calendar.\n\nOpen it from the **Cleaning alert** button."),
     ("", "Show me real examples", ["real example", "examples", "case study", "case studies", "south city", "who has done", "any society", "other societies", "proof", "success stor"],
      "**L&T South City, Bengaluru** is our main one: 500 kW for 1,998 flats, about ₹50 lakh saved a year (reported by Mercom India as an estimate).\n\n"
-     "Others include SNN Raj Greenbay in Electronic City (342 kW), Godrej Infinity in Pune (400 kW), Kalpataru Riverside in Navi Mumbai (300 kW), and a small Chennai block whose bill went **up**. See **Real examples** for all of them, with links."),
+     "Others include SNN Raj Greenbay in Electronic City (342 kW), Godrej Infinity in Pune (400 kW) and Kalpataru Riverside in Navi Mumbai (300 kW). See **Real examples** for all of them, with links."),
     ("", "How will it make money?", ["earn money from this", "business model", "make money from this", "revenue", "monetise", "monetize", "will you charge"],
      "Today it's a free student project, and we haven't settled on a business model. The helpful part, knowing whether your roof works, should stay free for residents."),
 ]

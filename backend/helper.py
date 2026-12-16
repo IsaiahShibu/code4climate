@@ -206,7 +206,6 @@ def facts():
         "A shared roof or car park needs the association's permission. BESCOM must confirm that a parking roof qualifies.",
         "This site has: a 3D view of any address with and without panels, Measure your roof (satellite map), a cleaning alert page, real societies with sources, a with and without solar comparison, and a month-by-month bill.",
     ]
-    lines.append("A caution from Chennai: a 10-flat block with 10 kW exported 1,000 of its 1,400 units, paid Rs 4,750 in network charges, and its bill went up (CAG workshop, 2025). Size the plant to daytime use.")
     answers = [f"Q: {question}\nA: {answer}" for _, question, _, answer in READY]
     return "Facts:\n- " + "\n- ".join(lines) + "\n\nAnswers already on the page:\n\n" + "\n\n".join(answers)
 

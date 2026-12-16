@@ -10,7 +10,7 @@ Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Roof
 2. **See it in 3D:** paste a Google Maps link or type any address. It builds the real streets and buildings from OpenStreetMap, finds the roofs, sets panels on them, and shows the kW, savings and CO2. The sun, sunset and night follow the real sun path.
 3. **Measure your roof:** outline a building on a satellite map and get the kW, panels and units a month.
 4. **Cleaning alert:** live dust, air quality and rain for any address, your surroundings in your own words, a cleaning log, the power dust is costing, the best day to clean, and Google, Apple or Outlook calendar.
-5. **Real examples:** L&T South City in detail, then 24 more societies from six cities that went solar, each with its source, including one whose bill went up.
+5. **Real examples:** L&T South City in detail, then 25 more societies from six cities that went solar, each with its source.
 6. **Ask Sabha:** a talking helper in 19 languages, with an on-screen keyboard for each, for money plans, problems and convincing neighbours.
 
 Buttons make a soft click and a small vibration. The speaker button turns both off.

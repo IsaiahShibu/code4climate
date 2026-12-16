@@ -35,9 +35,9 @@ def test_reported_payback_beats_our_division():
     assert years["Kalpataru Harmony"] == pytest.approx(2.5)  # Rs 120 lakh / 48 lakh a year
 
 
-def test_totals_leave_out_the_warning_story():
+def test_totals_leave_out_warning_stories():
     figures = totals()
-    assert figures["societies"] == len(load_societies()) - 1
+    assert figures["societies"] == len([s for s in load_societies() if not s.get("warning")])
     assert figures["kw"] == pytest.approx(sum(s["kw"] for s in load_societies() if not s.get("warning")))
 
 

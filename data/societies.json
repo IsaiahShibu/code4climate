@@ -69,6 +69,22 @@
   "payback_note": "reported"
  },
  {
+  "name": "Brigade Petunia",
+  "place": "Banashankari, Bengaluru",
+  "city": "Bengaluru",
+  "flats": null,
+  "kw": 96.2,
+  "saving": "Over 92% of common-area power",
+  "saving_note": "reported",
+  "units_a_year": null,
+  "setup": "The society's own plant for its common areas.",
+  "since": "August 2018",
+  "source": "Citizen Matters, November 2020",
+  "link": "https://citizenmatters.in/?p=10435",
+  "cost": "₹52 lakh",
+  "cost_note": "reported"
+ },
+ {
   "name": "Raheja Vistas",
   "place": "Mohammadwadi, Pune",
   "city": "Pune",
@@ -370,20 +386,5 @@
   "source": "Citizen Matters, April 2019",
   "link": "https://citizenmatters.in/pallikaranai-sarvam-apartment-waste-management-solar-rooftop-rainwater-harvesting/",
   "saving_lakh": 1.3
- },
- {
-  "name": "A 10-flat block",
-  "place": "RA Puram, Chennai",
-  "city": "Chennai",
-  "flats": "10 flats",
-  "kw": 10,
-  "warning": true,
-  "saving": null,
-  "saving_note": "The bill went up",
-  "units_a_year": null,
-  "setup": "It used little of its own power and exported most of it, then paid ₹4,750 in network charges. Check your state's charges and how much you use in the daytime before you size a plant.",
-  "since": "Told at a 2025 workshop",
-  "source": "CAG Chennai, August 2025",
-  "link": "https://www.cag.org.in/database/promoting-uptake-rooftop-solar-chennai-connecting-consumers-financial-institutions-and"
  }
 ]

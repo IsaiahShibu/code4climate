@@ -126,7 +126,7 @@ def real_examples():
     st.space("medium")
     st.subheader("More societies across India", anchor=False)
     figures = totals()
-    st.write(f"{figures['societies']} that went solar, and one where it went wrong.")
+    st.write(f"{figures['societies']} that went solar.")
     first, second, third, fourth = st.columns(4)
     first.metric("Societies", figures["societies"])
     second.metric("Cities", figures["cities"])
