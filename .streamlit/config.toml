@@ -20,3 +20,7 @@ borderColor = "#2B665D"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Hide the developer buttons (Deploy and the three dots) from visitors.
+toolbarMode = "minimal"

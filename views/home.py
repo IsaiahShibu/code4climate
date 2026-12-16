@@ -9,6 +9,7 @@ from solar.icons import icon_html, logo_link
 from solar.money import parking_kw
 from solar.photos import as_data_link, credit, photo_path
 from solar.numbers import (
+    CO2_KG_PER_UNIT,
     DEMO_PARKING_BAYS,
     KENGERI_FLOORS,
     MAP_PLACES,
@@ -30,6 +31,7 @@ from solar.realblock import block_kw, block_panels, real_block_html
 from solar.realmap import load_buildings
 from solar.roof import demo_roof_kw
 from solar.scene3d import scene_html
+from solar.societies import societies_html
 
 # Each card: the moving picture (see icons.py), heading, text.
 BENEFITS = [
@@ -170,7 +172,7 @@ measure()
 
 # --- Real example ---
 st.space("large")
-section_name("real-example", "Real example")
+section_name("real-example", "Real examples")
 st.header("Your neighbours across town already did it", anchor=False)
 with st.container(border=True):
     st.subheader(":material/apartment: L&T South City, Bengaluru", anchor=False)
@@ -206,3 +208,12 @@ with st.container(border=True):
         f"Reported by [Mercom India]({REAL_EXAMPLE_LINK}), March 2026. The figures are theirs and we "
         "haven't checked them ourselves. It's a far bigger place than ours, so don't compare the totals."
     )
+
+st.subheader("More societies across India", anchor=False)
+st.write("Six that went solar, and one where it went wrong.")
+city = st.pills("City", ["All", "Bengaluru", "Mumbai", "Pune", "Delhi NCR", "Hyderabad", "Chennai"], default="All", required=True)
+st.html(societies_html(city))
+st.caption(
+    "Figures are from the linked news reports, and most savings are estimates by the society or its installer. "
+    f"Where we worked out CO₂ ourselves, we used {CO2_KG_PER_UNIT} kg for each unit of electricity."
+)

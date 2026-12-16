@@ -39,7 +39,7 @@
 .menu a[aria-current="true"] { color: #FBBF24 !important; font-weight: 800; background: #143E39; }
 /* Turns click sounds and vibration on and off. Beside the menu on every page. */
 .sound-toggle {
-    position: fixed; right: 250px; top: 70px; z-index: 999; width: 46px; height: 46px; display: grid; place-items: center;
+    position: fixed; right: 18px; top: 14px; z-index: 1000000; width: 44px; height: 44px; display: grid; place-items: center;
     border: 0; border-radius: 14px; background: #0B2B28; color: #FBBF24; cursor: pointer;
 }
 .sound-toggle:hover { background-color: #175048 !important; }
@@ -166,6 +166,20 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
     color: #0F766E; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em;
 }
 
+/* Societies across India: a plain list with lines between, not a wall of cards. */
+.societies { list-style: none; margin: 0; padding: 0; border-top: 2px solid #16302B; }
+.societies li { display: grid; grid-template-columns: 1.1fr 2fr; gap: 6px 28px; padding: 18px 0; margin: 0; border-bottom: 1px solid #D8D0BA; }
+.societies h3 { margin: 0; padding: 0; font-size: 1.25rem; font-weight: 700; }
+.societies p { margin: 2px 0 0; }
+.societies dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.societies dt { font-size: 0.85rem; color: #55665F; }
+.societies dd { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+.societies small { display: block; font-size: 0.8rem; font-weight: 400; color: #55665F; }
+.societies .setup { grid-column: 1 / -1; max-width: 75ch; }
+.societies a { color: #0F766E; }
+.societies .warning { background: #FBEBDD; margin: 0 -14px; padding: 18px 14px; border-bottom: 0; border-radius: 0 0 12px 12px; }
+@media (max-width: 700px) { .societies li { grid-template-columns: 1fr; } .societies dl { grid-template-columns: 1fr 1fr; } }
+
 /* The rooftop and parking cards: icon on the left, words and number beside it. */
 .space-card {
     display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 14px 18px;
@@ -199,7 +213,7 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
         <a href="#benefits">Benefits</a>
         <a href="#see-it">See it in 3D</a>
         <a href="#measure">Measure your roof</a>
-        <a href="#real-example">Real example</a>
+        <a href="#real-example">Real examples</a>
     </nav>
 </details>
 

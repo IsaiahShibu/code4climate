@@ -140,3 +140,8 @@ PANEL_ROW_GAP_M = 1.9
 
 # Floors drawn for the real Kengeri block. The map doesn't say, so this is a guess.
 KENGERI_FLOORS = 5
+
+# CO2 kept out of the air for each solar unit. The Central Electricity Authority's
+# grid average, 0.710 t for 1,000 units, as quoted by Energetica India (July 2026).
+# We couldn't open the CEA's own file, so it is not confirmed there.
+CO2_KG_PER_UNIT = 0.710
