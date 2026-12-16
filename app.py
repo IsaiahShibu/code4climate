@@ -96,7 +96,7 @@ def render_sabha_chrome() -> None:
         <div class="sabha-hero">
             <div class="sabha-pill">☀️ CODE4CLIMATE • BENGALURU VIRTUAL NET METERING</div>
             <h1>SolarSabha — Shared Rooftop Solar Made Fair</h1>
-            <p>Turning idle apartment roofs into clean neighborhood power by replacing unfair equal splits with smart usage sharing and instant resident voting.</p>
+            <p>Turning idle apartment roofs into clean neighborhood power by replacing equal splits with smart usage sharing and instant resident voting.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -104,11 +104,11 @@ def render_sabha_chrome() -> None:
 
 
 pages = [
-    st.Page("views/roof.py", title="1. Our Roof & Carbon", icon=":material/roofing:", default=True),
+    st.Page("views/roof.py", title="1. Our Roof", icon=":material/roofing:", default=True),
     st.Page("views/money.py", title="2. Bills & Payback", icon=":material/payments:"),
-    st.Page("views/split.py", title="3. Stop Spillover Loss", icon=":material/pie_chart:"),
+    st.Page("views/split.py", title="3. Who Gets How Much", icon=":material/pie_chart:"),
     st.Page("views/vote.py", title="4. Live Sabha Vote", icon=":material/how_to_vote:"),
-    st.Page("views/result.py", title="5. RWA Resolution", icon=":material/task_alt:"),
+    st.Page("views/result.py", title="5. Result", icon=":material/task_alt:"),
     st.Page("views/committee.py", title="Committee", icon=":material/lock:"),
 ]
 
@@ -116,7 +116,7 @@ current_page = st.navigation(pages)
 
 with st.sidebar:
     st.markdown("### 🌿 SolarSabha")
-    st.caption("Kengeri Pilot • 20 Flats • BESCOM VNM")
+    st.caption("Kengeri Demo • 20 Flats • BESCOM VNM")
     st.divider()
     size_box = st.empty()
     size_box.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
