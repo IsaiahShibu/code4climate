@@ -344,4 +344,12 @@ if (!window.sectionWatcher) {
         document.addEventListener(move, () => cancelAnimationFrame(window.glide), { capture: true, passive: true });
 }
 setTimeout(markSection, 500);
+
+// Online, Streamlit draws a "Manage app" button for the owner on the page around ours.
+if (window.parent !== window && !window.parent.document.getElementById("hide-manage-app")) {
+    const rule = window.parent.document.createElement("style");
+    rule.id = "hide-manage-app";
+    rule.textContent = '[data-testid="manage-app-button"] { display: none !important; }';
+    window.parent.document.head.append(rule);
+}
 </script>
