@@ -13,9 +13,6 @@ _VOICE = st.components.v2.component(
   </button>
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="note" role="status"></div>
-  <select aria-label="Language you speak">
-    <option value="en-IN">English</option><option value="kn-IN">ಕನ್ನಡ</option><option value="hi-IN">हिन्दी</option>
-  </select>
 </div>
 """,
     css="""
@@ -26,7 +23,6 @@ button.on { background: #DC2626; color: #fff; animation: pulse 1.1s ease-out inf
 @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(220,38,38,.5); } to { box-shadow: 0 0 0 14px rgba(220,38,38,0); } }
 .note { flex: 1; min-width: 0; }
 .note:empty::before { content: "Tap and speak"; color: #B9D3CD; }
-select { border: 1px solid #C9C5B8; border-radius: 8px; padding: 6px; background: #0B2B28; color: inherit; font: inherit; }
 .bars { display: none; align-items: center; gap: 3px; height: 26px; }
 .row.live .bars { display: flex; }
 .bars i { width: 4px; height: 100%; border-radius: 4px; background: #FBBF24; animation: dance 0.8s ease-in-out infinite alternate; }
@@ -39,9 +35,9 @@ select { border: 1px solid #C9C5B8; border-radius: 8px; padding: 6px; background
 )
 
 
-def voice_button(speak=None):
+def voice_button(speak=None, language="en-IN"):
     """Show the mic. Returns the words just spoken, or None.
 
     `speak` is {"id": number, "text": words} to read aloud. Each id is read once.
     """
-    return _VOICE(key="voice", data={"speak": speak}, on_heard_change=lambda: None).heard
+    return _VOICE(key="voice", data={"speak": speak, "language": language}, on_heard_change=lambda: None).heard

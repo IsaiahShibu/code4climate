@@ -3,6 +3,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from solar import helper
+from solar.languages import LANGUAGES
 
 
 def test_every_ready_question_finds_its_own_answer():
@@ -31,7 +32,7 @@ def test_a_wrong_key_is_reported_calmly(monkeypatch):
 
 
 def test_chat_answers_a_typed_question_without_the_ai(monkeypatch):
-    def no_ai(messages, api_key=None):
+    def no_ai(*_):
         raise helper.AIUnavailable("no key")
         yield
 
@@ -44,7 +45,7 @@ def test_chat_answers_a_typed_question_without_the_ai(monkeypatch):
 
 
 def test_chat_shows_the_ai_answer(monkeypatch):
-    monkeypatch.setattr(helper, "ask_ai", lambda messages, api_key=None: iter(["Hello ", "there"]))
+    monkeypatch.setattr(helper, "ask_ai", lambda *_: iter(["Hello ", "there"]))
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.button(key="assistant-toggle").click().run()
     app.chat_input[0].set_value("something new").run()
@@ -65,5 +66,20 @@ def test_helper_is_on_every_page_and_starts_closed(page):
 def test_ready_question_adds_its_answer():
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.button(key="assistant-toggle").click().run()
+    app.segmented_control(key="topic").set_value("Problems").run()
     app.pills(key="ready_question").set_value("Will the roof leak?").run()
     assert "waterproofing" in app.chat_message[-1].markdown[0].value
+
+
+def test_everyday_mixed_words():
+    assert "battery" in helper.ready_answer("current illa, solar yake work agtilla")
+    assert "top floor" in next(q for _, q, _, a in helper.READY if a == helper.ready_answer("top floor uncle is not agreeing")).lower()
+
+
+@pytest.mark.parametrize("language", list(LANGUAGES))
+def test_every_language_opens_with_its_own_greeting(language):
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.button(key="assistant-toggle").click().run()
+    app.selectbox(key="language").set_value(language).run()
+    assert not app.exception
+    assert app.chat_message[0].markdown[0].value == LANGUAGES[language][1]

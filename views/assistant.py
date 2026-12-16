@@ -1,6 +1,7 @@
 """Ask Sabha: the small helper that pops up in the corner of every page."""
 
 import re
+import time
 from datetime import date
 from pathlib import Path
 
@@ -8,11 +9,12 @@ import streamlit as st
 
 from solar import helper
 from solar.icons import sabha_link
-from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT
+from solar.languages import LANGUAGES
+from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECONDS_BETWEEN
 from solar.voice import voice_button
 
 SABHA = str(Path(__file__).parent.parent / "solar" / "sabha.svg")
-TITLES = [title for _, title, _, _ in helper.READY]
+TOPICS = list(dict.fromkeys(group for group, _, _, _ in helper.READY))
 
 
 @st.cache_resource
@@ -26,6 +28,8 @@ def ai_allowed():
     count = ai_count()
     if count["day"] != date.today():
         count.update(day=date.today(), asked=0)
+    if time.monotonic() - st.session_state.get("ai_last", -AI_SECONDS_BETWEEN) < AI_SECONDS_BETWEEN:
+        return False
     return st.session_state.ai_asked < AI_QUESTIONS_PER_VISIT and count["asked"] < AI_QUESTIONS_PER_DAY
 
 
@@ -34,9 +38,10 @@ def answer_with_ai():
     if not ai_allowed():
         return None
     key = st.secrets.get("ANTHROPIC_API_KEY") if st.secrets.load_if_toml_exists() else None
+    st.session_state.ai_last = time.monotonic()
     recent = st.session_state.chat[-9:]  # the question and the four exchanges before it
     try:
-        text = st.write_stream(helper.ask_ai([{"role": m["role"], "content": m["content"]} for m in recent], key))
+        text = st.write_stream(helper.ask_ai([{"role": m["role"], "content": m["content"]} for m in recent], key, st.session_state.language))
     except helper.AIUnavailable:
         return None
     st.session_state.ai_asked += 1
@@ -57,7 +62,9 @@ def answer(question, spoken):
     with bubble("assistant"):
         text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
     if not text:
-        text, note = helper.ready_answer(question), "Closest ready-made answer. The live AI isn't available right now."
+        text, note = helper.ready_answer(question), "Ready-made answer. The live AI isn't available right now."
+        if st.session_state.language != "English":
+            note += " It is needed for other languages."
     if not text:
         text = "I don't have an answer for that yet. Try a ready-made question, or ask your installer or BESCOM."
         note = "The live AI isn't available right now."
@@ -97,21 +104,26 @@ def assistant():
             st.html(f'<div class="sabha"><img src="{sabha_link()}" alt=""><div><b>Ask Sabha</b><span>Your sunny solar helper</span></div></div>')
             st.button("Close", icon=":material/close:", on_click=open_or_close, key="assistant-toggle")
         started = bool(st.session_state.chat)
+        voice, greeting = LANGUAGES[st.session_state.setdefault("language", "English")]
         # The styling in page_frame.html stretches this to fill the pop-up.
         messages = st.container(height=200, border=False, autoscroll=started, key="assistant-messages")
         with messages:
-            bubble("assistant").markdown("Hi! Tell me your problem, or pick a question below.")
+            bubble("assistant").markdown(greeting)
             for message in st.session_state.chat:
                 with bubble(message["role"]):
                     st.markdown(message["content"])
                     if message.get("note"):
                         st.caption(message["note"])
 
-        # All the ready questions at first, then one sliding row to leave room for the chat.
+        topic = st.segmented_control("Topic", TOPICS, default=TOPICS[0], required=True, key="topic", label_visibility="collapsed")
+        # All of a topic's questions at first, then one sliding row to leave room for the chat.
         place = st.container() if started else messages
-        place.pills("Ready-made questions", TITLES, key="ready_question", on_change=pick_ready,
-                    wrap=not started, label_visibility="collapsed")
-        heard = voice_button(st.session_state.get("speak"))
+        place.pills("Ready-made questions", [title for group, title, _, _ in helper.READY if group == topic],
+                    key="ready_question", on_change=pick_ready, wrap=not started, label_visibility="collapsed")
+        mic, choice = st.columns([1, 1], vertical_alignment="center")
+        with mic:
+            heard = voice_button(st.session_state.get("speak"), voice)
+        choice.selectbox("Language", list(LANGUAGES), key="language", label_visibility="collapsed")
         typed = st.chat_input("Type your question", max_chars=500, submit_mode="disable")
         st.caption("Uses Claude AI and your browser's speech service. Don't share personal details.")
         if heard or typed:

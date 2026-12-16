@@ -57,8 +57,10 @@ def payback_years(cost, first_year_saving):
 
 
 def rupees(amount):
-    """Write money the Indian way: ₹18.75 lakh, or ₹94,500 when it is smaller."""
+    """Write money the Indian way: ₹1.47 crore, ₹18.75 lakh, or ₹94,500 when it is smaller."""
     amount = round(amount)
+    if abs(amount) >= 1_00_00_000:
+        return f"₹{amount / 1_00_00_000:.2f} crore"
     if abs(amount) >= 1_00_000:
         return f"₹{amount / 1_00_000:.2f} lakh"
     return f"₹{amount:,}"

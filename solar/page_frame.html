@@ -147,6 +147,11 @@ body:has(.menu[open]) .st-key-assistant-panel { right: 250px; }   /* step aside 
 .st-key-assistant-panel [data-testid="stChatInput"] textarea { color: #0B2B28; }
 .st-key-assistant-panel [data-testid="stChatInput"] textarea::placeholder { color: #55665F; opacity: 1; }
 
+/* Arabic and Urdu read from the right. */
+.st-key-assistant-panel [data-testid="stMarkdownContainer"] :is(p, li) { unicode-bidi: plaintext; text-align: start; }
+.st-key-topic button { color: #F4FBF9; background: transparent; border-color: #5E8C84; font-size: 0.8rem; padding: 2px 8px; }
+.st-key-topic button[aria-checked="true"], .st-key-topic button[aria-checked="true"] * { background: #FBBF24 !important; color: #0B2B28 !important; }
+
 /* Chat bubbles: Sabha on the left, you on the right in yellow. */
 [class*="st-key-bubble-"] [data-testid="stChatMessage"] { padding: 10px 12px; gap: 8px; border-radius: 18px; animation: say 0.35s cubic-bezier(.3, 1.6, .5, 1); }
 [class*="st-key-bubble-assistant"] [data-testid="stChatMessage"] { background: rgba(255, 255, 255, 0.1); border-bottom-left-radius: 4px; }
