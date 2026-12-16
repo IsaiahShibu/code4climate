@@ -8,9 +8,11 @@ from solar.numbers import (
     MAINTENANCE_SHARE,
     PLANT_LIFE_YEARS,
     RETAIL_RATE,
+    ROOF_M2_PER_KW,
     SOCIETY_SUBSIDY_MAX_KW,
     SOCIETY_SUBSIDY_PER_KW,
     UNITS_PER_KW_YEAR,
+    USABLE_SHARE,
 )
 
 
@@ -56,10 +58,32 @@ def plan_text(plan):
     )
 
 
-def money_answer(question):
-    """Work out a plan if the question names a size, like "payback for 100 kW with 80 flats"."""
-    size = re.search(r"(\d+(?:\.\d+)?)\s*(?:kw|kilowatt)", question.lower())
-    if not size or not 1 <= float(size[1]) <= 5000:
-        return None
-    flats = re.search(r"(\d+)\s*(?:flats?|homes?|houses?|apartments?|families|units)", question.lower())
-    return plan_text(society_plan(float(size[1]), int(flats[1]) if flats and int(flats[1]) else None))
+def number_before(words, text):
+    """The number written before one of these words, like 4000 in "4,000 units"."""
+    found = re.search(rf"(\d[\d,]*(?:\.\d+)?)\s*(?:{words})", text)
+    return float(found[1].replace(",", "")) if found else None
+
+
+def size_answer(question):
+    """Do the sums if the question has a size in it: kW, units a month, or roof area."""
+    text = question.lower()[:500]
+    flats = number_before("flats?|homes|houses|apartments|families|members", text)
+    flats = int(flats) if flats and 1 <= flats <= 20_000 else None
+    kw = number_before(r"kw(?!h)|kilo ?watt(?!.?h)", text)
+    if kw and 1 <= kw <= 5000:
+        return plan_text(society_plan(kw, flats))
+
+    units = number_before("units|kwh", text)
+    if units and 10 <= units <= 1_000_000:
+        a_year = units if "year" in text or "annual" in text else units * 12
+        kw = a_year / UNITS_PER_KW_YEAR
+        start = f"{units:,.0f} units a {'year' if a_year == units else 'month'} needs about **{kw:,.1f} kW**, which takes about {kw * ROOF_M2_PER_KW:,.0f} m² of sunny roof.\n\n"
+        return start + (plan_text(society_plan(round(kw), flats)) if kw >= 1 else "That is less than one kW, so share a plant with your neighbours.")
+
+    feet = number_before(r"sq\.? ?f(?:ee|oo)?t|square f(?:ee|oo)t|sft", text)
+    metres = feet * 0.092903 if feet else number_before(r"sq\.? ?m|square met(?:re|er)s?|m2|m²", text)
+    if metres and 10 <= metres <= 200_000:
+        kw = metres * USABLE_SHARE / ROOF_M2_PER_KW
+        start = f"About {USABLE_SHARE:.0%} of a {metres:,.0f} m² roof can usually take panels, so it has room for about **{kw:,.1f} kW**.\n\n"
+        return start + (plan_text(society_plan(round(kw), flats)) if kw >= 1 else "That is too small for a shared plant.")
+    return None

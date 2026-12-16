@@ -1,6 +1,6 @@
 import pytest
 
-from solar.finance import money_answer, society_plan
+from solar.finance import size_answer, society_plan
 
 
 def test_100_kw_by_hand():
@@ -19,8 +19,18 @@ def test_subsidy_stops_at_500_kw():
 
 
 def test_questions_with_a_size_are_worked_out():
-    text = money_answer("What is the payback for 60 kW with 40 flats?")
+    text = size_answer("What is the payback for 60 kW with 40 flats?")
     assert "60 kW" in text and "40 flats" in text
-    assert money_answer("is solar good?") is None
-    assert money_answer("0 kw") is None and money_answer("99999999 kw") is None
-    assert "flats" not in money_answer("cost of 10kw for 0 flats").split("This assumes")[0]
+    assert size_answer("is solar good?") is None
+    assert size_answer("0 kw") is None and size_answer("99999999 kw") is None
+    assert "flats" not in size_answer("cost of 10kw for 0 flats").split("This assumes")[0]
+
+
+def test_units_and_roof_sizes_by_hand():
+    # 4,000 units x 12 = 48,000 a year. 48,000 / 1,519.11 = 31.6 kW.
+    assert "31.6 kW" in size_answer("we use 4,000 units a month, 50 flats")
+    assert "50 flats" in size_answer("we use 4,000 units a month, 50 flats")
+    # 5,000 sq ft = 464.5 m2. 70% of it at 10 m2 each is 32.5 kW.
+    assert "32.5 kW" in size_answer("our roof is 5,000 sq ft")
+    assert "7.0 kW" in size_answer("100 square metres terrace")
+    assert size_answer("we are 40 families, should we do it?") is None

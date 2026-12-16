@@ -32,5 +32,6 @@ pages = [
     st.Page("views/compare.py", title="With and without solar", url_path="compare"),
     st.Page("views/monthly.py", title="Your month with solar", url_path="monthly"),
 ]
-st.navigation(pages, position="hidden").run()
-assistant()  # the Ask Sabha pop-up, on every page
+page = st.navigation(pages, position="hidden")
+assistant()  # the Ask Sabha pop-up. It comes before the page, so it never waits for slow parts.
+page.run()

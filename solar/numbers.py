@@ -128,6 +128,7 @@ SOURCES = [
 
 # The question helper. The two limits are our own choice, to control the AI bill.
 AI_MODEL = "claude-opus-5-5"
+GEMINI_MODEL = "gemini-flash-latest"  # Google's name for its newest fast model, which has a free tier
 AI_QUESTIONS_PER_VISIT = 15
 AI_QUESTIONS_PER_DAY = 200  # for all visitors together
 

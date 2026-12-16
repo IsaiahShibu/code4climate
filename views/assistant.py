@@ -14,13 +14,21 @@ from solar.numbers import AI_QUESTIONS_PER_DAY, AI_QUESTIONS_PER_VISIT, AI_SECON
 from solar.voice import voice_button
 
 SABHA = str(Path(__file__).parent.parent / "solar" / "sabha.svg")
-TOPICS = list(dict.fromkeys(group for group, _, _, _ in helper.READY))
+TOPICS = list(dict.fromkeys(group for group, _, _, _ in helper.READY if group))
 
 
 @st.cache_resource
 def ai_count():
     """How many questions the AI has had today, from all visitors together."""
     return {"day": None, "asked": 0}
+
+
+def ai_keys():
+    """The AI keys in .streamlit/secrets.toml. They stay on the server and are never shown."""
+    if not st.secrets.load_if_toml_exists():
+        return {}
+    names = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+    return {ai: str(st.secrets[name]).strip() for ai, name in names.items() if st.secrets.get(name)}
 
 
 def ai_allowed():
@@ -37,11 +45,13 @@ def answer_with_ai():
     """Show the AI's answer as it arrives. Returns the text, or None if it can't answer."""
     if not ai_allowed():
         return None
-    key = st.secrets.get("ANTHROPIC_API_KEY") if st.secrets.load_if_toml_exists() else None
+    keys = ai_keys()
+    if not keys:
+        return None
     st.session_state.ai_last = time.monotonic()
     recent = st.session_state.chat[-9:]  # the question and the four exchanges before it
     try:
-        text = st.write_stream(helper.ask_ai([{"role": m["role"], "content": m["content"]} for m in recent], key, st.session_state.language))
+        text = st.write_stream(helper.ask_ai([{"role": m["role"], "content": m["content"]} for m in recent], keys, st.session_state.language))
     except helper.AIUnavailable:
         return None
     st.session_state.ai_asked += 1
@@ -62,12 +72,11 @@ def answer(question, spoken):
     with bubble("assistant"):
         text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
     if not text:
-        text, note = helper.ready_answer(question), "Ready-made answer. The live AI isn't available right now."
-        if st.session_state.language != "English":
-            note += " It is needed for other languages."
+        text, note = helper.ready_answer(question), "From our own facts and sums, not the live AI."
     if not text:
-        text = "I don't have an answer for that yet. Try a ready-made question, or ask your installer or BESCOM."
-        note = "The live AI isn't available right now."
+        text, note = helper.NEEDS_AI, ""
+    if note and not ai_keys() and st.session_state.language != "English":
+        note += " Answers in other languages need the live AI."
     st.session_state.chat.append({"role": "assistant", "content": text, "note": note})
     if spoken:  # asked by voice, so answer by voice (without the ** marks)
         st.session_state.speak = {"id": len(st.session_state.chat), "text": re.sub(r"[*#]", "", text)}
@@ -125,7 +134,7 @@ def assistant():
             heard = voice_button(st.session_state.get("speak"), voice)
         choice.selectbox("Language", list(LANGUAGES), key="language", label_visibility="collapsed")
         typed = st.chat_input("Type your question", max_chars=500, submit_mode="disable")
-        st.caption("Uses Claude AI and your browser's speech service. Don't share personal details.")
+        st.caption("May use an AI (Claude or Gemini) and your browser's speech service. Don't share personal details.")
         if heard or typed:
             with messages:
                 answer(heard or typed, spoken=bool(heard))

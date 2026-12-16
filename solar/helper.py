@@ -1,16 +1,20 @@
-"""The question helper: ready-made answers, and live answers from Claude (an AI).
+"""Sabha's brain: ready-made answers, sums, and live answers from an AI.
 
-The ready-made answers need no internet. The AI gets the same facts, so both
-use the numbers in numbers.py.
+The ready-made answers and the sums need no internet. The AI is Claude or Gemini,
+whichever has a key. It gets the same facts, so all of them use the numbers in
+numbers.py.
 """
 
+import json
 import re
+from urllib.request import Request, urlopen
 
 import anthropic
 
-from solar.finance import money_answer, plan_text, society_plan
+from solar.finance import plan_text, size_answer, society_plan
 from solar.numbers import (
     AI_MODEL,
+    GEMINI_MODEL,
     CEILING_COOLER_C,
     COST_PER_KW,
     ELECTRICITY_TAX,
@@ -18,6 +22,7 @@ from solar.numbers import (
     GRUHA_JYOTHI_UNITS,
     MIN_SHARED_PLANT_KW,
     MONTHLY_UNITS_PER_KW,
+    PANEL_WATTS,
     PARKING_BAY_M2,
     PENSION_SURCHARGE,
     PLANT_LIFE_YEARS,
@@ -107,6 +112,56 @@ READY = [
      "*\"Fair point. I don't want us to waste money either. What would you need to see?\"*\n\n"
      "Then bring exactly that: three quotes, the last 12 common-area bills, and a phone number from a society that has done it.\n\n"
      "Tell them the bad news too. If the building uses little power in the daytime, or the plant is too big, it pays back slowly. People trust someone who says that."),
+    ("Neighbours", "Write a WhatsApp message", ["whatsapp", "message to", "group message", "draft", "notice", "circular"],
+     "Copy this and change the parts in brackets:\n\n"
+     "*Hello everyone 🙏 Our common-area bill for lifts, pumps and lights was ₹[amount] last month. Our roof gets sun all day, so a few of us want to find out if solar can bring it down.*\n\n"
+     "*Nobody is being asked to pay anything now. We only want to get 3 free quotes and a roof check, then show everyone the real numbers at the next meeting on [date].*\n\n"
+     "*If you have a worry about leaks, cost or the top floor, please reply here or call me. We want to hear it before we start. [name], Flat [number]*"),
+    # These have no button. People find them by asking.
+    ("", "How many kW do we need?", ["how many kw", "what size", "how big", "size of plant", "how much solar", "capacity"],
+     f"Start from daytime use, not roof size. Add up 12 months of the common-area bill in units, then divide by {UNITS_PER_KW_YEAR:,.0f}: that is the kW that would make as much in a year.\n\n"
+     "Tell me a number and I'll work it out, like *we use 4,000 units a month* or *our roof is 5,000 sq ft*."),
+    ("", "Net metering", ["net metering", "net meter", "export", "sell power", "sell electricity", "feed-in", "grid", "surplus", "extra units"],
+     "With net metering, a two-way meter counts what you take from the grid and what you send back. Over the month they cancel out, and you pay for the difference.\n\n"
+     f"Power left over at the end of the month earns only about ₹{SURPLUS_RATE:.2f} a unit (our reading of the KERC 2026 rules), against ₹{RETAIL_RATE:.2f} when you buy. "
+     f"So don't build more than you use. Flats can also share one plant of {MIN_SHARED_PLANT_KW} kW or more, with the units credited to each meter (virtual net metering). Confirm the current rules with BESCOM."),
+    ("", "Steps to get solar", ["steps", "process", "procedure", "how do we start", "how to start", "apply", "application", "documents", "paperwork", "how long does it take"],
+     "1. **Agree to explore it** at a meeting, and write it in the minutes.\n2. **Get a roof check and three quotes** for the same size.\n3. **Approve one** at a general meeting, with how it's paid and shared.\n"
+     "4. **Apply to BESCOM** for the connection. The installer usually does this.\n5. **Build it**, then BESCOM inspects and fits the two-way meter.\n6. **Claim the subsidy** once it's running.\n\n"
+     "Keep the last 12 bills, the association's registration and the meeting minutes ready. Ask each installer for dates in writing."),
+    ("", "Inverter size", ["inverter", "string", "micro inverter", "microinverter", "optimiser", "optimizer"],
+     "The inverter turns the panels' power into the kind your building uses. It is usually a little smaller than the panels, because they rarely all hit full power together: often 1 kW of inverter for 1 to 1.3 kW of panels.\n\n"
+     "**One big inverter** is cheapest for an open, unshaded roof. **Small ones under each panel, or optimisers,** cost more but help when there is shade or the roof faces several ways.\n\n"
+     "It is the part most likely to need replacing within the 25 years, so ask its warranty and the price of a new one."),
+    ("", "Which panels to buy", ["which panel", "type of panel", "best panel", "mono", "poly", "bifacial", "topcon", "dcr", "brand", "made in india"],
+     f"Most new plants use **monocrystalline** panels of around {PANEL_WATTS} W. **Bifacial** ones also catch light from below, which helps over a pale roof or a car park.\n\n"
+     "To claim the central subsidy the panels must be Indian-made, called **DCR** panels. Ask for the model's datasheet, and check the same model is written in the contract."),
+    ("", "Warranty", ["warranty", "guarantee", "lifespan", "how long do panels last", "life of", "years do"],
+     f"Plants are planned for {PLANT_LIFE_YEARS} years. Ask for three warranties in writing: on the **panel itself**, on its **power output** (often about 25 years), and on the **inverter** (often 5 to 10 years).\n\n"
+     "Ask who pays for removing and refitting a faulty part, and what happens if the installer closes down."),
+    ("", "Cloudy and rainy days", ["cloud", "rainy", "monsoon", "winter", "rain", "night"],
+     f"Panels still work under cloud, but make less. In Bengaluru 1 kW makes about {WORST_MONTH:.0f} units in July and {BEST_MONTH:.0f} in March, and nothing at night. "
+     "Our savings already count every month's weather. The grid covers the rest, so your lights don't change."),
+    ("", "Choosing an installer", ["installer", "vendor", "contractor", "company should", "quotation", "quote", "choose a company"],
+     "Ask each one for:\n\n1. The same plant size, with panel and inverter models named.\n2. Units it should make in a year, and what they pay if it falls short.\n3. The frame design, with an engineer's sign-off.\n4. Leak repair and yearly service in writing.\n5. Two societies you can phone.\n\n"
+     "Pay in stages, and keep the last part until the meter is running. Be careful with a quote far below the others."),
+    ("", "Charging electric cars", ["electric car", "ev ", "ev?", "charging", "charger", "scooter"],
+     "Solar and daytime charging go well together, because you use the power as it's made. Give chargers their own meter or a paid app, so the cost falls on the people who use them.\n\n"
+     "Have an electrician check the building's sanctioned load first. A few chargers can need more than the building now has."),
+    ("", "Wind and storms", ["wind", "storm", "cyclone", "fly away", "hail", "strong enough", "structure"],
+     "A good frame is designed for your area's wind speed and your building's height. Ask for a structural engineer's certificate that covers both the frame and the roof, and ask what wind speed it was designed for.\n\n"
+     "After a big storm, have the installer check the bolts. Don't go up while it's windy."),
+    ("", "Lightning and fire safety", ["lightning", "fire", "safe", "danger", "shock", "spark", "burn"],
+     "Panels don't protect the building from lightning. The plant needs its **own lightning arrester and earthing**, tested every year.\n\n"
+     "Make sure there is a clearly marked switch to cut the panels off, and that the guard knows where it is. If you see sparks, smoke or burnt wires, keep everyone away and call **112**. Don't throw water on it: panels make power whenever there is light."),
+    ("", "Loans", ["loan", "emi", "finance", "bank", "no money", "can't afford", "borrow", "funds"],
+     "Three ways societies manage it:\n\n1. **A loan to the association**, repaid from what the bill drops by. One Pune society financed about 90% of a 240 kW plant this way.\n"
+     "2. **The sinking or maintenance fund**, if the members approve it.\n3. **A company that owns it** (RESCO), with nothing to pay at the start.\n\nTell me your size, like *60 kW for 40 flats*, and I'll work out the sums."),
+    ("", "Tenants, sales and moving out", ["tenant", "sell my flat", "selling", "moving out", "owner", "new buyer"],
+     "If the plant only runs the common areas, nothing changes when someone moves: everyone's maintenance is lower.\n\n"
+     "If flats paid for their own share, write down now that the share goes with the flat. An owner with a tenant can keep the saving, or pass it on and say so in the rent agreement."),
+    ("", "kW and units", ["what is a kw", "what is kw", "what is a unit", "difference between", "meaning", "kwh"],
+     f"**kW** is size: how much power the plant can make at one moment in full sun. **A unit** (kWh) is amount: what your bill counts.\n\n1 kW of panels makes about {UNITS_PER_KW_YEAR / 12:.0f} units a month in Bengaluru, enough for a fridge and some lights and fans."),
 ]
 
 RULES = """You are Sabha, the friendly helper on SolarSabha, a student project that helps people in Indian apartment buildings decide about solar on their shared roof and parking.
@@ -158,34 +213,47 @@ def plan_line(kw):
 
 
 def ready_answer(question):
-    """The ready-made answer that fits best, or None.
+    """The best answer we can give without the AI, or None.
 
-    Longer matches count for more, so "power cut" beats "stopped".
+    First the sums, if there's a size in the question. Then the ready-made answer
+    whose words fit best. Longer matches count for more, so "power cut" beats "stopped".
     """
-    worked_out = money_answer(question)
+    worked_out = size_answer(question)
     if worked_out:
         return worked_out
-    text = question.lower()
+    text = f" {question.lower()} "
     best, best_score = None, 0
     for _, title, words, answer in READY:
-        score = 1000 if text == title.lower() else sum(len(word) for word in words if re.search(rf"\b{word}", text))
+        score = 1000 if text.strip() == title.lower() else sum(len(word) for word in words if re.search(rf"\b{re.escape(word)}", text))
         if score > best_score:
             best, best_score = answer, score
     return best
+
+
+# When nothing fits and there's no AI key, say what Sabha can do right now.
+NEEDS_AI = (
+    "That one needs my full AI brain, and this site hasn't been given its key yet.\n\n"
+    "Here's what I can do for you right now:\n"
+    "- **Work out a plan:** *60 kW for 40 flats*\n"
+    "- **Size a plant:** *we use 4,000 units a month*, or *our roof is 5,000 sq ft*\n"
+    "- **Explain** net metering, subsidy, loans, inverters, warranties, shade, leaks, safety and the steps to apply\n"
+    "- **Write** a meeting speech or a WhatsApp message"
+)
 
 
 class AIUnavailable(Exception):
     """The AI can't answer now: no key, no internet, or the service is busy."""
 
 
-def ask_ai(messages, api_key=None, language="English"):
-    """Send the chat to Claude and hand back the answer piece by piece.
+def instructions(language):
+    return f"The person has set their language to {language}. Use it unless they write in another one."
 
-    `messages` is a list of {"role": "user" or "assistant", "content": text}.
-    Without `api_key`, the package looks for a key or sign-in on this computer.
-    """
+
+def ask_claude(messages, key, language):
+    """Claude's answer, piece by piece."""
     try:
-        client = anthropic.Anthropic(api_key=api_key, timeout=60)
+        # The address is written out so the key can only ever go to Anthropic.
+        client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", timeout=60)
         with client.beta.messages.stream(
             model=AI_MODEL,
             max_tokens=5000,  # room for thinking as well as the answer
@@ -193,17 +261,56 @@ def ask_ai(messages, api_key=None, language="English"):
             system=[
                 # The long part never changes, so the service can remember it, which costs less.
                 {"type": "text", "text": f"{RULES}\n\n{facts()}", "cache_control": {"type": "ephemeral"}},
-                {"type": "text", "text": f"The person has set their language to {language}. Use it unless they write in another one."},
+                {"type": "text", "text": instructions(language)},
             ],
             messages=messages,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",  # if this model declines, another one may answer
         ) as stream:
-            for piece in stream.text_stream:
-                yield piece.replace("![", "[")  # never load pictures from links in an answer
+            yield from stream.text_stream
             if stream.get_final_message().stop_reason == "refusal":
                 yield "Sorry, I can't help with that one. Ask me about solar, your bill or your building."
-    except TypeError as problem:  # how the package says that no key was found
-        raise AIUnavailable("no key") from problem
     except anthropic.APIError as problem:  # wrong key, no credit, busy or no internet
         raise AIUnavailable(type(problem).__name__) from problem
+
+
+def ask_gemini(messages, key, language):
+    """Gemini's answer, piece by piece. Google has a free tier for this one."""
+    body = {
+        "systemInstruction": {"parts": [{"text": f"{RULES}\n\n{facts()}\n\n{instructions(language)}"}]},
+        "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in messages],
+        "generationConfig": {"maxOutputTokens": 5000},
+    }
+    link = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:streamGenerateContent?alt=sse"
+    request = Request(link, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
+    said_something = False
+    try:
+        with urlopen(request, timeout=60) as reply:
+            for line in reply:  # each line that matters looks like: data: {...}
+                if not line.startswith(b"data:"):
+                    continue
+                for choice in json.loads(line[5:]).get("candidates", []):
+                    for part in choice.get("content", {}).get("parts", []):
+                        if part.get("text") and not part.get("thought"):
+                            said_something = True
+                            yield part["text"]
+    except (OSError, ValueError) as problem:  # wrong key, over the free limit, or no internet
+        raise AIUnavailable(type(problem).__name__) from problem
+    if not said_something:
+        raise AIUnavailable("empty answer")
+
+
+def ask_ai(messages, keys, language="English"):
+    """Send the chat to whichever AI has a key, and hand back the answer piece by piece.
+
+    `messages` is a list of {"role": "user" or "assistant", "content": text}.
+    `keys` may hold "claude" and "gemini".
+    """
+    if keys.get("claude"):
+        pieces = ask_claude(messages, keys["claude"], language)
+    elif keys.get("gemini"):
+        pieces = ask_gemini(messages, keys["gemini"], language)
+    else:
+        raise AIUnavailable("no key")
+    for piece in pieces:
+        yield piece.replace("![", "[")  # never load pictures from links in an answer
