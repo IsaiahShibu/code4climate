@@ -120,5 +120,26 @@ with st.sidebar:
     st.metric("Proposed Rooftop Plant", f"{st.session_state['plant_kw']} kW")
     st.caption("Simulated 20-flat Bengaluru apartment consumption dataset.")
 
+from solar.numbers import compare_financial_scenarios, estimate_usable_roof_kw
+
+st.subheader("Roof Geometry & Seasonal Shading Assessment")
+gross_sqft = st.number_input("Gross Terrace Area (sq. ft.)", min_value=500, max_value=50000, value=3200, step=100)
+c1, c2, c3, c4 = st.columns(4)
+tanks = c1.checkbox("Water Tanks", value=True)
+stairs = c2.checkbox("Staircase Room", value=True)
+parapet = c3.checkbox("Parapet Shading", value=True)
+lift = c4.checkbox("Lift Room", value=False)
+
+roof = estimate_usable_roof_kw(gross_sqft, tanks, stairs, parapet, lift)
+m1, m2, m3 = st.columns(3)
+m1.metric("Shadow-Free Area", f"{roof['usable_sqft']:,.0f} sq. ft.")
+m2.metric("Derated Roof Capacity", f"{roof['usable_kw']} kW")
+m3.metric("Annual Generation", f"{roof['annual_kwh']:,.0f} kWh")
+st.bar_chart(roof["monthly_df"].set_index("Month"))
+
+st.subheader("Financial & Grid-Export Scenario Comparison")
+scenarios_df = compare_financial_scenarios(plant_kw=roof["usable_kw"])
+st.dataframe(scenarios_df, use_container_width=True, hide_index=True)
+
 render_sabha_chrome()
 current_page.run()

@@ -1,103 +1,183 @@
+import json
+import os
+from datetime import date
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
-
-from solar.flats import load_flats
-from solar.money import rent_text, rupees
-from solar.split import SPLITS, agreement_percentages, split_results
-from solar.votes import CHOICES, count_votes, load_votes, pick_winner
-
-COLORS = {"Happy": "#00876C", "OK": "#B9C4BF", "No": "#D97A1E"}
-
-st.title("What the building agreed")
-
-kw = st.session_state["plant_kw"]
-flats = load_flats()
-results = {name: split_results(flats, kw, name) for name in SPLITS}
-savings = {name: round(r["yearly_saving"].sum()) for name, r in results.items()}
+from solar.flats import biggest_shared_plant_kw, load_flats
+from solar.numbers import (
+    BESCOM_VARIABLE_RATE_RS,
+    BENGALURU_MONTHLY_YIELD_KWH_PER_KW,
+    PM_SURYA_GHAR_RWA_SUBSIDY_KW,
+    TURNKEY_COST_PER_KW_RS,
+)
 
 
-@st.fragment(run_every=3)
-def live_result():
-    """Redraws itself every 3 seconds, so new votes appear on their own."""
-    votes = load_votes(kw)
-    voted = votes["flat"].nunique()
-
-    if voted == 0:
-        st.info(f"No votes yet for the {kw} kW plant. Votes show up here on their own.")
-        return
-
-    counts = count_votes(votes, SPLITS)
-    winner = pick_winner(counts, savings)
-    everyone_voted = voted == len(flats)
-
-    columns = st.columns([2, 1, 1])
-    columns[0].metric("Winning split" if everyone_voted else "Leading split", winner)
-    columns[1].metric("Flats that voted", f"{voted} of {len(flats)}")
-    columns[2].metric("Building saves per year", rupees(savings[winner]))
-
-    chart = go.Figure()
-    for choice in CHOICES:
-        chart.add_bar(
-            y=counts.index,
-            x=counts[choice],
-            name=choice,
-            orientation="h",
-            width=0.4,
-            marker=dict(color=COLORS[choice], line=dict(color="white", width=2)),
-            text=[n or "" for n in counts[choice]],
-            textposition="inside",
-            insidetextanchor="middle",
-            textfont=dict(color="white" if choice == "Happy" else "#16302B", size=14),
-            textangle=0,
-            hovertemplate=f"{choice}: %{{x}} flats<extra></extra>",
+def _extract_flat_info(flat_item, idx: int):
+    if isinstance(flat_item, dict):
+        name = (
+            flat_item.get("flat")
+            or flat_item.get("flat_no")
+            or flat_item.get("name")
+            or f"Flat {idx + 1}"
         )
-    chart.update_layout(
-        barmode="stack",
-        height=230,
-        margin=dict(l=0, r=0, t=10, b=0),
-        legend=dict(orientation="h", y=1.2, x=0, traceorder="normal"),
-        xaxis=dict(title="Flats", range=[0, voted], showgrid=False, dtick=max(1, voted // 5)),
-        yaxis=dict(autorange="reversed"),
-    )
-    st.plotly_chart(chart, width="stretch", config={"displayModeBar": False}, key="vote-chart")
-    st.caption("Fewest No votes wins. A tie goes to the most Happy votes, then to the split that saves more.")
+        kwh = float(
+            flat_item.get("monthly_kwh")
+            or flat_item.get("kwh")
+            or flat_item.get("units")
+            or 250.0
+        )
+        load_kw = float(
+            flat_item.get("sanctioned_load_kw")
+            or flat_item.get("load_kw")
+            or flat_item.get("kw")
+            or 3.0
+        )
+        return str(name), kwh, load_kw
+    return f"Flat {idx + 1}", 250.0, 3.0
 
-    st.subheader("Sharing ratio for the BESCOM agreement")
-    if not everyone_voted:
-        st.caption(f"This can still change. {len(flats) - voted} flats haven't voted.")
 
-    agreement = pd.DataFrame(
-        {
-            "Flat": results[winner]["flat"],
-            "Share of solar (%)": agreement_percentages(results[winner]["share"]),
-            "Pays (₹)": results[winner]["cost"].round().astype(int),
-        }
+def _load_vote_summary(votes_path: str = "data/votes.json"):
+    if not os.path.exists(votes_path):
+        return 0, 0, 0
+    try:
+        with open(votes_path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+    except Exception:
+        return 0, 0, 0
+
+    records = list(raw.values()) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    yes_votes = 0
+    no_votes = 0
+    for item in records:
+        choice = str(item.get("vote") or item.get("choice") or item.get("decision") or item).lower()
+        if any(word in choice for word in ("yes", "approve", "support", "agree")):
+            yes_votes += 1
+        elif any(word in choice for word in ("no", "reject", "against", "oppose")):
+            no_votes += 1
+    return len(records), yes_votes, no_votes
+
+
+def render_result_page():
+    st.title("5. Benefit-Sharing Ledger & RWA Resolution")
+    st.caption("Transparent flat-by-flat cost allocation and formal KERC 2026 VNM resolution generator.")
+
+    flats_raw = load_flats()
+    parsed_flats = [_extract_flat_info(item, i) for i, item in enumerate(flats_raw)]
+    num_flats = len(parsed_flats) if parsed_flats else 20
+
+    default_kw = float(st.session_state.get("plant_kw", biggest_shared_plant_kw(flats_raw)))
+    plant_kw = st.slider(
+        "Approved Shared Solar Plant Capacity (kW)",
+        min_value=5.0,
+        max_value=max(30.0, default_kw),
+        value=default_kw,
+        step=0.5,
     )
-    rent = results[winner]["rent"]
-    if rent.any():
-        agreement["Roof rent per year"] = [rent_text(r) for r in rent]
-    st.dataframe(
-        agreement,
-        hide_index=True,
-        width="stretch",
-        column_config={
-            "Share of solar (%)": st.column_config.NumberColumn(format="%.2f"),
-            "Pays (₹)": st.column_config.NumberColumn(format="localized"),
-        },
+
+    split_model = st.selectbox(
+        "Select RWA Cost-Split & Benefit-Sharing Model",
+        [
+            "Model A: Pro-Rata by Monthly Consumption Share (Recommended)",
+            "Model B: Equal Capex Split Across Participating Flats",
+            "Model C: RWA Corpus-Funded (Monthly Maintenance Rebate)",
+        ],
     )
-    st.caption(
-        f"Adds up to {agreement['Share of solar (%)'].sum():.2f}%. Matching flats can differ by "
-        "0.01 so that the total is exact. Flat data is simulated."
+
+    # Financial & Generation Totals
+    annual_yield_per_kw = sum(BENGALURU_MONTHLY_YIELD_KWH_PER_KW.values())
+    monthly_gen_kwh = (plant_kw * annual_yield_per_kw) / 12.0
+    common_subsidy_kw = min(plant_kw * 0.25, num_flats * 3.0)
+    net_capex = max(0.0, (plant_kw * TURNKEY_COST_PER_KW_RS) - (common_subsidy_kw * PM_SURYA_GHAR_RWA_SUBSIDY_KW))
+
+    total_flat_kwh = sum(f[1] for f in parsed_flats) or 1.0
+    ledger_rows = []
+    for name, flat_kwh, load_kw in parsed_flats:
+        usage_share = flat_kwh / total_flat_kwh
+        if split_model.startswith("Model A"):
+            capex_share = usage_share
+            credit_share = usage_share
+        elif split_model.startswith("Model B"):
+            capex_share = 1.0 / num_flats
+            credit_share = 1.0 / num_flats
+        else:
+            capex_share = 0.0
+            credit_share = usage_share
+
+        upfront_rs = round(net_capex * capex_share)
+        credited_kwh = min(flat_kwh, monthly_gen_kwh * credit_share)
+        monthly_savings_rs = round(credited_kwh * BESCOM_VARIABLE_RATE_RS)
+        annual_savings_rs = monthly_savings_rs * 12
+        payback_yrs = round(upfront_rs / annual_savings_rs, 1) if (upfront_rs > 0 and annual_savings_rs > 0) else 0.0
+
+        ledger_rows.append({
+            "Flat": name,
+            "Sanctioned Load (kW)": load_kw,
+            "Avg Monthly Bill (kWh)": round(flat_kwh),
+            "VNM Credit Share (%)": round(credit_share * 100, 1),
+            "Flat Upfront Cost (₹)": upfront_rs,
+            "Est. Monthly Savings (₹)": monthly_savings_rs,
+            "Payback (Yrs)": payback_yrs,
+        })
+
+    ledger_df = pd.DataFrame(ledger_rows)
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Net Community Capex", f"₹{net_capex:,.0f}")
+    col2.metric("Total Monthly VNM Credits", f"{monthly_gen_kwh:,.0f} kWh")
+    col3.metric("Avg Flat Monthly Savings", f"₹{ledger_df['Est. Monthly Savings (₹)'].mean():,.0f}")
+
+    st.info(
+        "KERC 2026 Clause 5.4.8 Check: Ensure the RWA common-area meter (source connection) consumes at least "
+        "20% of generated solar units each month so no credits lapse."
     )
-    if rent.any():
-        st.caption("Roof rent is paid between the flats. It adds up to zero and doesn't change the BESCOM ratio.")
+
+    st.subheader("Flat-by-Flat Cost & Credit Allocation")
+    st.dataframe(ledger_df, use_container_width=True, hide_index=True)
+
+    st.divider()
+
+    # Live Sabha Quorum & Resolution Output
+    total_votes, yes_votes, no_votes = _load_vote_summary()
+    quorum_needed = (num_flats // 2) + 1
+    quorum_met = total_votes >= quorum_needed and yes_votes > no_votes
+    status_label = "PASSED (Quorum & Majority Achieved)" if quorum_met else "PENDING QUORUM / ACTIVE VOTING"
+
+    st.subheader("Live Sabha Quorum & Official RWA Resolution")
+    v1, v2, v3, v4 = st.columns(4)
+    v1.metric("Votes Cast", f"{total_votes} / {num_flats}")
+    v2.metric("In Favor (Yes)", yes_votes)
+    v3.metric("Against (No)", no_votes)
+    v4.metric("Quorum Required", f"{quorum_needed} Flats")
+
+    resolution_text = f"""# RESOLUTION OF THE RESIDENT WELFARE ASSOCIATION (RWA)
+**Date:** {date.today().strftime('%d %B %Y')}
+**Location:** Kengeri Residential Apartment Complex, Bengaluru, Karnataka
+**Resolution Status:** {status_label}
+
+## 1. Approval of Shared Rooftop Solar Plant (VNM)
+RESOLVED THAT the General Body of the Resident Welfare Association hereby approves the installation of a **{plant_kw} kW** grid-interactive rooftop solar photovoltaic plant under the **KERC (Grid Interactive Distributed Solar Photovoltaic Plants) Regulations, 2026 — Virtual Net Metering (VNM)** framework.
+
+## 2. Financial & Cost-Sharing Structure
+- **Estimated Net Project Cost (after eligible RWA subsidy):** ₹{net_capex:,.0f}
+- **Adopted Allocation Model:** {split_model}
+- **Estimated Monthly Solar Generation:** {monthly_gen_kwh:,.0f} kWh
+- **Source Meter Compliance:** At least 20% of monthly solar generation shall be allocated to the RWA common-area service connection per KERC Regulation 5.4.8.
+
+## 3. Voting Record & Authorization
+- **Total Eligible Flats:** {num_flats} | **Votes Recorded:** {total_votes} | **Yes:** {yes_votes} | **No:** {no_votes}
+- The RWA President and Secretary are hereby authorized to submit the joint VNM application on the BESCOM DSPV portal and invite quotes from MNRE-empaneled DCR solar vendors.
+"""
+
+    st.markdown(resolution_text)
     st.download_button(
-        "Download as a spreadsheet",
-        agreement.to_csv(index=False),
-        file_name=f"solarsabha-{kw}kw-ratio.csv",
-        mime="text/csv",
+        label="Download Official RWA Resolution (.md)",
+        data=resolution_text,
+        file_name="SolarSabha_RWA_Resolution.md",
+        mime="text/markdown",
+        type="primary",
     )
 
 
-live_result()
+# Support both direct page execution and function-call routing in app.py
+if __name__ == "__main__":
+    render_result_page()
