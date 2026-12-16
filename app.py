@@ -4,6 +4,10 @@ Run it with:  python -m streamlit run app.py
 """
 
 import streamlit as st
+from solar.flats import biggest_shared_plant_kw, load_flats
+import streamlit as st
+from solar.flats import biggest_shared_plant_kw, load_flats
+from solar.numbers import MIN_SHARED_PLANT_KW
 
 st.set_page_config(
     page_title="SolarSabha • Community Solar",
