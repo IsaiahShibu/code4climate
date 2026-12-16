@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 import anthropic
 
 from solar.finance import plan_text, size_answer, society_plan
+from solar.knowledge import MORE
 from solar.numbers import (
     AI_MODEL,
     GEMINI_MODEL,
@@ -42,7 +43,7 @@ READY = [
     ("Basics", "Is my building good for solar?", ["good for", "suitable", "enough space", "how much space", "how many panels"],
      f"You need open roof with no shade from about 9 AM to 3 PM. Every **{ROOF_M2_PER_KW} m²** fits about 1 kW, which makes "
      f"about **{UNITS_PER_KW_YEAR / 12:.0f} units a month** in Bengaluru.\n\nTry **Measure your roof** on this page to check your own building."),
-    ("Basics", "How does it cut my bill?", ["bill", "save", "saving", "rate", "tariff"],
+    ("Basics", "How does it cut my bill?", ["bill", "save", "saving", "reduce", "rate", "tariff"],
      f"Every solar unit you use is one you don't buy at **₹{RETAIL_RATE:.2f}**. Units left over at the end of the month are sold to BESCOM "
      f"for only about **₹{SURPLUS_RATE:.2f}**, so solar helps most when you use it yourself.\n\nThe fixed charge on your bill stays."),
     ("Basics", "I already get free power. Is it useful?", ["free power", "free electricity", "gruha", "jyothi"],
@@ -62,7 +63,7 @@ READY = [
      "2. Leave those parts empty. Even a little shade on one panel can pull down others wired with it.\n"
      "3. Ask the installer about small inverters or optimisers on each panel, which limit that loss.\n"
      "4. Use the parking area if the roof is too shaded."),
-    ("Problems", "Our panels make less power", ["less power", "low", "dropped", "not working", "stopped", "fault", "dust", "dirty", "clean", "dhool", "dhoolu"],
+    ("Problems", "Our panels make less power", ["less power", "low", "dropped", "not working", "stopped", "fault", "dust", "dusty", "dirty", "dhool", "dhoolu"],
      f"1. **Check the month.** It's normal for 1 kW to make about {WORST_MONTH:.0f} units in July but {BEST_MONTH:.0f} in March.\n"
      "2. **Look for dust or bird droppings** and have the panels cleaned early in the morning, when they're cool.\n"
      "3. **Look for new shade**, such as a grown tree or a new tank.\n"
@@ -71,7 +72,7 @@ READY = [
     ("Problems", "No power during a power cut", ["power cut", "outage", "current goes", "no current", "current illa", "current hoyt", "bijli nahi", "light gone", "backup", "battery"],
      "That's normal. Ordinary rooftop solar switches off in a power cut, so it can't send power into lines that people may be repairing.\n\n"
      "To keep lights or a lift running you need a battery and an inverter made for backup. Ask the installer to price this separately."),
-    ("Problems", "Will the roof leak?", ["leak", "water", "waterproof", "crack", "damage", "weight"],
+    ("Problems", "Will the roof leak?", ["leak", "leaking", "leakage", "water", "waterproof", "crack", "damage", "weight"],
      "It shouldn't, if it's fitted properly. Before work starts:\n\n"
      "1. Have an engineer check that the roof can carry the weight and the wind load.\n"
      "2. Fix old cracks and waterproofing first.\n"
@@ -125,7 +126,7 @@ READY = [
      "With net metering, a two-way meter counts what you take from the grid and what you send back. Over the month they cancel out, and you pay for the difference.\n\n"
      f"Power left over at the end of the month earns only about ₹{SURPLUS_RATE:.2f} a unit (our reading of the KERC 2026 rules), against ₹{RETAIL_RATE:.2f} when you buy. "
      f"So don't build more than you use. Flats can also share one plant of {MIN_SHARED_PLANT_KW} kW or more, with the units credited to each meter (virtual net metering). Confirm the current rules with BESCOM."),
-    ("", "Steps to get solar", ["steps", "process", "procedure", "how do we start", "how to start", "apply", "application", "documents", "paperwork", "how long does it take"],
+    ("", "Steps to get solar", ["steps", "process", "procedure", "how do we start", "how to start", "apply", "application", "documents", "paperwork", "how long does approval take"],
      "1. **Agree to explore it** at a meeting, and write it in the minutes.\n2. **Get a roof check and three quotes** for the same size.\n3. **Approve one** at a general meeting, with how it's paid and shared.\n"
      "4. **Apply to BESCOM** for the connection. The installer usually does this.\n5. **Build it**, then BESCOM inspects and fits the two-way meter.\n6. **Claim the subsidy** once it's running.\n\n"
      "Keep the last 12 bills, the association's registration and the meeting minutes ready. Ask each installer for dates in writing."),
@@ -133,25 +134,25 @@ READY = [
      "The inverter turns the panels' power into the kind your building uses. It is usually a little smaller than the panels, because they rarely all hit full power together: often 1 kW of inverter for 1 to 1.3 kW of panels.\n\n"
      "**One big inverter** is cheapest for an open, unshaded roof. **Small ones under each panel, or optimisers,** cost more but help when there is shade or the roof faces several ways.\n\n"
      "It is the part most likely to need replacing within the 25 years, so ask its warranty and the price of a new one."),
-    ("", "Which panels to buy", ["which panel", "type of panel", "best panel", "mono", "poly", "bifacial", "topcon", "dcr", "brand", "made in india"],
+    ("", "Which panels to buy", ["which panel", "type of panel", "best panel", "mono", "monocrystalline", "poly", "polycrystalline", "bifacial", "topcon", "dcr", "brand", "made in india"],
      f"Most new plants use **monocrystalline** panels of around {PANEL_WATTS} W. **Bifacial** ones also catch light from below, which helps over a pale roof or a car park.\n\n"
      "To claim the central subsidy the panels must be Indian-made, called **DCR** panels. Ask for the model's datasheet, and check the same model is written in the contract."),
     ("", "Warranty", ["warranty", "guarantee", "lifespan", "how long do panels last", "life of", "years do"],
      f"Plants are planned for {PLANT_LIFE_YEARS} years. Ask for three warranties in writing: on the **panel itself**, on its **power output** (often about 25 years), and on the **inverter** (often 5 to 10 years).\n\n"
      "Ask who pays for removing and refitting a faulty part, and what happens if the installer closes down."),
-    ("", "Cloudy and rainy days", ["cloud", "rainy", "monsoon", "winter", "rain", "night"],
+    ("", "Cloudy and rainy days", ["cloud", "raining", "rainy", "monsoon", "winter", "rain", "night"],
      f"Panels still work under cloud, but make less. In Bengaluru 1 kW makes about {WORST_MONTH:.0f} units in July and {BEST_MONTH:.0f} in March, and nothing at night. "
      "Our savings already count every month's weather. The grid covers the rest, so your lights don't change."),
     ("", "Choosing an installer", ["installer", "vendor", "contractor", "company should", "quotation", "quote", "choose a company"],
      "Ask each one for:\n\n1. The same plant size, with panel and inverter models named.\n2. Units it should make in a year, and what they pay if it falls short.\n3. The frame design, with an engineer's sign-off.\n4. Leak repair and yearly service in writing.\n5. Two societies you can phone.\n\n"
      "Pay in stages, and keep the last part until the meter is running. Be careful with a quote far below the others."),
-    ("", "Charging electric cars", ["electric car", "ev ", "ev?", "charging", "charger", "scooter"],
+    ("", "Charging electric cars", ["electric car", "ev", "charging", "charger", "scooter"],
      "Solar and daytime charging go well together, because you use the power as it's made. Give chargers their own meter or a paid app, so the cost falls on the people who use them.\n\n"
      "Have an electrician check the building's sanctioned load first. A few chargers can need more than the building now has."),
-    ("", "Wind and storms", ["wind", "storm", "cyclone", "fly away", "hail", "strong enough", "structure"],
+    ("", "Wind and storms", ["wind", "windy", "storm", "cyclone", "fly away", "hail", "strong enough", "structure"],
      "A good frame is designed for your area's wind speed and your building's height. Ask for a structural engineer's certificate that covers both the frame and the roof, and ask what wind speed it was designed for.\n\n"
      "After a big storm, have the installer check the bolts. Don't go up while it's windy."),
-    ("", "Lightning and fire safety", ["lightning", "fire", "safe", "danger", "shock", "spark", "burn"],
+    ("", "Lightning and fire safety", ["lightning", "fire", "safe", "safety", "danger", "shock", "spark", "burn", "burning", "burnt"],
      "Panels don't protect the building from lightning. The plant needs its **own lightning arrester and earthing**, tested every year.\n\n"
      "Make sure there is a clearly marked switch to cut the panels off, and that the guard knows where it is. If you see sparks, smoke or burnt wires, keep everyone away and call **112**. Don't throw water on it: panels make power whenever there is light."),
     ("", "Loans", ["loan", "emi", "finance", "bank", "no money", "can't afford", "borrow", "funds"],
@@ -160,8 +161,9 @@ READY = [
     ("", "Tenants, sales and moving out", ["tenant", "sell my flat", "selling", "moving out", "owner", "new buyer"],
      "If the plant only runs the common areas, nothing changes when someone moves: everyone's maintenance is lower.\n\n"
      "If flats paid for their own share, write down now that the share goes with the flat. An owner with a tenant can keep the saving, or pass it on and say so in the rent agreement."),
-    ("", "kW and units", ["what is a kw", "what is kw", "what is a unit", "difference between", "meaning", "kwh"],
+    ("", "kW and units", ["what is a kw", "what is kw", "what is a unit", "difference between kw", "meaning", "kwh"],
      f"**kW** is size: how much power the plant can make at one moment in full sun. **A unit** (kWh) is amount: what your bill counts.\n\n1 kW of panels makes about {UNITS_PER_KW_YEAR / 12:.0f} units a month in Bengaluru, enough for a fridge and some lights and fans."),
+    *MORE,  # small talk, solar basics and this project: see knowledge.py
 ]
 
 RULES = """You are Sabha, the friendly helper on SolarSabha, a student project that helps people in Indian apartment buildings decide about solar on their shared roof and parking.
@@ -172,6 +174,8 @@ You can help with anything they ask. You are at your best in three jobs:
 1. Money. Work out cost, subsidy, yearly saving, payback and each flat's share from the facts below, and show the steps so they can check. Compare buying (CAPEX) with a company owning it (RESCO). Say which numbers are estimates. This is general information, not personal investment advice.
 2. Getting neighbours to agree. Give words they can really say, for a meeting, a WhatsApp message or a talk with one person. Be warm, listen to the worry behind the objection, and never suggest tricking, shaming or pressuring anyone. Tell them the honest downsides too.
 3. Fixing problems. Say the most likely cause, what they can safely check, and who to call. If you can't tell without one more detail, ask for it.
+
+You also speak for this project. If someone, perhaps a judge, asks about the problem statement, the solution, how it works, its data or its limits, answer from the facts below, plainly and honestly. Only the title of the problem statement is official; the rest is how the team understands it. Greet people back warmly and briefly.
 
 Keep answers short: under 150 words for most, up to 300 for a speech or a money plan. Use short numbered steps when there is something to do.
 
@@ -200,7 +204,7 @@ def facts():
         f"Gruha Jyothi homes can get up to {GRUHA_JYOTHI_UNITS} units free, so solar saves them much less.",
         f"Panels can cut daytime heat reaching the roof by about {ROOF_HEAT_CUT:.0%} and cool the ceiling by up to {CEILING_COOLER_C} C (measured in San Diego, not Bengaluru).",
         "A shared roof or car park needs the association's permission. BESCOM must confirm that a parking roof qualifies.",
-        "This page has: Measure your roof (satellite map), a 3D block, a with and without solar comparison, and a month-by-month bill.",
+        "This site has: a 3D view of any address with and without panels, Measure your roof (satellite map), a cleaning alert page, real societies with sources, a with and without solar comparison, and a month-by-month bill.",
     ]
     lines.append("A caution from Chennai: a 10-flat block with 10 kW exported 1,000 of its 1,400 units, paid Rs 4,750 in network charges, and its bill went up (CAG workshop, 2025). Size the plant to daytime use.")
     answers = [f"Q: {question}\nA: {answer}" for _, question, _, answer in READY]
@@ -212,19 +216,29 @@ def plan_line(kw):
     return f"{kw} kW costs Rs {plan['cost']:,.0f}, subsidy Rs {plan['subsidy']:,.0f}, saves Rs {plan['saving']:,.0f} a year, pays back in {plan['payback']:.1f} years"
 
 
+def mentions(text, word):
+    """Is this word in the text? Long words may carry an ending ("install" finds
+    "installer"). Short ones must stand alone, so "hi" isn't found in "Hindi"."""
+    ending = r"(?:s|es)?\b" if len(word) <= 4 else ""
+    return re.search(rf"(?<!\w){re.escape(word)}{ending}", text) is not None
+
+
 def ready_answer(question):
     """The best answer we can give without the AI, or None.
 
     First the sums, if there's a size in the question. Then the ready-made answer
     whose words fit best. Longer matches count for more, so "power cut" beats "stopped".
     """
+    for _, title, _, answer in READY:
+        if question.strip().lower() == title.lower():  # one of the buttons
+            return answer
     worked_out = size_answer(question)
     if worked_out:
         return worked_out
     text = f" {question.lower()} "
     best, best_score = None, 0
-    for _, title, words, answer in READY:
-        score = 1000 if text.strip() == title.lower() else sum(len(word) for word in words if re.search(rf"\b{re.escape(word)}", text))
+    for _, _, words, answer in READY:
+        score = sum(len(word) for word in words if mentions(text, word))
         if score > best_score:
             best, best_score = answer, score
     return best

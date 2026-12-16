@@ -1,11 +1,13 @@
 """What a shared plant costs a society, and when it pays for itself."""
 
 import re
+from math import ceil
 
 from solar.money import balance_by_year, plant_cost, rupees
 from solar.numbers import (
     COST_PER_KW,
     MAINTENANCE_SHARE,
+    PANEL_WATTS,
     PLANT_LIFE_YEARS,
     RETAIL_RATE,
     ROOF_M2_PER_KW,
@@ -67,9 +69,15 @@ def number_before(words, text):
 def size_answer(question):
     """Do the sums if the question has a size in it: kW, units a month, or roof area."""
     text = question.lower()[:500]
+    if re.search(r"\brun\b", text):  # "can 1 kW run an AC?" isn't asking for a plan
+        return None
     flats = number_before("flats?|homes|houses|apartments|families|members", text)
     flats = int(flats) if flats and 1 <= flats <= 20_000 else None
     kw = number_before(r"kw(?!h)|kilo ?watt(?!.?h)", text)
+    if kw and 1 <= kw <= 5000 and re.search(r"how many panels|number of panels|how much (?:space|area|roof)", text):
+        panels = ceil(kw * 1000 / PANEL_WATTS)
+        return (f"**{kw:g} kW** needs about **{panels:,} panels** of {PANEL_WATTS} W, and about **{kw * ROOF_M2_PER_KW:,.0f} m²** of sunny roof. "
+                f"It would make about {kw * UNITS_PER_KW_YEAR / 12:,.0f} units a month in Bengaluru.")
     if kw and 1 <= kw <= 5000:
         return plan_text(society_plan(kw, flats))
 

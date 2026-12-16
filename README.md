@@ -47,6 +47,7 @@ Run the tests with `python -m pytest`.
 | `solar/page3d.py` | Puts the 3D page together safely |
 | `solar/scenekit.js` | Sun, moon, sky and panels for the 3D view |
 | `solar/dust.py`, `solar/weather.py`, `views/cleaning.py` | Cleaning alert: the dust model, live weather, and the page |
+| `solar/knowledge.py` | What Sabha knows about solar basics and this project |
 | `solar/surroundings.py` | Reads a description of the surroundings and judges the dust |
 | `solar/reminder.py` | The calendar links and alarm file |
 | `views/examples.py` | South City and the other real examples |
@@ -107,7 +108,7 @@ GEMINI_API_KEY = "your key here"      # free to start, from aistudio.google.com
 ANTHROPIC_API_KEY = "your key here"   # paid, from platform.claude.com
 ```
 
-On Gemini's free tier, Google may use the questions to improve its products. Without a key, Sabha still does sums and answers about 30 topics in English.
+On Gemini's free tier, Google may use the questions to improve its products. Without a key, Sabha still does sums and answers about 60 topics in English, from solar basics to this project itself.
 
 - Roof heat figures: Dominguez, Kleissl and Luvall (2011), summarised by UC San Diego: https://jacobsschool.ucsd.edu/news/release?id=1094
 - Monthly sunlight: PVGIS (European Commission), PVcalc v5.3, saved in `data/pvgis-bengaluru.json`: https://re.jrc.ec.europa.eu

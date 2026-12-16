@@ -136,3 +136,55 @@ def test_an_odd_question_without_ai_still_gets_something_useful():
     app.button(key="assistant-toggle").click().run()
     app.chat_input[0].set_value("write a poem about mangoes").run()
     assert "Work out a plan" in app.chat_message[-1].markdown[0].value
+
+
+@pytest.mark.parametrize("asked, expected", [
+    ("hi", "I'm Sabha"),
+    ("Hello there", "I'm Sabha"),
+    ("thanks a lot", "Happy to help"),
+    ("who are you", "assembly"),
+    ("what is solar energy?", "silicon"),
+    ("how do solar panels work", "silicon"),
+    ("what is your problem statement", "Problem 10"),
+    ("which problem are you solving", "Problem 10"),
+    ("what is your solution", "takes a building"),
+    ("what does this website do?", "takes a building"),
+    ("what is solar sabha", "takes a building"),
+    ("how is it different from other solar websites", "decide together"),
+    ("how accurate is your data", "KERC"),
+    ("what are the limitations of your project", "by month"),
+    ("who made this", "Code4Climate"),
+    ("what technology did you use", "three.js"),
+    ("is this scalable to other cities", "Bengaluru's"),
+    ("is my data safe", "no sign-up"),
+    ("what are the disadvantages of solar", "at the start"),
+    ("can 1 kw run an AC", "average day"),
+    ("what is bescom", "Bengaluru's electricity"),
+    ("do panels work better in hot weather", "light"),
+    ("can i install it only for my flat", "belongs to everyone"),
+    ("difference between on grid and off grid", "Hybrid"),
+    ("how to clean the panels", "soft cloth"),
+    ("is solar good for the environment", "coal"),
+    ("water is leaking from terrace", "waterproofing"),
+    ("why are our panels dusty and making less power", "Check the month"),
+    ("how do i convince my neighbours", "association meeting"),
+    ("how can we reduce our bill", "Every solar unit"),
+    ("why did you choose this problem", "a whole meeting"),
+    ("how long will it take to install", "in writing"),
+    ("is this real time data", "**Live:**"),
+    ("how will you earn money from this", "free student project"),
+    ("what is dust alert", "worth a clean"),
+    ("show me real examples", "South City"),
+    ("how many panels for 10 kw", "19 panels"),  # 10,000 W / 546 W = 18.3, so 19
+])
+def test_everyday_questions_reach_the_right_answer(asked, expected):
+    assert expected in helper.ready_answer(asked)
+
+
+def test_short_words_must_stand_alone():
+    assert not helper.mentions("i speak hindi", "hi")
+    assert helper.mentions("two evs here", "ev") and not helper.mentions("every day", "ev")
+
+
+def test_the_ai_knows_the_project_too():
+    assert "Problem 10" in helper.facts() and "takes a building" in helper.facts()
