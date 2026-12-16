@@ -8,7 +8,7 @@ borderColor = "#E7E0CC"
 showWidgetBorder = true
 baseRadius = "large"
 # Anek is an Indian type family. Its matching Kannada, Tamil and other letters are loaded in
-# solar/page_frame.html, because Streamlit accepts only one font here.
+# frontend/web/page_frame.html, because Streamlit accepts only one font here.
 font = "'Anek Latin':https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..800&display=swap"
 
 [theme.sidebar]
