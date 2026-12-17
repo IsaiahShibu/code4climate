@@ -4,14 +4,19 @@ Shows the people in an apartment block what rooftop and parking solar would do f
 
 Built at Code4Climate (AAVARTAN 2026), 16-17 December 2026, for Problem 10: Rooftop Solar Feasibility and Community Decision Support.
 
+**Team 11:** MV Sreelakshmi, Edwin Joji, Gladwin Biju, Isaiah Shibu Devasia
+
+**Built with:** Python and Streamlit, plus JavaScript, HTML and CSS for the 3D view (three.js) and the satellite map.
+
 ## What it does
 
 1. **Your space and benefits:** what a roof and a car park could hold, and why it helps.
-2. **See it in 3D:** paste a Google Maps link or type any address. It builds the real streets and buildings from OpenStreetMap, finds the roofs, sets panels on them, and shows the kW, savings and CO2. The sun, sunset and night follow the real sun path.
-3. **Measure your roof:** outline a building on a satellite map and get the kW, panels and units a month.
+2. **See it in 3D:** paste a Google Maps link or type any address and pick a suggestion. It builds the real streets and buildings from OpenStreetMap, finds the roofs, sets panels on them, and shows the kW, savings and CO2. Pick a date on the calendar, and the sun, sunset and night follow the real sun path.
+3. **Measure your roof:** search for your address to select the whole building, click it with *Auto outline*, or mark the corners yourself. You get the kW, panels and units a month.
 4. **Cleaning alert:** live dust, air quality and rain for any address, your surroundings in your own words, a cleaning log, the power dust is costing, the best day to clean, and Google, Apple or Outlook calendar.
 5. **Real examples:** L&T South City in detail, then 25 more societies from six cities that went solar, each with its source.
-6. **Ask Sabha:** a talking helper in 19 languages, with an on-screen keyboard for each, for money plans, problems and convincing neighbours.
+6. **Ask Sabha:** a talking helper in 19 languages, with an on-screen keyboard for each, for money plans, problems and convincing neighbours. Languages other than English need the live AI (see *AI use*).
+7. **Feedback:** a button that opens a ready-made email to our team.
 
 Buttons make a soft click and a small vibration. The speaker button turns both off.
 
@@ -24,7 +29,7 @@ Apartments have empty roofs, but rooftop solar projects get stuck. Shade is hard
 ## How to use it, step by step
 
 1. **See it:** paste a Google Maps link or type an address, then press *With solar*.
-2. **Measure it:** outline your roof on the satellite map to get the kW, panels and units.
+2. **Measure it:** search for your building, or outline its roof on the satellite map, to get the kW, panels and units.
 3. **Compare it:** open *With and without solar*, then enter two numbers from your own bill.
 4. **Ask about it:** ask Sabha something like *60 kW for 40 flats*, or *My neighbours don't agree*.
 5. **Check it:** read what real societies built, paid and saved.
@@ -49,13 +54,21 @@ Apartments have empty roofs, but rooftop solar projects get stuck. Shade is hard
 
 Every fixed number and its source is in `backend/numbers.py`.
 
+## What it can't do yet
+
+- Shade is worked out only for our sample roof, not for the address you type.
+- Solar is matched to use by month. The real rule matches by time of day, so homes that use most power in the evening would save less.
+- *With and without solar* and *Your month with solar* compare bills only. They don't count the cost of the plant.
+- There is no voting, and no side-by-side comparison of ways to share the power. That is what we would build next.
+- The 3D view needs the building to be drawn on OpenStreetMap, and many heights are guessed.
+
 ## Set up and run
 
 You need Python 3.12 or newer.
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
