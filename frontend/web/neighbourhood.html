@@ -14,15 +14,24 @@
   .facts div { display: flex; flex-direction: column; }
   .facts p { margin: 6px 0 0; font-size: 12.5px; color: #55665F; }
   .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .bar button, .bar select { border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: #FFFDF7; color: #16302B; }
+  .bar button { border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: #FFFDF7; color: #16302B; }
   .both { display: flex; border-radius: 10px; overflow: hidden; } .both button { border-radius: 0; }
   .bar button[aria-checked="true"], .bar button[aria-pressed="true"] { background: #FBBF24; color: #0B2B28; }
   .bar .round { min-width: 44px; padding: 0; font-size: 20px; }
-  .bar button:focus-visible, .bar select:focus-visible, input:focus-visible { outline: 3px solid #FBBF24; outline-offset: 2px; }
+  .bar button:focus-visible, #calendar :focus-visible, input:focus-visible { outline: 3px solid #FBBF24; outline-offset: 2px; }
+  #calendar { position: absolute; z-index: 5; left: 12px; top: 12px; width: 280px; padding: 10px; border-radius: 12px; background: #FFFDF7; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+  #calendar[hidden] { display: none; }
+  #calendar .top { display: flex; gap: 6px; margin-bottom: 6px; }
+  #calendar select { flex: 1; } #calendar input { width: 76px; }
+  #calendar button, #calendar select, #calendar input { font: inherit; font-size: 14px; border: 1px solid #E7E0CC; border-radius: 8px; background: #fff; color: #16302B; min-height: 34px; cursor: pointer; }
+  #days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; }
+  #days button { border: 0; padding: 0; }
+  #days button[aria-pressed="true"] { background: #FBBF24; font-weight: 700; }
+  #calendar button:disabled { opacity: .3; cursor: default; }
   .day { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 14px 5px; border-radius: 10px; background: #0B2B28; color: #FFFDF7; }
   .day input { width: 100%; margin: 0; height: 24px; accent-color: #FBBF24; }
   #sunnote { font-size: 13px; line-height: 1.3; min-height: 1.3em; }
-  @media (max-width: 600px) { .facts dl { grid-template-columns: 1fr 1fr; } .facts dd { font-size: 17px; } .facts h2 { font-size: 15px; } .facts { padding: 8px 12px; } .facts p { display: none; } .bar button, .bar select { padding: 0 11px; font-size: 14px; } .bar { gap: 6px; } }
+  @media (max-width: 600px) { .facts dl { grid-template-columns: 1fr 1fr; } .facts dd { font-size: 17px; } .facts h2 { font-size: 15px; } .facts { padding: 8px 12px; } .facts p { display: none; } .bar button { padding: 0 11px; font-size: 14px; } .bar { gap: 6px; } }
 </style>
 <script type="importmap">__IMPORTS__</script>
 </head>
@@ -38,6 +47,15 @@
   </dl>
   <p>Click a roof to add or remove it.</p>
 </div>
+<div id="calendar" role="dialog" aria-label="Pick a date" hidden>
+  <div class="top">
+    <button id="month-back" aria-label="Previous month">‹</button>
+    <select id="month" aria-label="Month"></select>
+    <input id="year" type="number" aria-label="Year">
+    <button id="month-next" aria-label="Next month">›</button>
+  </div>
+  <div id="days"></div>
+</div>
 <div class="bar">
   <div class="both" role="radiogroup" aria-label="Solar panels">
     <button id="without" role="radio" aria-checked="true">Without solar</button><button id="with" role="radio" aria-checked="false">With solar</button>
@@ -46,16 +64,14 @@
   <button class="round" id="far" aria-label="Zoom out">−</button>
   <button id="photo" aria-pressed="false">Satellite ground</button>
   <button id="play" aria-pressed="false">Play day and night</button>
-  <select id="season" aria-label="Time of year">
-    <option value="0">21 March</option><option value="23.45">21 June</option><option value="-23.45">21 December</option>
-  </select>
+  <button id="date" aria-haspopup="dialog" aria-expanded="false"></button>
   <div class="day"><input type="range" id="hour" min="0" max="24" step="0.25" value="10" aria-label="Time of day"><span id="sunnote"></span></div>
 </div>
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "OrbitControls";
 import { RoomEnvironment } from "RoomEnvironment";
-import { addSky, batch, panelField, panelMaterials, run, skyControls } from "scenekit";
+import { addSky, batch, panelField, panelMaterials, run, skyControls, datePicker } from "scenekit";
 
 const data = __DATA__;
 const FH = data.floorHeight, $ = id => document.getElementById(id);
@@ -353,6 +369,7 @@ const sky = addSky(scene, { changed(now) {
   bar?.show(now);
 } });
 bar = skyControls(sky, still);
+datePicker(sky);
 sky.set({ hour: 10 });
 
 const moving = new Set([...cars.map(c => c.group), ...roofs.map(r => r.rim), streets, pools]);

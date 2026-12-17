@@ -86,7 +86,76 @@ export function addSky(scene, { reach = 150, tilt = 0, hour = 10, panelTilt = 0.
   return { state, set(change) { Object.assign(state, change); place(); } };
 }
 
-// Connects the slider, the season and the play button to the sky.
+// How far north (+) or south (-) of the equator the sun is on a date, in degrees.
+// Cooper's formula: 23.45 x sin(360 x (284 + day of the year) / 365).
+export function sunTilt(date) {
+  const day = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000);
+  return 23.45 * Math.sin(2 * Math.PI * (284 + day) / 365);
+}
+
+// A drop-down calendar: today or any later date. Picking one moves the sun.
+export function datePicker(sky) {
+  const $ = id => document.getElementById(id);
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const two = n => String(n).padStart(2, "0");
+  const written = date => `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}`;
+  const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  let chosen = today, shown = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  const open = on => {
+    $("calendar").hidden = !on;
+    $("date").setAttribute("aria-expanded", on);
+  };
+  const pick = date => {
+    chosen = date;
+    $("date").textContent = `📅 ${written(date)}`;
+    $("date").setAttribute("aria-label", `Date: ${written(date)}. Change it`);
+    sky.set({ tilt: sunTilt(date) });
+  };
+  const draw = () => {
+    const year = shown.getFullYear(), month = shown.getMonth();
+    const first = new Date(today.getFullYear(), today.getMonth(), 1);
+    for (const choice of $("month").options) choice.disabled = year === first.getFullYear() && Number(choice.value) < first.getMonth();
+    $("month").value = month;
+    $("year").value = year;
+    $("month-back").disabled = shown <= first;
+    $("days").replaceChildren(...["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(name => Object.assign(document.createElement("span"), { textContent: name })));
+    const gap = (new Date(year, month, 1).getDay() + 6) % 7;   // the week starts on Monday
+    for (let i = 0; i < gap; i++) $("days").append(document.createElement("span"));
+    for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+      const date = new Date(year, month, day);
+      const button = Object.assign(document.createElement("button"), { textContent: day, disabled: date < today });
+      button.setAttribute("aria-label", written(date));
+      button.setAttribute("aria-pressed", date.getTime() === chosen.getTime());
+      button.onclick = () => { pick(date); open(false); $("date").focus(); };
+      $("days").append(button);
+    }
+  };
+  const go = (year, month) => {   // never to a month before this one
+    const asked = new Date(year, month, 1), first = new Date(today.getFullYear(), today.getMonth(), 1);
+    shown = asked < first ? first : asked;
+    draw();
+  };
+  $("month").replaceChildren(...names.map((name, i) => new Option(name, i)));
+  $("year").min = today.getFullYear();
+  $("month").onchange = () => go(shown.getFullYear(), Number($("month").value));
+  $("year").onchange = () => go(Math.max(today.getFullYear(), Math.min(Number($("year").value) || 0, 9999)), shown.getMonth());
+  $("month-back").onclick = () => go(shown.getFullYear(), shown.getMonth() - 1);
+  $("month-next").onclick = () => go(shown.getFullYear(), shown.getMonth() + 1);
+  $("date").onclick = () => {
+    if ($("calendar").hidden) { go(chosen.getFullYear(), chosen.getMonth()); }
+    open($("calendar").hidden);
+    if ($("calendar").hidden) return;
+    // Sit just above the date button, without leaving the picture.
+    const button = $("date").getBoundingClientRect(), box = $("calendar").getBoundingClientRect();
+    $("calendar").style.left = `${Math.max(12, Math.min(button.left, innerWidth - box.width - 12))}px`;
+    $("calendar").style.top = `${Math.max(12, button.top - box.height - 6)}px`;
+  };
+  addEventListener("keydown", event => { if (event.key === "Escape") open(false); });
+  pick(today);
+}
+
+// Connects the slider and the play button to the sky.
 export function skyControls(sky, still) {
   const $ = id => document.getElementById(id);
   const clock = hour => { const h = Math.floor(hour) % 24; return `${(h + 11) % 12 + 1}:${String(Math.floor(hour * 4) % 4 * 15).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
@@ -97,7 +166,6 @@ export function skyControls(sky, still) {
     $("play").setAttribute("aria-pressed", on);
   };
   $("hour").oninput = () => { play(false); sky.set({ hour: Number($("hour").value) }); };
-  $("season").onchange = () => sky.set({ tilt: Number($("season").value) });
   $("play").onclick = () => play(!playing);
   return {
     show({ hour, height, square }) {
