@@ -425,10 +425,13 @@ export default function ({ data, parentElement, setStateValue }) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         go({ name: "My location", lat: coords.latitude, lon: coords.longitude });
-        say(`You're within about ${Math.round(coords.accuracy)} m of the pin. Drag the map to your roof.`);
+        const metres = Math.round(coords.accuracy), next = data.searchOnly ? "Click your roof" : "Drag the map to your roof";
+        say(metres > 40
+          ? `Your device only knows where you are to within about ${metres} m, so this may not be your building. Type your address for an exact result.`
+          : `You're within about ${metres} m of the pin. ${next} if this isn't it.`);
       },
       () => say("Couldn't get your location. Allow it in the browser, or type your address."),
-      { enableHighAccuracy: true, timeout: 15000 });
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });   // a fresh fix, not an old one
   });
   box.onfocus = () => { if (!box.value) show(data.places || []); };
   box.onblur = () => show([]);

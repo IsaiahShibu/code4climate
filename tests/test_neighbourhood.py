@@ -117,3 +117,17 @@ def test_unrelated_results_are_not_shown():
     assert not place.looks_like("Brigade Petunia", "Petu Cafe, Mandla")
     assert place.looks_like("christ university kengeri campus", "Chirst University - Kengeri Campus")
     assert not place.looks_like("zzqxv blorp bangalore", "Bangalore, Karnataka")
+
+
+def test_a_search_selects_only_the_building_at_the_spot():
+    def box(x, size):
+        outline = [(x - size, -size), (x + size, -size), (x + size, size), (x - size, size)]
+        return {"outline": outline, "home": True, "area": (2 * size) ** 2, "floors": 3}
+
+    mine, big_neighbour = box(0, 8), box(80, 30)
+    find_roofs([big_neighbour, mine], searched_spot=True)
+    assert mine["picked"] and not big_neighbour["picked"]
+
+    far = box(200, 30)
+    find_roofs([far], searched_spot=True)
+    assert not far["picked"]  # nothing close by, so nothing is selected

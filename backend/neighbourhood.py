@@ -28,6 +28,7 @@ HOMES |= {"college", "university", "school"}  # campus roofs can take panels too
 STREETS = {"trunk", "primary", "secondary", "tertiary", "residential", "living_street", "unclassified", "service"}
 MOST_ROOFS, PICKED_AT_FIRST = 20, 6  # roofs that can take panels, and how many start with them
 SAME_SPOT_M = 30  # a searched spot this close to a building means that building
+PICK_WITHIN_M = 60  # after a search, don't select a building farther away than this
 
 
 def fetch_map(lat, lon):
@@ -119,36 +120,61 @@ def leave_room(spots, outline):
     return sorted(outside_first[: int(len(spots) * USABLE_SHARE)], key=lambda spot: (spot[1], spot[0]))
 
 
-def find_roofs(buildings):
-    """Mark the homes nearest the spot as roofs for panels, the likeliest ones picked."""
-    def distance(building):
-        return 0 if inside(0, 0, building["outline"]) else min(hypot(*corner) for corner in building["outline"])
+def metres_to(building):
+    """Metres from the spot (0, 0) to the building: 0 inside, else to its nearest wall."""
+    outline = building["outline"]
+    if inside(0, 0, outline):
+        return 0
+    gaps = []
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+        dx, dy = bx - ax, by - ay
+        along = max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy or 1)))
+        gaps.append(hypot(ax + along * dx, ay + along * dy))
+    return min(gaps)
 
+
+def find_roofs(buildings, searched_spot=False):
+    """Mark the buildings that can take panels, and pick some to start with.
+
+    After a search only the building at the spot is picked. On the opening page,
+    several of the biggest ones near the spot are.
+    """
     # The building you searched for counts even if it isn't a home (a college, a mall).
-    searched = min(buildings, key=distance, default=None)
-    if searched and distance(searched) <= SAME_SPOT_M:
+    searched = min(buildings, key=metres_to, default=None)
+    if searched and metres_to(searched) <= SAME_SPOT_M:
         searched["searched"] = True
     else:
         searched = None
 
-    homes = [b for b in buildings if b is searched or (b["home"] and b["area"] >= 60 and distance(b) < 270)]
-    near = min((distance(b) for b in homes), default=0) + 150  # in a big complex the pin can be far from every tower
-    roofs = sorted(homes, key=lambda b: (b is not searched, -b["area"]))[:MOST_ROOFS]  # the searched one, then the biggest
-    here = [b for b in roofs if distance(b) == 0]
-    big_enough = (here or sorted(roofs, key=lambda b: -b["area"]) or [{"area": 0}])[0]["area"] / 4
-    left = PICKED_AT_FIRST
+    homes = [b for b in buildings if b is searched or (b["home"] and b["area"] >= 60 and metres_to(b) < 270)]
+    if searched_spot:
+        roofs = sorted(homes, key=metres_to)[:MOST_ROOFS]  # the nearest, so yours can be clicked
+    else:
+        roofs = sorted(homes, key=lambda b: (b is not searched, -b["area"]))[:MOST_ROOFS]
     for building in roofs:
         building["panels"] = leave_room(panel_spots(building["outline"]), building["outline"])
-        wanted = building is searched or (distance(building) < near and building["area"] >= big_enough)
-        building["picked"] = bool(building["panels"]) and left > 0 and wanted
-        left -= building["picked"]
+        building["picked"] = False
+
+    if searched_spot:
+        nearest = min(roofs, key=metres_to, default=None)
+        if nearest and metres_to(nearest) <= PICK_WITHIN_M and (searched is None or nearest is searched):
+            nearest["picked"] = bool(nearest["panels"])
+    else:
+        near = min((metres_to(b) for b in homes), default=0) + 150  # in a big complex the pin can be far from every tower
+        here = [b for b in roofs if metres_to(b) == 0]
+        big_enough = (here or sorted(roofs, key=lambda b: -b["area"]) or [{"area": 0}])[0]["area"] / 4
+        left = PICKED_AT_FIRST
+        for building in roofs:
+            wanted = building is searched or (metres_to(building) < near and building["area"] >= big_enough)
+            building["picked"] = bool(building["panels"]) and left > 0 and wanted
+            left -= building["picked"]
     return [b for b in roofs if b["panels"]]
 
 
 def build_place(lat, lon, name, elements):
     """The whole scene for one spot, or None if no homes are mapped there."""
     place = read_map(elements, lat, lon)
-    if not find_roofs(place["buildings"]):
+    if not find_roofs(place["buildings"], searched_spot=True):
         return None
     return {**place, "name": name, "centre": [lat, lon], "pin": True}
 
