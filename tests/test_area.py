@@ -47,3 +47,21 @@ def test_bad_outlines_from_the_browser_are_dropped():
     assert safe_shapes("nonsense") == [] and safe_shapes(None) == []
     assert len(safe_shapes([good] * 1000)) == 30
     assert len(safe_shapes([[[12.9, 77.5]] * 5000])[0]) == 300
+
+
+def test_building_description_is_short_plain_text():
+    from backend.area import describe_building
+
+    found = {"name": "Tower A", "address": "Arekere", "kind": "apartments", "floors": "14"}
+    assert describe_building(found) == ["Building: Tower A", "Where: Arekere", "Type: apartments", "Floors: 14"]
+    assert describe_building({"kind": "yes", "name": 7}) == ["Building: no name on the map", "Floors: not on the map"]
+    assert describe_building("junk") == []
+
+
+def test_picked_search_result_is_checked():
+    from backend.area import picked_spot
+
+    assert picked_spot({"lat": 12.9, "lon": 77.5, "name": "Tower  A"}) == (12.9, 77.5, "Tower A", True)
+    assert picked_spot({"missing": True}) is None
+    assert picked_spot({"lat": "nan", "lon": 1, "name": "x"}) is None
+    assert picked_spot(None) is None

@@ -320,9 +320,20 @@ $("photo").onclick = () => {
   cars.forEach(car => { car.group.visible = !on; });   // toy cars look wrong on a real photo
 };
 
+// A red pin over the exact spot that was searched for (the middle of the scene)
+if (data.pin) {
+  const tallestHere = Math.max(3, ...data.buildings.filter(b => b.searched).map(b => b.floors));
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(4, 10, 16).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+  pin.position.set(0, tallestHere * FH + 14, 0);
+  scene.add(pin);
+}
+
 // Camera: far enough back to see the picked roofs
-const tallest = Math.max(...data.buildings.filter(b => b.picked).map(b => b.floors * FH), 10);
-const picked = data.buildings.filter(b => b.picked).flatMap(b => b.outline);
+// If you searched for one building, look at that one.
+const searched = data.buildings.filter(b => b.searched && b.picked);
+const inView = searched.length ? searched : data.buildings.filter(b => b.picked);
+const tallest = Math.max(...inView.map(b => b.floors * FH), 10);
+const picked = inView.flatMap(b => b.outline);
 const middle = picked.reduce(([x, y], [a, b]) => [x + a / picked.length, y + b / picked.length], [0, 0]);
 const wide = Math.max(45, ...picked.map(([x, y]) => Math.hypot(x - middle[0], y - middle[1])));
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 1700);

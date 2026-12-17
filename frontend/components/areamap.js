@@ -9,6 +9,7 @@ const ESRI = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServe
 const OSM = "https://api.openstreetmap.org/api/0.6/map.json";
 const OVERPASS = "https://overpass-api.de/api/interpreter";
 const views = new WeakMap();   // remembers each map between Streamlit reruns
+const tagsOf = new WeakMap();  // what the map says about each outline
 
 // Latitude and longitude to pixels on the whole-world map at this zoom, and back.
 function toPixels(lat, lon, zoom) {
@@ -72,6 +73,18 @@ async function closestPlaces(text) {
   });
 }
 
+// Words too common to tell one place from another.
+const COMMON = ["bangalore", "bengaluru", "india", "karnataka", "road", "street", "cross", "main", "near",
+                "apartment", "apartments", "society", "layout", "phase", "block", "flat", "building"];
+// Do the telling words appear in the result? Three or more words may miss one.
+// The first four letters are enough, so a wrong ending still counts.
+function looksLike(typed, option) {
+  const words = (typed.toLowerCase().match(/[a-z]{3,}/g) || []).filter(word => !COMMON.includes(word));
+  const label = `${option.name} ${option.detail}`.toLowerCase();
+  const found = words.filter(word => label.includes(word.slice(0, 4)));
+  return found.length >= words.length - (words.length > 2 ? 1 : 0);
+}
+
 // Places matching what has been typed, from all the searches.
 async function suggestions(text) {
   const replies = await Promise.allSettled([openStreetMapPlaces(text), esriPlaces(text), closestPlaces(text)]);
@@ -81,7 +94,7 @@ async function suggestions(text) {
   // Something with a number or a comma is an address, so the closest match goes on top.
   const ordered = /[\d,]/.test(text) ? [...closest, ...mixed] : [...mixed.slice(0, 6), ...closest, ...mixed.slice(6)];
   const seen = new Set();
-  return ordered.filter(option => {
+  return ordered.filter(option => looksLike(text, option)).filter(option => {
     const label = `${option.name}|${option.detail.split(",")[0]}`.toLowerCase();
     return seen.has(label) ? false : seen.add(label);
   }).slice(0, 8);
@@ -143,18 +156,29 @@ async function buildingsNear(lat, lon) {
     const nodes = new Map(reply.elements.filter(e => e.type === "node").map(e => [e.id, [e.lat, e.lon]]));
     const ways = new Map(reply.elements.filter(e => e.type === "way").map(e => [e.id, e]));
     const points = ring => ring.map(id => nodes.get(id));
-    const found = [...ways.values()].filter(way => way.tags?.building).map(way => points(way.nodes.slice(0, -1)));
+    const found = [...ways.values()].filter(way => way.tags?.building).map(way => {
+      const corners = points(way.nodes.slice(0, -1));
+      tagsOf.set(corners, way.tags);
+      return corners;
+    });
     for (const relation of reply.elements.filter(e => e.type === "relation" && e.tags?.building)) {
       const rings = role => joinRings(relation.members
         .filter(m => m.role === role && ways.has(m.ref)).map(m => ways.get(m.ref).nodes)).map(points);
-      for (const outer of rings("outer"))
-        found.push(rings("inner").filter(hole => inside(hole[0], outer)).reduce(cutHole, outer));
+      for (const outer of rings("outer")) {
+        const corners = rings("inner").filter(hole => inside(hole[0], outer)).reduce(cutHole, outer);
+        tagsOf.set(corners, relation.tags);
+        found.push(corners);
+      }
     }
     return found;
   } catch {   // the backup server
     const query = `[out:json][timeout:10];way(around:80,${lat},${lon})[building];out geom;`;
     const reply = await (await fetch(`${OVERPASS}?data=${encodeURIComponent(query)}`)).json();
-    return reply.elements.map(way => way.geometry.slice(0, -1).map(point => [point.lat, point.lon]));
+    return reply.elements.map(way => {
+      const corners = way.geometry.slice(0, -1).map(point => [point.lat, point.lon]);
+      tagsOf.set(corners, way.tags);
+      return corners;
+    });
   }
 }
 
@@ -169,12 +193,12 @@ function metresTo([lat, lon], corners) {
   }));
 }
 
-// The building clicked on. Photo and map can be a few metres apart, so a click
-// just outside a wall (8 m or less) still counts.
-function pickBuilding(spot, buildings) {
+// The building at a spot. Photo and map can be a few metres apart, so a spot
+// just outside a wall (within "reach" metres) still counts.
+function pickBuilding(spot, buildings, reach = 8) {
   const hit = buildings.find(corners => inside(spot, corners));
   if (hit) return hit;
-  const close = buildings.filter(corners => metresTo(spot, corners) <= 8);
+  const close = buildings.filter(corners => metresTo(spot, corners) <= reach);
   return close.sort((a, b) => metresTo(spot, a) - metresTo(spot, b))[0];
 }
 
@@ -198,6 +222,7 @@ export default function ({ data, parentElement, setStateValue }) {
   }
   const $ = selector => parentElement.querySelector(selector);
   parentElement.querySelector(".wrap").classList.toggle("viewing", Boolean(data.viewOnly));
+  parentElement.querySelector(".wrap").classList.toggle("searching", Boolean(data.searchOnly));
   const pen = canvas.getContext("2d");
 
   function corner() {   // world pixel at the top left of the canvas
@@ -216,6 +241,7 @@ export default function ({ data, parentElement, setStateValue }) {
   }
   function draw() {
     const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+    if (!width) return;   // search-only: there is no map to draw
     if (canvas.width !== Math.round(width * ratio)) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
@@ -273,6 +299,36 @@ export default function ({ data, parentElement, setStateValue }) {
     send();
   }
 
+  // Tell Python about the selected building, so the page can describe it.
+  function tell(building, option = {}) {
+    const tags = building ? tagsOf.get(building) || {} : {};
+    setStateValue("found", building ? {
+      name: tags.name || option.name || "", address: option.detail || "",
+      kind: tags.building || "", floors: tags["building:levels"] || "",
+    } : null);
+  }
+  function mark(building, option) {
+    view.shapes.push(building);
+    view.done = true;
+    window.solarFeedback?.("done");
+    tell(building, option);
+    send();
+  }
+  // After a search, select the whole building at that place.
+  async function selectBuilding(option) {
+    const spot = [option.lat, option.lon], pin = view.pin;
+    say("Finding the whole building...");
+    let buildings;
+    try { buildings = await buildingsNear(...spot); }
+    catch { return say("The free map server didn't answer. Click the corners yourself."); }
+    if (view.pin !== pin) return;   // another search has started since
+    const hit = pickBuilding(spot, buildings, 40);
+    if (!hit) return say("No building is drawn on OpenStreetMap here. Click its corners yourself.");
+    view.shapes = [];
+    say("Whole building selected. Drag any corner to fit it, or click another with Auto outline.");
+    mark(hit, option);
+  }
+
   const press = (name, action) => { parentElement.querySelector(`[data-do="${name}"]`).onclick = action; };
   const say = text => { $(".note").textContent = text; };
   function setAuto(on) {   // stays on until pressed again, so several roofs can be picked
@@ -295,11 +351,8 @@ export default function ({ data, parentElement, setStateValue }) {
     if (same) return say("Already marked. Drag its corners to fit the roof.");
     if (!view.done && last().length) view.shapes.pop();   // drop a half-drawn shape
     if (view.shapes.length && !last().length) view.shapes.pop();
-    view.shapes.push(hit);
-    view.done = true;
-    window.solarFeedback?.("done");
     say("Outline added. Drag any corner to fit it to the roof.");
-    send();
+    mark(hit);
   }
 
   // Search box: suggestions while typing, Enter goes to the highlighted one.
@@ -324,16 +377,23 @@ export default function ({ data, parentElement, setStateValue }) {
       try { option = await esriPosition(option); }
       catch { return say("Couldn't get that place's position. Try another suggestion."); }
     }
+    if (data.searchOnly) {
+      say("");
+      return setStateValue("picked", { name: option.name, detail: option.detail, lat: option.lat, lon: option.lon });
+    }
     Object.assign(view, { lat: option.lat, lon: option.lon, zoom: option.wide ? 16 : 18, shapes: [[]], done: false,
                           pin: [option.lat, option.lon] });
     setAuto(false);
-    if (option.rough) say("This is the closest we have. Drag the map to your building.");
+    tell(null);
     send();
+    if (option.rough) say("This is the closest we have. Drag the map to your building.");
+    else await selectBuilding(option);
   }
   async function lookUp(text) {
     const spot = readCoordinates(text);
     if (spot) return [{ name: text, detail: "Go to these coordinates", lat: spot[0], lon: spot[1] }];
-    if (text.length < 3) return data.places || [];
+    if (!text) return data.places || [];
+    if (text.length < 3) return [];
     if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(text)) {
       say("Opening the Google Maps link...");
       view.link = `${text} ${Date.now()}`;   // the time lets the same link be tried again
@@ -342,7 +402,7 @@ export default function ({ data, parentElement, setStateValue }) {
     }
     try {
       const options = await suggestions(text);
-      say(options.length ? "" : "Not found. Find it on Google Maps and paste the link here.");
+      say(options.length ? "" : "Location not found. Check the spelling, or paste its Google Maps link.");
       return options;
     } catch {
       say("Search needs the internet. You can still paste coordinates.");
@@ -355,7 +415,7 @@ export default function ({ data, parentElement, setStateValue }) {
     view.link = null;
     const option = found && (await lookUp(found))[0];
     if (option) go(option);
-    else say("That link didn't open. Paste the long address from your browser instead.");
+    else say("Location not found. That link didn't open, so paste the long address from your browser.");
   }
   if (data.opened) useOpened(data.opened);
 
@@ -395,7 +455,11 @@ export default function ({ data, parentElement, setStateValue }) {
       clearTimeout(view.timer);
       const text = box.value.trim();   // don't use suggestions for older, shorter text
       const option = (view.optionsFor === text && view.options[view.picked]) || (await lookUp(text))[0];
-      if (option) go(option);
+      if (option) return go(option);
+      if (data.searchOnly && !view.link) {
+        say("");   // the page shows the message, once
+        setStateValue("picked", { missing: true });   // and clears the old 3D model
+      }
     }
   };
 
@@ -465,7 +529,7 @@ export default function ({ data, parentElement, setStateValue }) {
     view.done = false;
     send();
   });
-  press("clear", () => { view.shapes = [[]]; view.done = false; say(""); send(); });
+  press("clear", () => { view.shapes = [[]]; view.done = false; say(""); tell(null); send(); });
 
   view.observer?.disconnect();
   view.observer = new ResizeObserver(draw);

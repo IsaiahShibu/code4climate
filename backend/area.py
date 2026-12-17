@@ -56,6 +56,36 @@ def safe_shapes(shapes, most_shapes=30, most_corners=300):
     return clean
 
 
+def describe_building(found):
+    """Plain sentences about the selected building. The details come from the
+    visitor's browser, so only short text is accepted."""
+    if not isinstance(found, dict):
+        return []
+    def clean(key):
+        value = found.get(key)
+        return " ".join(value.split())[:150] if isinstance(value, str) else ""
+    name, address, kind, floors = clean("name"), clean("address"), clean("kind"), clean("floors")
+    lines = [f"Building: {name or 'no name on the map'}"]
+    if address:
+        lines.append(f"Where: {address}")
+    if kind and kind != "yes":
+        lines.append(f"Type: {kind.replace('_', ' ')}")
+    lines.append(f"Floors: {floors or 'not on the map'}")
+    return lines
+
+
+def picked_spot(picked):
+    """(latitude, longitude, name, True) for a place picked in the search box, or
+    None. It comes from the visitor's browser, so it is checked first."""
+    try:
+        lat, lon, name = float(picked["lat"]), float(picked["lon"]), str(picked["name"])
+    except (TypeError, KeyError, ValueError):
+        return None
+    if not (abs(lat) <= 80 and abs(lon) <= 180):  # also drops "not a number"
+        return None
+    return lat, lon, " ".join(name.split())[:150], True
+
+
 def covered_area(shapes, steps=120):
     """Area covered by all the shapes, counting overlapping ground only once.
 

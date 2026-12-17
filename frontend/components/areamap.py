@@ -38,6 +38,11 @@ canvas { display: block; width: 100%; height: 540px; cursor: crosshair; touch-ac
 .viewing canvas { cursor: grab; }
 @media (max-width: 900px) { canvas { height: 400px; } button { min-height: 44px; } .credit { bottom: auto !important; top: 4px; left: 8px; } }
 .viewing .draw, .wrap:not(.viewing) .view { display: none; }
+.searching canvas, .searching .bar, .searching .credit { display: none; }
+.searching .search { margin-bottom: 0; }
+.searching .map { overflow: visible; }
+.searching .note { position: static; display: inline-block; margin-top: 8px; }
+.searching .note:empty { display: none; }
 .search { position: relative; margin-bottom: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
 .search button { flex: none; background: #0F766E; color: #fff; box-shadow: none; padding: 12px 18px; }
 input { flex: 1; min-width: 0; box-sizing: border-box; border: 1px solid #C9C5B8; border-radius: 10px; padding: 12px 14px;
@@ -61,7 +66,8 @@ button[aria-pressed="true"] { background: #FBBF24; }
 
 
 def area_map(centre, places):
-    """A map you can search and draw on. Returns the shapes drawn on it.
+    """A map you can search and draw on. Returns the shapes drawn on it, and what
+    the map says about the building that was selected (or None).
 
     `places` is {name: (latitude, longitude)}, offered before anything is typed.
     """
@@ -70,8 +76,19 @@ def area_map(centre, places):
     link = st.session_state.get("area-map", {}).get("link")
     opened = {"link": link, "found": open_short_link(link)} if link else None
     result = _MAP(key="area-map", data={"centre": list(centre), "places": offered, "opened": opened},
-                  default={"shapes": [], "link": ""}, on_shapes_change=lambda: None, on_link_change=lambda: None)
-    return safe_shapes(result.shapes)
+                  default={"shapes": [], "link": "", "found": None}, on_shapes_change=lambda: None,
+                  on_link_change=lambda: None, on_found_change=lambda: None)
+    return safe_shapes(result.shapes), result.found
+
+
+def place_search(centre):
+    """The same search box without a map. Returns the place picked, or None."""
+    link = st.session_state.get("place-search", {}).get("link")
+    opened = {"link": link, "found": open_short_link(link)} if link else None
+    result = _MAP(key="place-search", data={"centre": list(centre), "places": [], "opened": opened, "searchOnly": True},
+                  default={"picked": None, "link": ""}, on_picked_change=lambda: None, on_link_change=lambda: None,
+                  on_shapes_change=lambda: None, on_found_change=lambda: None)
+    return result.picked
 
 
 def outline_map(outlines, zoom=17):

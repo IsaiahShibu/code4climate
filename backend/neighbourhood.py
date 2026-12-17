@@ -24,8 +24,10 @@ OSM = "https://api.openstreetmap.org/api/0.6/map.json"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 REACH_DEGREES = 0.0024  # about 260 m each way
 HOMES = {"yes", "apartments", "residential", "house", "detached", "terrace", "dormitory", "semidetached_house", "hostel"}
+HOMES |= {"college", "university", "school"}  # campus roofs can take panels too
 STREETS = {"trunk", "primary", "secondary", "tertiary", "residential", "living_street", "unclassified", "service"}
 MOST_ROOFS, PICKED_AT_FIRST = 20, 6  # roofs that can take panels, and how many start with them
+SAME_SPOT_M = 30  # a searched spot this close to a building means that building
 
 
 def fetch_map(lat, lon):
@@ -122,15 +124,23 @@ def find_roofs(buildings):
     def distance(building):
         return 0 if inside(0, 0, building["outline"]) else min(hypot(*corner) for corner in building["outline"])
 
-    homes = [b for b in buildings if b["home"] and b["area"] >= 60 and distance(b) < 270]
+    # The building you searched for counts even if it isn't a home (a college, a mall).
+    searched = min(buildings, key=distance, default=None)
+    if searched and distance(searched) <= SAME_SPOT_M:
+        searched["searched"] = True
+    else:
+        searched = None
+
+    homes = [b for b in buildings if b is searched or (b["home"] and b["area"] >= 60 and distance(b) < 270)]
     near = min((distance(b) for b in homes), default=0) + 150  # in a big complex the pin can be far from every tower
-    roofs = sorted(homes, key=lambda b: (distance(b) > 0, -b["area"]))[:MOST_ROOFS]  # the one at the spot, then the biggest
+    roofs = sorted(homes, key=lambda b: (b is not searched, -b["area"]))[:MOST_ROOFS]  # the searched one, then the biggest
     here = [b for b in roofs if distance(b) == 0]
     big_enough = (here or sorted(roofs, key=lambda b: -b["area"]) or [{"area": 0}])[0]["area"] / 4
     left = PICKED_AT_FIRST
     for building in roofs:
         building["panels"] = leave_room(panel_spots(building["outline"]), building["outline"])
-        building["picked"] = bool(building["panels"]) and left > 0 and distance(building) < near and building["area"] >= big_enough
+        wanted = building is searched or (distance(building) < near and building["area"] >= big_enough)
+        building["picked"] = bool(building["panels"]) and left > 0 and wanted
         left -= building["picked"]
     return [b for b in roofs if b["panels"]]
 
@@ -140,7 +150,7 @@ def build_place(lat, lon, name, elements):
     place = read_map(elements, lat, lon)
     if not find_roofs(place["buildings"]):
         return None
-    return {**place, "name": name, "centre": [lat, lon]}
+    return {**place, "name": name, "centre": [lat, lon], "pin": True}
 
 
 def start_place():

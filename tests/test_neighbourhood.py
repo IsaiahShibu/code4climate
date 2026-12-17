@@ -4,7 +4,7 @@ import pytest
 
 from backend import place
 from frontend.components.page3d import neighbourhood_html
-from backend.neighbourhood import build_place, floors_of, panel_spots, read_map, size_of, start_place
+from backend.neighbourhood import build_place, find_roofs, floors_of, panel_spots, read_map, size_of, start_place
 
 
 def small_map(name="Test Heights"):
@@ -91,5 +91,29 @@ def test_typed_places_are_searched_in_india_only(monkeypatch):
     asked = []
     monkeypatch.setattr(place, "get_json", lambda link, values, timeout=10: asked.append(values) or ([] if "nominatim" in link else {"candidates": []}))
     place.find_place("600028")
-    assert asked[0]["countrycodes"] == "in" and asked[1]["countryCode"] == "IND"
+    assert asked[0]["countrycodes"] == "in" and asked[-1]["countryCode"] == "IND"
 
+
+
+def test_the_match_with_more_of_your_words_comes_first():
+    far = (12.93, 77.60, "Christ University, S.G Palya", True)
+    near = (12.86, 77.43, "Chirst University - Kengeri Campus", True)
+    rough = (12.90, 77.50, "Kengeri Campus Road", False)
+    assert place.best_first([rough, far, near, near], "christ university kengeri campus") == [near, far, rough]
+
+
+def test_a_searched_building_is_picked_even_if_it_is_not_a_home():
+    def box(x, size, home):
+        outline = [(x - size, -size), (x + size, -size), (x + size, size), (x - size, size)]
+        return {"outline": outline, "home": home, "area": (2 * size) ** 2, "floors": 3}
+
+    college, flats = box(0, 15, False), box(100, 30, True)
+    roofs = find_roofs([flats, college])
+    assert roofs[0] is college and college["picked"] and college["searched"]
+
+
+def test_unrelated_results_are_not_shown():
+    assert place.looks_like("Brigade Petunia", "Brigade Petunia, Banashankari")
+    assert not place.looks_like("Brigade Petunia", "Petu Cafe, Mandla")
+    assert place.looks_like("christ university kengeri campus", "Chirst University - Kengeri Campus")
+    assert not place.looks_like("zzqxv blorp bangalore", "Bangalore, Karnataka")

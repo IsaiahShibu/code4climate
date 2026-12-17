@@ -2,11 +2,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from backend.area import covered_area, power_from_area
-from frontend.components.areamap import area_map
+from backend.area import covered_area, describe_building, picked_spot, power_from_area
+from frontend.components.areamap import area_map, place_search
 from frontend.components.icons import icon_html, logo_link
 from backend.money import parking_kw
-from backend.place import find_place
 from frontend.components.photos import as_data_link, credit, photo_path
 from backend.numbers import (
     DEMO_PARKING_BAYS,
@@ -36,9 +35,9 @@ BENEFITS = [
 
 @st.fragment  # drawing on the map redraws only this part of the page
 def measure():
-    shapes = area_map(MAP_PLACES["Kengeri"], MAP_PLACES)
+    shapes, found = area_map(MAP_PLACES["Kengeri"], MAP_PLACES)
     st.caption(
-        "Type your address, press **My location**, or paste a link shared from Google Maps. Then click each corner of a roof and click the first corner again to finish, "
+        "Type your address, press **My location**, or paste a link shared from Google Maps, and the whole building there is selected. To mark it yourself, click each corner of a roof and click the first corner again to finish, "
         "or press **Auto outline a building** and click a roof. Auto outline only works for buildings someone has "
         "drawn on OpenStreetMap, and may not match it exactly, so **drag any corner** to fit the roof. Needs the internet."
     )
@@ -48,6 +47,10 @@ def measure():
     if not area:
         st.info("Mark at least three corners to see the power.", icon=":material/draw:")
         return
+    about = describe_building(found)
+    if about:
+        with st.container(border=True):
+            st.text("\n".join(about))  # plain text: these words come from a public map
     show_power(area, kw, months)
     corners = [corner for shape in shapes for corner in shape]
     latitude, longitude = [sum(values) / len(corners) for values in zip(*corners)]
@@ -77,11 +80,8 @@ def show_power(area, kw, months):
 
 
 @st.cache_data(ttl="1d", max_entries=60, show_spinner=False)
-def place_scene(text):
-    """(the scene, a problem to show) for whatever was typed or pasted."""
-    spot = find_place(text)
-    if not spot:
-        return None, "We couldn't find that place. Try the building's name with its area and city, or paste its Google Maps link."
+def place_scene(spot):
+    """(the scene, a problem to show) for one match from the search."""
     lat, lon, name, _ = spot
     elements = fetch_map(round(lat, 5), round(lon, 5))
     if elements is None:
@@ -92,27 +92,23 @@ def place_scene(text):
     return scene, None
 
 
-def build_typed_place():
-    st.session_state.wanted_place = st.session_state.typed_place
-
-
 @st.fragment  # building a place redraws only this part of the page
 def neighbourhood_view():
     """A real neighbourhood in 3D, for any address or Google Maps link."""
-    st.write("Paste a Google Maps link, or type any society or address. We build its real streets and buildings, and find the roofs.")
-    with st.form("place", border=False):
-        box, button = st.columns([4, 1], vertical_alignment="bottom")
-        box.text_input("Google Maps link or address", key="typed_place", max_chars=600, placeholder="https://maps.app.goo.gl/...  or  Prestige Shantiniketan, Whitefield")
-        button.form_submit_button("Build in 3D", type="primary", width="stretch", on_click=build_typed_place)
-
-    place = None
-    wanted = (st.session_state.get("wanted_place") or "").strip()
-    if wanted:
-        with st.spinner("Finding the place and building it in 3D..."):
-            place, problem = place_scene(wanted)
+    st.write("Type any society or address and pick a suggestion, or paste a Google Maps link. We build its real streets and buildings, and find the roofs.")
+    picked = place_search(MAP_PLACES["Kengeri"])
+    spot = picked_spot(picked)
+    if picked and not spot:
+        st.warning("Location not found. Check the spelling, or paste its Google Maps link.", icon=":material/wrong_location:")
+        return
+    if spot:
+        with st.spinner("Building it in 3D..."):
+            place, problem = place_scene(spot)
         if problem:
             st.warning(problem, icon=":material/wrong_location:")
-    place = place or start_place()
+            return  # show nothing rather than some other place
+    else:
+        place = start_place()
     st.iframe(neighbourhood_html(place), height=680, alt=f"3D model of the real buildings around {place['name']}, with and without solar panels.")
     known = sum(building["known"] for building in place["buildings"])
     st.caption(
