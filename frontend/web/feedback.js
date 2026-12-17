@@ -2,29 +2,32 @@
 // who can't see the screen well know it worked. The sounds are made here with
 // Web Audio: there are no sound files and there is no background music.
 if (!window.solarFeedback) {
-    // Each sound is a list of notes: [pitch, when it starts, how long], in Hz and seconds.
+    // Each sound is a list of notes: [pitch, when it starts, how long, loudness], in Hz and seconds.
+    // A bell is its main note plus a quieter one an octave up that dies sooner.
+    const bell = (pitch, start, length) => [[pitch, start, length, 0.11], [pitch * 2, start, length / 2, 0.035]];
     const SOUNDS = {
-        click: { notes: [[520, 0, 0.05]], vibrate: 12 },
+        click: { notes: bell(1047, 0, 0.8), vibrate: 12 },                                      // diiiiing
+        dingdong: { notes: [...bell(784, 0, 0.6), ...bell(622, 0.42, 1.0)], vibrate: [20, 60, 30] },
         done: { notes: [[523, 0, 0.09], [784, 0.09, 0.16]], vibrate: [15, 40, 25] },
         alert: { notes: [[587, 0, 0.16], [440, 0.2, 0.24]], vibrate: [60, 60, 60] },
     };
     let audio = null, last = 0;
     const isOn = () => { try { return localStorage.getItem("solar-sound") !== "off"; } catch { return true; } };
 
-    window.solarFeedback = kind => {
+    window.solarFeedback = (kind, always = false) => {   // always: play even while being switched off
         const sound = SOUNDS[kind];
-        if (!sound || !isOn() || performance.now() - last < 70) return;   // one press, one sound
+        if (!sound || !(isOn() || always) || performance.now() - last < 70) return;   // one press, one sound
         last = performance.now();
         try { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(sound.vibrate); } catch { /* no vibration here */ }
         try {
             audio ??= new (window.AudioContext || window.webkitAudioContext)();
             if (audio.state === "suspended") audio.resume();
-            for (const [pitch, start, length] of sound.notes) {
+            for (const [pitch, start, length, loud = 0.09] of sound.notes) {
                 const note = audio.createOscillator(), volume = audio.createGain(), at = audio.currentTime + start;
-                note.type = "triangle";
+                note.type = "sine";
                 note.frequency.value = pitch;
                 volume.gain.setValueAtTime(0.0001, at);
-                volume.gain.exponentialRampToValueAtTime(0.09, at + 0.008);   // a soft start, so it doesn't pop
+                volume.gain.exponentialRampToValueAtTime(loud, at + 0.008);   // a soft start, so it doesn't pop
                 volume.gain.exponentialRampToValueAtTime(0.0001, at + length);
                 note.connect(volume).connect(audio.destination);
                 note.start(at);
@@ -56,7 +59,7 @@ if (!window.solarFeedback) {
         if (!toggle) return;
         try { localStorage.setItem("solar-sound", isOn() ? "off" : "on"); } catch { /* private browsing */ }
         window.showSoundSetting();
-        window.solarFeedback("done");   // silent if it was just turned off
+        window.solarFeedback("dingdong", true);
     });
     window.showSoundSetting = () => {
         const toggle = document.querySelector(".sound-toggle");

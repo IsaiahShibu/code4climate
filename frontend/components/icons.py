@@ -12,13 +12,40 @@ def shade(name, top, bottom):
     return f'<linearGradient id="{name}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
 
 
+# Every scene gets slow clouds and a soft shading at the bottom, like daylight.
+LIFE = (
+    ".cloud{animation:drift 22s linear infinite}.far{animation-duration:34s;animation-delay:-17s}"
+    "@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(230px)}}"
+    ".glint{animation:glint 4s ease-in-out infinite;opacity:0}@keyframes glint{45%{opacity:0}55%{opacity:.55}68%{opacity:0}}"
+    ".walk{animation:walk 9s linear infinite}@keyframes walk{from{transform:translateX(-20px)}to{transform:translateX(220px)}}"
+    ".leg{animation:step .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}.other{animation-delay:-.7s}@keyframes step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}"
+)
+CLOUD = '<g fill="#fff" opacity="{see}"><ellipse cx="0" cy="{y}" rx="17" ry="6"/><ellipse cx="-7" cy="{top}" rx="9" ry="7"/><ellipse cx="6" cy="{top}" rx="11" ry="8"/></g>'
+CLOUDS = (
+    f'<g class="cloud">{CLOUD.format(y=20, top=16, see=0.85)}</g>'
+    f'<g class="cloud far">{CLOUD.format(y=44, top=41, see=0.55)}</g>'
+)
+
+
+def person(y=100, shirt="#2F6DB5"):
+    """Someone walking past, with their feet at height y."""
+    leg = f'<rect x="-1.5" y="{y - 9}" width="3" height="9" rx="1.5" fill="#2B333B"/>'
+    return (
+        f'<g class="walk"><ellipse cx="0" cy="{y}" rx="7" ry="1.8" fill="#000" opacity="0.18"/>'
+        f'<g class="leg">{leg}</g><g class="leg other">{leg}</g>'
+        f'<rect x="-4" y="{y - 20}" width="8" height="12" rx="4" fill="{shirt}"/><circle cx="0" cy="{y - 24}" r="4" fill="#8D5A3B"/></g>'
+    )
+
+
 def svg(style, shapes, sky=("#BFE3F7", "#FDF6E3"), blends=""):
     """One scene: a sky, the drawing, and its movements."""
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">'
-        f"<style>{style} @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}</style>"
+        f"<style>{LIFE}{style} @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}</style>"
         f"<defs>{shade('sky', *sky)}{shade('panel', '#3D6FA8', '#0E2442')}{shade('ground', '#8DBF6A', '#5E9446')}{blends}</defs>"
-        f'<rect width="200" height="120" fill="url(#sky)"/>{shapes}</svg>'
+        f'<rect width="200" height="120" fill="url(#sky)"/>{CLOUDS}{shapes}'
+        '<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient>'
+        '<rect width="200" height="120" fill="url(#dusk)"/></svg>'
     )
 
 
@@ -28,6 +55,7 @@ def panel(x, y, w=26, h=13):
     return (
         f'<path d="M{x} {y + h} L{x + lean} {y} H{x + lean + w} L{x + w} {y + h} Z" fill="url(#panel)" stroke="#E5EDF5" stroke-width="1"/>'
         f'<path d="M{x + lean / 2} {y + h / 2} h{w} M{x + w / 3 + lean} {y} L{x + w / 3} {y + h} M{x + 2 * w / 3 + lean} {y} L{x + 2 * w / 3} {y + h}" stroke="#E5EDF5" stroke-width="0.6" fill="none"/>'
+        f'<path class="glint" d="M{x} {y + h} L{x + lean} {y} H{x + lean + w * 0.4} L{x + w * 0.4} {y + h} Z" fill="#fff"/>'   # sunlight catching the glass
     )
 
 
@@ -128,7 +156,8 @@ def car_scene():
         "@keyframes park{0%{transform:translateX(-90px)}35%,68%{transform:translateX(62px)}100%{transform:translateX(212px)}}"
         f".wheel{{transform-box:fill-box;transform-origin:center;animation:roll {timing}}}"
         "@keyframes roll{0%{transform:rotate(0)}35%,68%{transform:rotate(1243deg)}100%{transform:rotate(2470deg)}}"
-        ".ray{stroke-dasharray:6 5;animation:shine 1s linear infinite}@keyframes shine{to{stroke-dashoffset:-11}}",
+        ".ray{stroke-dasharray:6 5;animation:shine 1s linear infinite}@keyframes shine{to{stroke-dashoffset:-11}}"
+        ".bounce{animation:bounce .45s ease-in-out infinite alternate}@keyframes bounce{to{transform:translateY(-1.2px)}}",
         sun(22, 22) + rays +
         '<rect y="96" width="200" height="24" fill="#5B6167"/><path d="M8 110 h24 M56 110 h24 M104 110 h24 M152 110 h24" stroke="#E8E8E2" stroke-width="2"/>'
         # the shade under the roof, then the posts and the roof itself
@@ -137,7 +166,7 @@ def car_scene():
         '<g transform="rotate(-5.4 44 46)">'
         + "".join(panel(46 + n * 31, 33, 27, 12) for n in range(4)) +
         '<rect x="44" y="45" width="130" height="4" rx="2" fill="#59636A"/></g>'
-        '<g class="auto">' + car("paint") + "</g>",
+        '<ellipse class="auto" cx="40" cy="103" rx="40" ry="3" fill="#000" opacity="0.3"/><g class="auto"><g class="bounce">' + car("paint") + "</g></g>",
         blends=shade("paint", "#F0756B", "#B7322C"),
     )
 
@@ -166,7 +195,7 @@ def roof_scene():
         "@keyframes install{0%{transform:translateY(-34px);opacity:0}14%,82%{transform:translateY(0);opacity:1}94%,100%{opacity:0}}",
         sun(24, 24) + '<rect y="102" width="200" height="18" fill="url(#ground)"/><rect x="46" y="48" width="112" height="56" fill="url(#brick)"/>' + windows +
         '<rect x="42" y="43" width="120" height="7" fill="#B8643E"/>' + slots +
-        '<circle cx="172" cy="88" r="13" fill="#4F9D5D"/><path d="M172 96 v10" stroke="#8A5A36" stroke-width="4"/>',
+        '<circle cx="172" cy="88" r="13" fill="#4F9D5D"/><path d="M172 96 v10" stroke="#8A5A36" stroke-width="4"/>' + person(114),
         blends=shade("brick", "#F4E7CF", "#D9C3A0"),
     )
 
@@ -210,7 +239,7 @@ def bolt_scene():
         + panel(14, 58, 46, 26) + '<path d="M38 84 V102" stroke="#59636A" stroke-width="4"/>'
         '<path d="M46 88 H74 V96 H122" stroke="#33383D" stroke-width="4" fill="none"/><path class="flow" d="M46 88 H74 V96 H122" stroke="#FFD95A" stroke-width="2.4" fill="none"/>'
         '<rect x="122" y="58" width="60" height="46" fill="#EBD9BE"/><path d="M116 60 L152 34 L188 60 Z" fill="#B8643E"/>'
-        '<rect class="lamp" x="130" y="66" width="14" height="14"/><rect class="lamp" x="160" y="66" width="14" height="14"/><rect x="146" y="82" width="13" height="22" fill="#8A5A36"/>'
+        '<rect class="lamp" x="130" y="66" width="14" height="14"/><rect class="lamp" x="160" y="66" width="14" height="14"/><rect x="146" y="82" width="13" height="22" fill="#8A5A36"/>' + person(115, "#D9534F")
     )
 
 

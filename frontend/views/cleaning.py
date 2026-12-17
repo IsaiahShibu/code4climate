@@ -123,7 +123,8 @@ def dust_chart(grams):
 def reminder(day, today, kw):
     st.subheader("Put it in everyone's calendar", anchor=False)
     left, right = st.columns(2)
-    chosen = left.date_input("Cleaning day", value=max(day, today), min_value=today, format="DD/MM/YYYY")
+    chosen = left.date_input("Cleaning day", value=max(day, today), min_value=today, max_value=date(2050, 12, 31), format="DD/MM/YYYY",
+                             help="Pick today or any later date. Choose the month and year at the top of the calendar, or type it as DD/MM/YYYY.")
     repeat = right.selectbox("Repeat", list(REPEATS))
     likely = likely_calendar(st.context.headers.get("User-Agent", ""))
     columns = st.columns(3)
