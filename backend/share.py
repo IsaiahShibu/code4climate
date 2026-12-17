@@ -1,7 +1,8 @@
-"""Sabha's QR command: a code that opens the online site on any phone."""
+"""Ways out of the site: a QR code for phones, and an email for feedback."""
 
 import re
 from io import BytesIO
+from urllib.parse import urlencode
 
 import segno
 
@@ -12,6 +13,23 @@ ASKS_FOR_QR = (
     r"\bopen (?:it |this |the )?(?:site |website |app )?(?:on|in) (?:my |a |the )?(?:phone|mobile)|"
     r"\bshare (?:this |the |your )?(?:site|website|app|link)\b"
 )
+
+
+FEEDBACK_EMAIL = "solarsabha@gmail.com"
+FEEDBACK_BODY = """Hi Team SolarSabha! 👋
+
+I just tried your website and here's my feedback:
+
+⭐ My rating (out of 5):
+👍 What I liked:
+🔧 What could be better:
+🏢 Would I show this to my apartment? (Yes / No / Maybe):
+"""
+
+
+def feedback_link():
+    """Opens Gmail with a new message to us, already addressed and laid out."""
+    return "https://mail.google.com/mail/?" + urlencode({"view": "cm", "fs": "1", "to": FEEDBACK_EMAIL, "su": "SolarSabha feedback", "body": FEEDBACK_BODY})
 
 
 def wants_qr(question):

@@ -102,6 +102,8 @@
 
 /* Streamlit's own Share, star and pencil buttons would sit under ours. */
 [data-testid="stToolbar"] { display: none !important; }
+/* No "Show data" (or other) buttons over the charts. */
+[data-testid="stElementToolbar"] { display: none !important; }
 
 /* Ask Sabha: a sun in the bottom corner that opens the chat pop-up.
    Nothing may trap it under another layer: no fading, moving or clipping of what it sits in. */

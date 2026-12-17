@@ -18,6 +18,7 @@ from backend.numbers import (
 from backend.neighbourhood import build_place, fetch_map, start_place
 from frontend.components.page3d import neighbourhood_html
 from backend.roof import demo_roof_kw
+from backend.share import FEEDBACK_EMAIL, feedback_link
 from frontend.views.examples import real_examples
 
 # Each card: the moving picture (see icons.py), heading, text.
@@ -200,3 +201,9 @@ if st.button("Open the cleaning alert", type="primary", icon=":material/cleaning
 st.space("large")
 section_name("real-example", "Real examples")
 real_examples()
+
+# --- Feedback ---
+st.space("large")
+st.header("Tell us what you think", anchor=False)
+st.write(f"Your message goes to {FEEDBACK_EMAIL} from your own Gmail.")
+st.link_button("Submit your feedback", feedback_link(), type="primary", icon=":material/mail:")

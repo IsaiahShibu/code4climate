@@ -27,3 +27,15 @@ def test_sabha_draws_the_code():
     app.chat_input[0].set_value("generate a qr").run()
     assert not app.exception
     assert ONLINE_ADDRESS in app.chat_message[-1].markdown[0].value
+
+
+def test_feedback_opens_gmail_addressed_to_us():
+    from urllib.parse import parse_qs, urlsplit
+
+    from backend.share import feedback_link
+
+    link = feedback_link()
+    assert link.startswith("https://mail.google.com/mail/?view=cm")
+    assert "to=solarsabha%40gmail.com" in link
+    body = parse_qs(urlsplit(link).query)["body"][0]
+    assert body.startswith("Hi Team SolarSabha!") and "(Yes / No / Maybe):" in body
