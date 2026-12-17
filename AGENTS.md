@@ -7,7 +7,7 @@ A website that convinces an apartment block to put solar on its roof and parking
 - Building runs from 12 PM on 16 Dec to 12 PM on 17 Dec 2026. Target: submit by 11 AM.
 - All development happens inside those 24 hours.
 - AI tools are allowed as aids, but the team must understand and explain the code. Keep the AI line in the README and the `Co-authored-by` line in commits.
-- Submit a GitHub repo with a README (overview, functionality, step-by-step workflow, setup, usage), then the link on Google Classroom. The repo is private now and must be open to the judges before submitting.
+- Submit a GitHub repo with a README (overview, functionality, step-by-step workflow, setup, usage), then the link on Google Classroom. The repo is public, so the judges can open it.
 - Judged on relevance, originality, implementation, reasoning, scalability and clarity. Presentation is 10 minutes including Q&A.
 - Simulated data is allowed but must be labelled as simulated. Acknowledge every outside source.
 
@@ -19,7 +19,7 @@ Isaiah, a first-year CSE student at his first hackathon. He knows school-level P
 
 Later on 16 Dec the site became a single page (`frontend/views/home.py`) with a right-side section menu. The 3D view is three.js in `frontend/web/neighbourhood.html`.
 
-The site's aim is to ask residents for their rooftop and parking space. No investment or cost talk on the pages; Isaiah may add that as its own section later (the maths is still in `backend/money.py`).
+The site's aim is to help residents decide on solar for their shared roof and parking. The main page sticks to benefits. Cost, subsidy and payback are in Ask Sabha and the real examples (the maths is in `backend/money.py` and `backend/finance.py`).
 
 On 16 Dec, Isaiah cut the site down to two pages: Why solar, and Before and after. The roof, money, split, vote, result and committee pages were deleted on purpose (they are in git history). Don't bring them back unless asked.
 
@@ -46,7 +46,7 @@ python -m pytest                # run before every commit
 
 ## To do
 
-Put it online with a QR code, README, sources, slides, rehearsals and a backup video. No new features after 6 AM on 17 Dec.
+Online with a QR code, README, sources, slides and backup video: done. Left: submit the repo link on Google Classroom and rehearse. No new features after 6 AM on 17 Dec.
 
 ## Not confirmed yet
 
@@ -55,6 +55,9 @@ Put it online with a QR code, README, sources, slides, rehearsals and a backup v
 - Upkeep of 1% and panel wear of 0.5% a year are our own assumptions.
 
 ## Limits to admit to judges
+
+- Shade is worked out only for the sample roof. There is no voting and no split comparison.
+- The two bill pages don't count the cost of the plant.
 
 - Solar is matched to use by month. The real rule matches by time of day, so evening-heavy flats would save less.
 - Gruha Jyothi free electricity is not counted, so savings may be too high for low-use flats.
