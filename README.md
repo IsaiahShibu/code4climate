@@ -17,6 +17,38 @@ Buttons make a soft click and a small vibration. The speaker button turns both o
 
 **Try it online:** https://solarsabha-team11.streamlit.app
 
+## The problem
+
+Apartments have empty roofs, but rooftop solar projects get stuck. Shade is hard to judge, many owners share one roof, electricity rates are confusing, and neighbours can't agree on what is fair. SolarSabha puts everyone in front of the same facts before the society meeting.
+
+## How to use it, step by step
+
+1. **See it:** paste a Google Maps link or type an address, then press *With solar*.
+2. **Measure it:** outline your roof on the satellite map to get the kW, panels and units.
+3. **Compare it:** open *With and without solar*, then enter two numbers from your own bill.
+4. **Ask about it:** ask Sabha something like *60 kW for 40 flats*, or *My neighbours don't agree*.
+5. **Check it:** read what real societies built, paid and saved.
+6. **Look after it:** open the cleaning alert to find the best day to clean the panels.
+
+## How we built it, step by step
+
+1. **Chose the problem:** Problem 10, from the list released on 16 December.
+2. **Researched it:** electricity rates, sunlight, subsidy, solar rules, and societies that already have solar.
+3. **Built a first version:** five pages with cost splits and voting. It was too complicated, so we cleared it that afternoon and started again.
+4. **Built this version:** one main page with the benefits, 3D view, roof map and bill comparison.
+5. **Added more:** the cleaning alert, Sabha, any address in 3D, and real societies.
+6. **Tested it:** automatic tests, many of them checked against answers worked out by hand.
+7. **Organised and launched it:** split the code into frontend and backend, then put it online.
+
+## How the sums work
+
+1. Solar that fits (kW) = roof area x 70% usable, divided by 10 m2 for each kW
+2. Units a month = kW x that month's sunlight figure from PVGIS
+3. Saving = units used x Rs 5.80, plus units sold x about Rs 2.31
+4. Payback = the years until savings, after upkeep, cover the cost minus the subsidy
+
+Every fixed number and its source is in `backend/numbers.py`.
+
 ## Set up and run
 
 You need Python 3.12 or newer.
@@ -89,6 +121,8 @@ From Wikimedia Commons, cropped and resized, in `photos/`. The cropped versions 
 
 ## Third-party code
 
+Python libraries: [Streamlit](https://streamlit.io) (pages, with Altair for the charts), pandas, NumPy, requests, anthropic and pytest.
+
 [segno](https://github.com/heuer/segno) (BSD licence) draws the QR codes.
 
 [three.js](https://threejs.org) r160 (MIT licence, © Three.js Authors): `three.module.js`, `OrbitControls.js` and `RoomEnvironment.js` in `frontend/web/vendor/`, downloaded from cdn.jsdelivr.net.
@@ -110,6 +144,8 @@ ANTHROPIC_API_KEY = "your key here"   # paid, from platform.claude.com
 
 On Gemini's free tier, Google may use the questions to improve its products. Without a key, Sabha still does sums and answers about 60 topics in English, from solar basics to this project itself.
 
+## Sources
+
 - Roof heat figures: Dominguez, Kleissl and Luvall (2011), summarised by UC San Diego: https://jacobsschool.ucsd.edu/news/release?id=1094
 - Monthly sunlight: PVGIS (European Commission), PVcalc v5.3, saved in `data/pvgis-bengaluru.json`: https://re.jrc.ec.europa.eu
 - L&T South City figures and the 546 Wp panel: Mercom India, 23 March 2026.
@@ -117,7 +153,9 @@ On Gemini's free tier, Google may use the questions to improve its products. Wit
 - Place suggestions: Photon (photon.komoot.io) and Esri's World Geocoding service (used without a key, fine for a demo; a live site would need one). Building outlines: OpenStreetMap API, Overpass as backup. Data © OpenStreetMap contributors.
 - Weather and dust: [Open-Meteo](https://open-meteo.com), with dust from the Copernicus Atmosphere Monitoring Service (CAMS).
 - Dust model: M. Coello and L. Boyle, "Simple Model for Predicting Time Series Soiling of Photovoltaic Panels" (2019), as described in the pvlib documentation.
-- Societies: Mercom India, Punekar News, Energetica India, Telangana Today, Citizen Matters, SolarSquare and CAG Chennai. Each one is linked on the page.
+- Societies: Mercom India, Punekar News, Energetica India, Telangana Today, Citizen Matters, Free Press Journal, The Better India, Goodreturns, Millennium Post, Saur Energy, The Hans India, SolarSquare, Four Solar and one society's own award slides. Each one is linked on the page.
+- Plant cost: SolarSquare's price range, a seller's estimate. Subsidy: PM Surya Ghar, from solar.delhi.gov.in and news reports.
+- Satellite pictures: Esri World Imagery.
 - CO2 for each unit: Central Electricity Authority figure (0.710 t/MWh) as quoted by Energetica India, July 2026.
 - Buildings and streets in the 3D view, live and in `data/start_place.json`: OpenStreetMap contributors (ODbL).
 - Address search: Nominatim (OpenStreetMap) and Esri.
