@@ -80,11 +80,11 @@ def answer(question, spoken):
     with bubble("assistant"):
         text, note = answer_with_ai(), "Live AI answer. It can be wrong, so check before you act."
     if not text:
-        text, note = helper.ready_answer(question), "From our own facts and sums, not the live AI."
+        text, note = helper.ready_answer(question), ""
     if not text:
         text, note = helper.NEEDS_AI, ""
-    if note and not ai_keys() and st.session_state.language != "English":
-        note += " Answers in other languages need the live AI."
+    if not ai_keys() and st.session_state.language != "English":
+        note = "Answers in other languages need the live AI."
     st.session_state.chat.append({"role": "assistant", "content": text, "note": note})
     if spoken:  # asked by voice, so answer by voice (without the ** marks)
         st.session_state.speak = {"id": len(st.session_state.chat), "text": re.sub(r"[*#]", "", text)}
@@ -94,7 +94,7 @@ def pick_ready():
     """A ready-made question was clicked: add it and its answer to the chat."""
     question = st.session_state.ready_question
     if question:
-        reply = qr_message() if wants_qr(question) else {"role": "assistant", "content": helper.ready_answer(question), "note": "Ready-made answer"}
+        reply = qr_message() if wants_qr(question) else {"role": "assistant", "content": helper.ready_answer(question)}
         st.session_state.chat += [{"role": "user", "content": question}, reply]
     st.session_state.ready_question = None  # so it can be clicked again
 
